@@ -69,6 +69,7 @@ Nouvelle inscription, nouvel avis, paiement Premium réussi, profil consulté (r
 1. Telegram : créer un robot avec **@BotFather** (`/newbot`), garder le jeton ; écrire « bonjour » au robot ; obtenir son numéro de discussion avec **@userinfobot**.
 2. Supabase → **Edge Functions → Deploy a new function → Via Editor** : nom `notifier`, coller `supabase/functions/notifier/index.ts`, **Deploy**, puis dans ses réglages désactiver **Verify JWT** (la base l'appelle sans jeton ; la fonction relit tout elle-même).
 3. Supabase → **Edge Functions → Secrets** : `TELEGRAM_BOT_TOKEN` et `TELEGRAM_CHAT_ID`.
-4. Supabase → **SQL Editor** : exécuter `supabase/07-notifications.sql`. Un message d'essai arrive sur Telegram.
+4. Supabase → **Database → Extensions** : activer **pg_cron** (schéma pg_catalog), sinon le résumé de 20 h ne part pas.
+5. Supabase → **SQL Editor** : exécuter `supabase/07-notifications.sql`. Un message d’essai arrive sur Telegram (le robot ne peut écrire qu’après un /start envoyé par vous ; le secret TELEGRAM_BOT_TOKEN doit contenir le jeton seul).
 
 Pour arrêter : `drop trigger notif_tresseuse on tresseuses; drop trigger notif_avis on avis; drop trigger notif_paiement on paiements; drop trigger notif_evenement on evenements; select cron.unschedule('resume-quotidien');`
