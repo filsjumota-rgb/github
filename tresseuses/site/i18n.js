@@ -25,6 +25,7 @@ const I18N_EN = {
   "Gratuit. Votre compte sert seulement à modifier votre profil.": "Free. Your account is only used to edit your profile.",
   "Adresse e-mail": "Email address",
   "Mot de passe": "Password",
+  "Tresseuses du Cameroun": "Braiders of Cameroon",
   "Installez l'application : c'est gratuit.": "Install the app: it's free.",
   "Installer": "Install",
   "Fermer": "Close",
@@ -63,7 +64,7 @@ const I18N_EN = {
   "Oui, supprimer": "Yes, delete",
   "Annuler": "Cancel",
   "Tresseuses du Cameroun · Annuaire gratuit · Les prix sont indiqués par les tresseuses.":
-    "Tresseuses du Cameroun · Free directory · Prices are set by the braiders.",
+    "Braiders of Cameroon · Free directory · Prices are set by the braiders.",
   "Conditions d'utilisation": "Terms of use",
   "Confidentialité": "Privacy",
   // Exemples dans les champs
@@ -173,7 +174,7 @@ const I18N_EN = {
   "Réalisation de {nom}": "Work by {nom}",
   "À partir de {prix}": "From {prix}",
   "Bonjour {nom}, je vous ai trouvée sur Tresseuses du Cameroun. Je voudrais me faire tresser.":
-    "Hello {nom}, I found you on Tresseuses du Cameroun. I would like to get my hair braided.",
+    "Hello {nom}, I found you on Braiders of Cameroon. I would like to get my hair braided.",
   "dès {prix}": "from {prix}",
   "Pas encore d'avis. Vous avez été coiffée par {nom} ? Laissez le premier.": "No reviews yet. Has {nom} done your hair? Leave the first one.",
   "L'avis n'a pas pu être publié ({m}).": "Your review could not be posted ({m}).",
