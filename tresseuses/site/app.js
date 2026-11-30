@@ -17,6 +17,14 @@ const STYLE_ALIAS = { "Nattes collées": "Tresses collées (nattes)", "Vanilles 
 const MAX_PHOTOS = 8;
 
 /* ---------- Petits outils ---------- */
+// Œil du mot de passe : afficher / masquer ce qui est tapé
+function setPassVisible(show) {
+  const inp = $("a-pass"), eye = $("a-pass-eye");
+  if (!inp || !eye) return;
+  inp.type = show ? "text" : "password";
+  eye.setAttribute("aria-pressed", show ? "true" : "false");
+  eye.setAttribute("aria-label", t(show ? "Masquer le mot de passe" : "Afficher le mot de passe"));
+}
 const $ = (id) => document.getElementById(id);
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -352,10 +360,12 @@ function setAuthMode(signup) {
   $("auth-submit").textContent = signup ? t("Créer mon compte") : t("Me connecter");
   $("auth-switch").textContent = signup ? t("J'ai déjà un compte : me connecter") : t("Pas encore de compte : en créer un");
   $("a-pass").autocomplete = signup ? "new-password" : "current-password";
+  setPassVisible(false);
   $("a-cgu-row").hidden = !signup;
   notice($("auth-msg"), "");
 }
 $("auth-switch").onclick = () => setAuthMode(!signupMode);
+$("a-pass-eye").onclick = () => setPassVisible($("a-pass").type === "password");
 $("auth-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("a-email").value.trim(), pass = $("a-pass").value;
