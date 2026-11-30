@@ -36,11 +36,25 @@ async function reserver(cle: string): Promise<boolean> {
   return !error;
 }
 
+// Le jeton et l'Id sont nettoyés (espaces, retours à la ligne, guillemets collés par erreur).
+const propre = (v: string) => v.replace(/[\s"'`]/g, "");
 async function telegram(texte: string) {
-  const r = await fetch(`https://api.telegram.org/bot${env("TELEGRAM_BOT_TOKEN")}/sendMessage`, {
+  const jeton = propre(env("TELEGRAM_BOT_TOKEN"));
+  const chat = propre(env("TELEGRAM_CHAT_ID"));
+  if (!/^\d{6,}:[A-Za-z0-9_-]{30,}$/.test(jeton)) {
+    // Ne jamais écrire le jeton dans le journal : seulement sa forme.
+    console.error(`TELEGRAM_BOT_TOKEN mal formé : ${jeton.length} caractères, ` +
+      `commence par des chiffres puis « : » : ${/^\d+:/.test(jeton) ? "oui" : "NON"}`);
+    return;
+  }
+  if (!/^-?\d{5,}$/.test(chat)) {
+    console.error(`TELEGRAM_CHAT_ID mal formé : ${chat.length} caractères, uniquement des chiffres : NON`);
+    return;
+  }
+  const r = await fetch(`https://api.telegram.org/bot${jeton}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: env("TELEGRAM_CHAT_ID"), text: texte, disable_web_page_preview: true }),
+    body: JSON.stringify({ chat_id: chat, text: texte, disable_web_page_preview: true }),
   });
   if (!r.ok) console.error("Telegram a refusé le message :", r.status, await r.text());
 }
