@@ -235,7 +235,9 @@ const LANG = (() => {
   if (l === "en" || l === "fr") { try { localStorage.setItem("lang", l); } catch {} return l; }
   try { l = localStorage.getItem("lang") || ""; } catch {}
   if (l === "en" || l === "fr") return l;
-  return /^en/i.test(navigator.language || "") ? "en" : "fr";
+  // Par défaut : français (même sur un téléphone réglé en anglais). L'anglais s'obtient avec
+  // le bouton EN ou les liens ?lang=en (affiches et messages pour Buea, Bamenda…).
+  return "fr";
 })();
 const LOCALE = LANG === "en" ? "en-GB" : "fr-FR";
 document.documentElement.lang = LANG;
