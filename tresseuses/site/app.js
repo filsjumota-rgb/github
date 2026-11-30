@@ -598,3 +598,30 @@ window.addEventListener("hashchange", route);
   loadList();
   loadOffre();
 })();
+
+/* ---------- Installation comme une application ---------- */
+// Le service worker permet l'installation (et l'ouverture hors connexion des pages déjà vues).
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+// Android / Chrome : bandeau « Installer », sauf si déjà installée ou refusée par la personne.
+(() => {
+  let invite = null;
+  const box = $("install");
+  const ferme = () => { try { return localStorage.getItem("install-ferme") === "1"; } catch { return false; } };
+  const deja = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    invite = e;
+    if (!deja() && !ferme()) box.hidden = false;
+  });
+  $("install-btn").onclick = async () => {
+    if (!invite) return;
+    box.hidden = true;
+    invite.prompt();
+    try { await invite.userChoice; } catch {}
+    invite = null;
+  };
+  $("install-x").onclick = () => { box.hidden = true; try { localStorage.setItem("install-ferme", "1"); } catch {} };
+  window.addEventListener("appinstalled", () => { box.hidden = true; invite = null; });
+})();

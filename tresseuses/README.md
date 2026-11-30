@@ -81,3 +81,10 @@ Le réseau MTN Cameroun n'arrivait pas à joindre les serveurs GitHub Pages (« 
 - Cloudflare → DNS : 4 lignes A vers 185.199.108-111.153 et CNAME `www` → `filsjumota-rgb.github.io`, toutes en « Proxied » (nuage orange).
 - Cloudflare → SSL/TLS : mode **Full** (jamais « Flexible », qui ferait tourner le site en boucle avec « Enforce HTTPS » de GitHub).
 Les réglages DNS se font désormais dans Cloudflare, plus dans l'onglet Advanced DNS de Namecheap.
+
+## Idée pour plus tard : option « Boutique » (à lancer vers 200 tresseuses inscrites)
+
+- Option payante pour les tresseuses : 500 FCFA / mois (Mobile Money via Campay, comme le Premium).
+- Jusqu'à ~10 produits sur le profil (mèches, produits capillaires, perles…) : photo, nom, prix.
+- Vente directe sur WhatsApp entre cliente et tresseuse : le site ne touche pas à l'argent des ventes (pas de livraison ni de remboursement à gérer).
+- Plus tard : rubrique « Boutique » pour chercher un produit dans toutes les boutiques.
