@@ -252,7 +252,7 @@ async function renderDetail(id) {
       el("div", { class: "empty" }, el("strong", { text: p === undefined ? t("Impossible de charger ce profil") : t("Ce profil n'existe plus") }), el("span", { text: t("La tresseuse a peut-être retiré son profil.") }))));
     return;
   }
-  document.title = p.nom + " · Tresseuses du Cameroun";
+  document.title = p.nom + " · " + t("Tresseuses du Cameroun");
   const shareUrl = location.origin + location.pathname + "#t/" + encodeURIComponent(p.id);
   const msg = t("Bonjour {nom}, je vous ai trouvée sur Tresseuses du Cameroun. Je voudrais me faire tresser.", { nom: p.nom.replace(/^Exemple – /, "") });
   const num = el("span", { class: "phone", text: "+237 " + fmtTel(p.tel) });
@@ -585,7 +585,7 @@ function route() {
   $("view-list").hidden = !!detail || meView; $("view-detail").hidden = !detail; $("view-me").hidden = !meView;
   $("nav-find").toggleAttribute("aria-current", !meView); if (!meView) $("nav-find").setAttribute("aria-current", "page");
   $("nav-me").toggleAttribute("aria-current", meView); if (meView) $("nav-me").setAttribute("aria-current", "page");
-  if (!detail) document.title = "Tresseuses du Cameroun";
+  if (!detail) document.title = t("Tresseuses du Cameroun");
   if (detail) renderDetail(detail);
   if (meView) renderMe();
 }
