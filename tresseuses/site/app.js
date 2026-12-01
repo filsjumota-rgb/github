@@ -629,10 +629,10 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   const ua = navigator.userAgent;
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   if (!ios || deja() || ferme()) return;
-  // Navigateurs intégrés (Facebook, Instagram, TikTok…) : l'ajout à l'écran d'accueil y est impossible.
-  const integre = /FBAN|FBAV|FB_IAB|Instagram|musical_ly|BytedanceWebview|TikTok|Snapchat|LinkedInApp|Line\//.test(ua);
+  // Navigateurs intégrés (appli Google, Facebook, Instagram, TikTok…) : l'ajout à l'écran d'accueil y est impossible.
+  const integre = /GSA\/|FBAN|FBAV|FB_IAB|Instagram|musical_ly|BytedanceWebview|TikTok|Snapchat|LinkedInApp|Line\//.test(ua);
   $("install-txt").textContent = integre
-    ? t("Pour installer l'application, ouvrez ce site dans Safari (menu ··· puis « Ouvrir dans le navigateur »).")
+    ? t("Pour installer l'application, ouvrez ce site dans Safari : menu ··· puis « Copier l'URL », et collez le lien dans Safari.")
     : t("Installez l'application : touchez Partager (le carré avec une flèche ↑), puis « Sur l'écran d'accueil ».");
   $("install-btn").hidden = true;
   box.hidden = false;

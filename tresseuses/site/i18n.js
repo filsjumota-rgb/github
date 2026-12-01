@@ -28,8 +28,8 @@ const I18N_EN = {
   "Tresseuses du Cameroun": "Braiders of Cameroon",
   "Installez l'application : c'est gratuit.": "Install the app: it's free.",
   "Installer": "Install",
-  "Pour installer l'application, ouvrez ce site dans Safari (menu ··· puis « Ouvrir dans le navigateur »).":
-    "To install the app, open this site in Safari (··· menu, then \"Open in browser\").",
+  "Pour installer l'application, ouvrez ce site dans Safari : menu ··· puis « Copier l'URL », et collez le lien dans Safari.":
+    "To install the app, open this site in Safari: ··· menu, then \"Copy URL\", and paste the link in Safari.",
   "Installez l'application : touchez Partager (le carré avec une flèche ↑), puis « Sur l'écran d'accueil ».":
     "Install the app: tap Share (the square with an ↑ arrow), then \"Add to Home Screen\".",
   "Fermer": "Close",
