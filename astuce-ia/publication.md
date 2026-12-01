@@ -3,9 +3,9 @@
 ## Fichiers
 | Plateforme | Fichier | Format |
 |---|---|---|
-| TikTok, Instagram Reels, YouTube Shorts, Facebook Reels | `livrable/Astuce_IA_Jumota_x1.2.mp4` | vertical 9:16, 1080×1920, 45 s |
+| TikTok, Instagram Reels, YouTube Shorts, Facebook Reels | `livrable/Astuce_IA_Jumota_x1.2.mp4` + couverture `livrable/couverture_tiktok.jpg` | vertical 9:16, 1080×1920, 45 s |
 | YouTube (vidéo classique) | `livrable/Astuce_IA_Jumota_16x9.mp4` + miniature `livrable/miniature_youtube.jpg` | horizontal 16:9, 1920×1080, 45 s |
-| Facebook (fil d'actualité) | `livrable/Astuce_IA_Jumota_4x5.mp4` | 4:5, 1080×1350, 45 s |
+| Facebook (fil d'actualité) | `livrable/Astuce_IA_Jumota_4x5.mp4` + miniature `livrable/miniature_facebook.jpg` | 4:5, 1080×1350, 45 s |
 
 ## TikTok / Reels / Shorts
 Tes conversations avec une IA pourraient être vendues aux enchères 😳
