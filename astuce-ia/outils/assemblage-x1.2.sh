@@ -1,0 +1,5 @@
+#!/bin/sh
+# Version accélérée x1,2 : voix débruitée, effets, musique de fond (baisse quand la voix parle), -14 LUFS.
+# Entrées : video_muette.mp4 (render.py), raw.mov (vidéo d'origine), sfx.wav (sfx.py), musique.wav (musique.py 45.4)
+ffmpeg -y -i raw.mov -vn -ac 1 -ar 48000 -af "highpass=f=85,lowpass=f=12000,afftdn=nr=20:nf=-42:tn=1,agate=threshold=0.012:ratio=3:attack=5:release=120:range=0.25,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=-20dB:ratio=3:attack=8:release=140:makeup=2,atempo=1.2" voix_propre.wav
+ffmpeg -y -i video_muette.mp4 -i voix_propre.wav -i sfx.wav -i musique.wav -filter_complex "[0:v]setpts=PTS/1.2,fps=30[v];[1:a]aresample=48000,aformat=channel_layouts=stereo,asplit=2[vo][key];[2:a]atempo=1.2,aresample=48000,aformat=channel_layouts=stereo[sf];[3:a]volume=0.32[mu];[mu][key]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[mud];[vo][sf][mud]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-2:LRA=9,alimiter=limit=0.79:level=false,atrim=0:45.33[a]" -map "[v]" -map "[a]" -c:v libx264 -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -t 45.33 -movflags +faststart Astuce_IA_Jumota_x1.2.mp4
