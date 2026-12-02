@@ -149,7 +149,13 @@ for i, (a, b) in enumerate(GARDE):
     vlab.append(f"[v{i}]"); alab.append(f"[a{i}]")
 parts.append(f"{''.join(v + a for v, a in zip(vlab, alab))}concat=n={len(GARDE)}:v=1:a=1[vc][ac]")
 parts.append(f"[vc]tpad=stop_mode=clone:stop_duration={FIN}[vb]")
-parts.append(f"[ac]apad=pad_dur={FIN},highpass=f=80,lowpass=f=12000,afftdn=nr=18:nf=-38:tn=1,agate=threshold=0.012:ratio=2:attack=5:release=200,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,loudnorm=I=-14:TP=-1.5:LRA=9[aout]")
+parts.append(f"[ac]apad=pad_dur={FIN},highpass=f=80,lowpass=f=12000,afftdn=nr=18:nf=-38:tn=1,agate=threshold=0.012:ratio=2:attack=5:release=200,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,loudnorm=I=-16:TP=-2:LRA=9,asplit[voix][cle]")
+parts.append("[cle]apad=whole_dur={T:.3f}[clep]".format(T=TOTAL))
+MUSIQUE = None  # index fixé plus bas
+parts.append("[MUS:a]atrim=0:{T:.3f},asetpts=PTS-STARTPTS,volume=-20dB,afade=t=in:d=1.0,"
+             "volume='if(gte(t,{D:.3f}),4,1)':eval=frame,afade=t=out:st={F:.3f}:d=1.5[mus]".format(T=TOTAL, D=DUREE_VISAGE, F=TOTAL - 1.5))
+parts.append("[mus][clep]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=350[musd]")
+parts.append("[voix][musd]amix=inputs=2:duration=longest:normalize=0,apad=whole_dur={T:.3f},atrim=0:{T:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[aout]".format(T=TOTAL))
 
 entrees = []
 def ajoute(png): entrees.extend(["-loop", "1", "-framerate", "30", "-i", png]); return len(entrees) // 6
@@ -169,8 +175,9 @@ for i, (a, b, _) in enumerate(SOUS_TITRES): couche(f"{OV}/st{i:02d}.png", t_out(
 couche(f"{OV}/fin.png", DUREE_VISAGE, TOTAL, None, fade=0.3)
 parts.append(f"[{cur}]format=yuv420p[vout]")
 
-open(f"{BASE}/work/filtre.txt", "w").write(";\n".join(parts))
-cmd = ["ffmpeg", "-v", "error", "-y", "-i", SRC, *entrees, "-filter_complex_script", f"{BASE}/work/filtre.txt",
+k_mus = 1 + len(entrees) // 6
+open(f"{BASE}/work/filtre.txt", "w").write(";\n".join(parts).replace("[MUS:a]", f"[{k_mus}:a]"))
+cmd = ["ffmpeg", "-v", "error", "-y", "-i", SRC, *entrees, "-i", f"{ICI}/musique.wav", "-filter_complex_script", f"{BASE}/work/filtre.txt",
        "-map", "[vout]", "-map", "[aout]", "-t", f"{TOTAL:.3f}", "-r", "30",
        "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high", "-pix_fmt", "yuv420p",
        "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", f"{OUT}/presentation.mp4"]
