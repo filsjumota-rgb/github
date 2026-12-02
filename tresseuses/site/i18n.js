@@ -173,6 +173,7 @@ const I18N_EN = {
   // Textes avec des valeurs {entre accolades}
   "Réalisation de {nom}": "Work by {nom}",
   "À partir de {prix}": "From {prix}",
+  "Voir le profil et contacter": "View profile & contact",
   "Bonjour {nom}, je vous ai trouvée sur Tresseuses du Cameroun. Je voudrais me faire tresser.":
     "Hello {nom}, I found you on Braiders of Cameroon. I would like to get my hair braided.",
   "dès {prix}": "from {prix}",

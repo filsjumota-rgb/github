@@ -209,7 +209,9 @@ function card(p) {
         p.domicile ? el("span", { class: "tag home", text: t("À domicile") }) : null,
         ...p.styles.slice(0, 3).map(s => el("span", { class: "tag", text: tStyle(s.nom) })),
         p.styles.length > 3 ? el("span", { class: "tag", text: "+" + (p.styles.length - 3) }) : null),
-      min ? el("div", { class: "from", text: t("À partir de {prix}", { prix: fcfa(min) }) }) : null));
+      min ? el("div", { class: "from", text: t("À partir de {prix}", { prix: fcfa(min) }) }) : null,
+      // indique clairement que la fiche s'ouvre (toute la carte reste cliquable)
+      el("span", { class: "btn wa card-cta", "aria-hidden": "true", text: t("Voir le profil et contacter") + " →" })));
 }
 
 function renderList() {
