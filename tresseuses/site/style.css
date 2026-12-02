@@ -77,6 +77,8 @@ textarea { min-height: 84px; resize: vertical; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
 .btn.primary { background: var(--ink); color: var(--bg); }
 .btn.danger { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+.card .card-cta { margin-top: 4px; width: 100%; box-sizing: border-box; }
+.card:hover .card-cta { filter: brightness(1.08); }
 .btn:disabled { opacity: .6; cursor: wait; }
 .linkish { background: none; border: 0; color: var(--green); font: 600 14px var(--body); cursor: pointer; padding: 6px 0; text-align: left; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
