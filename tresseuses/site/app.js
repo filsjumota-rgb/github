@@ -579,15 +579,43 @@ async function renderMe() {
 }
 api.onAuth(u => { const changed = (u && u.id) !== (me && me.id); me = u; if (changed) renderMe(); });
 
+/* ---------- Aide : questions fréquentes avec recherche ---------- */
+// Recherche sans tenir compte des accents ni des majuscules (« telephone » trouve « téléphone »)
+const sansAccents = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function renderAide() {
+  const box = $("aide-list"), q = $("aide-q");
+  const items = (typeof FAQ !== "undefined" ? FAQ : []).map(f => ({
+    pour: f.pour, q: (LANG === "en" ? f.qEn : f.q).replace(/ ([?!:])/g, "\u00a0$1"), r: LANG === "en" ? f.rEn : f.r }));
+  const draw = () => {
+    const mots = sansAccents(q.value).split(/\s+/).filter(m => m.length > 1);
+    // « payer » doit aussi trouver « payant », « paiement »… : on compare aussi le début du mot
+    const ok = items.filter(f => { const txt = sansAccents(f.q + " " + f.r); return mots.every(m => txt.includes(m) || txt.includes(m.slice(0, Math.max(3, m.length - 2)))); });
+    const groupe = (pour, titre) => {
+      const l = ok.filter(f => f.pour === pour);
+      return l.length ? [el("h3", { class: "aide-groupe", text: t(titre) }),
+        ...l.map(f => el("details", { class: "faq", open: mots.length > 0 && ok.length <= 3 },
+          el("summary", { text: f.q }), el("p", { text: f.r })))] : [];
+    };
+    const contact = (window.TRESSES_CONFIG || {}).contact;
+    box.replaceChildren(
+      ...(ok.length ? [...groupe("cliente", "Pour les clientes"), ...groupe("tresseuse", "Pour les tresseuses")]
+                    : [el("div", { class: "empty", text: t("Aucune réponse trouvée. Essayez un autre mot.") })]),
+      ...(contact ? [el("p", { class: "hint aide-contact" }, t("Vous ne trouvez pas votre réponse ? Écrivez-nous : "), el("strong", { text: contact }))] : []));
+  };
+  q.oninput = draw;
+  draw();
+}
+
 /* ---------- Navigation ---------- */
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   const detail = h.startsWith("t/") ? h.slice(2) : null;
-  const meView = h === "espace";
-  $("view-list").hidden = !!detail || meView; $("view-detail").hidden = !detail; $("view-me").hidden = !meView;
-  $("nav-find").toggleAttribute("aria-current", !meView); if (!meView) $("nav-find").setAttribute("aria-current", "page");
-  $("nav-me").toggleAttribute("aria-current", meView); if (meView) $("nav-me").setAttribute("aria-current", "page");
+  const meView = h === "espace", aide = h === "aide";
+  $("view-list").hidden = !!detail || meView || aide; $("view-detail").hidden = !detail; $("view-me").hidden = !meView; $("view-aide").hidden = !aide;
+  const actif = meView ? "nav-me" : aide ? "nav-aide" : "nav-find";
+  for (const id of ["nav-find", "nav-me", "nav-aide"]) { if (id === actif) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
   if (!detail) document.title = t("Tresseuses du Cameroun");
+  if (aide) { renderAide(); scrollTo(0, 0); }
   if (detail) renderDetail(detail);
   if (meView) renderMe();
 }
