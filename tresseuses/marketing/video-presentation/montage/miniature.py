@@ -57,3 +57,21 @@ pastille(h, "INSCRIPTION GRATUITE", 320, 500, 44, ROUGE, BLANC, -3)
 pastille(h, "tresseuses237.com", 320, 615, 52, OR, ENCRE)
 h.convert("RGB").save(f"{BASE}/livrable/miniature-youtube.png", quality=95)
 print("ok")
+
+# --- Affiche Facebook 1080x1350 (format 4:5, le mieux affiché dans le fil) ---
+fb = Image.new("RGBA", (1080, 1350), VERT)
+pf = photo.crop((0, 140, 1080, 1490)).resize((1080, 1350), Image.LANCZOS)
+fb.paste(pf, (0, 0))
+g = Image.new("RGBA", (1080, 1350), (0, 0, 0, 0)); dg = ImageDraw.Draw(g)
+for y in range(0, 640):
+    dg.line([(0, y), (1080, y)], fill=VERT + (int(255 * max(0, 1 - y / 640) ** 1.1),))
+for y in range(900, 1350):
+    dg.line([(0, y), (1080, y)], fill=VERT + (int(255 * min(1, (y - 900) / 300)),))
+fb.alpha_composite(g)
+pastille(fb, "TRESSEUSES,", 540, 120, 80, OR, ENCRE, 3)
+contour(fb, "PLUS DE", 540, 255, 118, BLANC)
+contour(fb, "CLIENTES ?", 540, 385, 118, OR)
+pastille(fb, "INSCRIPTION GRATUITE", 540, 1070, 64, ROUGE, BLANC, -3)
+pastille(fb, "tresseuses237.com", 540, 1230, 76, OR, ENCRE)
+fb.convert("RGB").save(f"{BASE}/livrable/affiche-facebook.png")
+print("facebook ok")
