@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Disp"; src: url("/fonts/BricolageGrotesque-Bold.ttf"); }
+@font-face { font-family: "UI"; src: url("/fonts/ui.woff2"); }
+html, body { margin: 0; background: transparent; }
+canvas { display: block; }
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Calque d'animations (transparent) posé sur la vidéo du visage.
+// Chaque image est une fonction pure du temps : window.seek(t) dessine l'image t.
+const W = 1080, H = 1920;
+const C = document.getElementById("c"), X = C.getContext("2d");
+const VERT = "#0f5a3a", VERT2 = "#0b4a2f", OR = "#e8a317", ENCRE = "#18231c", CREME = "#fcefd0", BLANC = "#ffffff";
+let TL, IMG = {};
+
+// ---------- outils ----------
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lin = (t, a, b) => cl((t - a) / (b - a));
+const eOut = p => 1 - Math.pow(1 - p, 3);
+const eInOut = p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+// ressort amorti : 0 -> 1 avec un léger dépassement
+const spring = (t, k = 7, f = 11) => t <= 0 ? 0 : 1 - Math.exp(-k * t) * Math.cos(f * t);
+function life(t, a, b, sortie = .22) { // apparition (ressort) + disparition
+  if (t < a || t > b) return 0;
+  return Math.min(spring(t - a), eOut(lin(b - t, 0, sortie)));
+}
+function rr(x, y, w, h, r) { X.beginPath(); X.roundRect(x, y, w, h, r); }
+function font(px, f = "Disp") { X.font = `${px}px ${f}`; }
+function texte(s, x, y, px, col, f = "Disp", align = "center") {
+  font(px, f); X.textAlign = align; X.textBaseline = "middle"; X.fillStyle = col; X.fillText(s, x, y);
+}
+function contour(s, x, y, px, col, trait = 10, f = "Disp") {
+  font(px, f); X.textAlign = "center"; X.textBaseline = "middle"; X.lineJoin = "round";
+  X.lineWidth = trait; X.strokeStyle = "rgba(0,0,0,.9)"; X.strokeText(s, x, y); X.fillStyle = col; X.fillText(s, x, y);
+}
+function ombre(on) { X.shadowColor = on ? "rgba(0,0,0,.35)" : "transparent"; X.shadowBlur = on ? 30 : 0; X.shadowOffsetY = on ? 12 : 0; }
+// étiquette : texte dans une capsule colorée, entrée en ressort
+function pastille(s, cx, cy, px, fond, encre, s0, rot = 0) {
+  if (s0 <= 0) return;
+  font(px); const w = X.measureText(s).width + px * 1.1, h = px * 1.6;
+  X.save(); X.translate(cx, cy); X.rotate(rot); X.scale(s0, s0);
+  ombre(true); X.fillStyle = fond; rr(-w / 2, -h / 2, w, h, h * .32); X.fill(); ombre(false);
+  texte(s, 0, px * .04, px, encre); X.restore();
+}
+function fondVert(alpha = 1) {
+  X.save(); X.globalAlpha = alpha; X.fillStyle = VERT; X.fillRect(0, 0, W, H);
+  X.fillStyle = "rgba(255,255,255,.07)";
+  for (let y = 40; y < H; y += 110) for (let x = (y / 110) % 2 ? 95 : 40; x < W; x += 110) { X.beginPath(); X.arc(x, y, 5, 0, 7); X.fill(); }
+  X.restore();
+}
+// panneau plein écran : entre en glissant depuis la droite, sort vers la gauche
+function panneau(t, a, b, dessin) {
+  if (t < a - .001 || t > b + .001) return;
+  const pin = eInOut(lin(t, a, a + .28)), pout = eInOut(lin(t, b - .22, b));
+  const dx = (1 - pin) * W - pout * W;
+  X.save(); X.translate(dx, 0); fondVert(); dessin(t - a); X.restore();
+}
+function telephone(img, cx, cy, h, scroll = 0, s0 = 1, rot = 0) {
+  const w = h * 0.485, r = h * .075, b = h * .022;
+  X.save(); X.translate(cx, cy); X.rotate(rot); X.scale(s0, s0);
+  ombre(true); X.fillStyle = "#111"; rr(-w / 2, -h / 2, w, h, r); X.fill(); ombre(false);
+  X.save(); rr(-w / 2 + b, -h / 2 + b, w - 2 * b, h - 2 * b, r - b); X.clip();
+  X.fillStyle = "#f6f7f2"; X.fillRect(-w / 2, -h / 2, w, h);
+  if (img) { const iw = w - 2 * b, ih = img.height * iw / img.width; X.drawImage(img, -iw / 2, -h / 2 + b - scroll * Math.max(0, ih - (h - 2 * b)), iw, ih); }
+  X.restore();
+  X.fillStyle = "#111"; rr(-w * .16, -h / 2 + b + 6, w * .32, h * .03, h * .015); X.fill();
+  X.restore();
+}
+function carte(img, cx, cy, w, s0 = 1, rot = 0, crop = null) {
+  const [sx, sy, sw, sh] = crop || [0, 0, img.width, img.height]; const h = sh * w / sw;
+  X.save(); X.translate(cx, cy); X.rotate(rot); X.scale(s0, s0);
+  ombre(true); X.fillStyle = BLANC; rr(-w / 2, -h / 2, w, h, 34); X.fill(); ombre(false);
+  X.save(); rr(-w / 2, -h / 2, w, h, 34); X.clip(); X.drawImage(img, sx, sy, sw, sh, -w / 2, -h / 2, w, h); X.restore();
+  X.restore(); return h;
+}
+// ---------- icônes dessinées ----------
+function icBulle(cx, cy, r, s0) { // bulle de discussion avec combiné
+  if (s0 <= 0) return; X.save(); X.translate(cx, cy); X.scale(s0, s0);
+  ombre(true); X.fillStyle = "#25d366"; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill();
+  X.beginPath(); X.moveTo(-r * .75, r * .5); X.lineTo(-r * .95, r * 1.05); X.lineTo(-r * .25, r * .85); X.fill(); ombre(false);
+  X.strokeStyle = BLANC; X.lineWidth = r * .14; X.lineCap = "round"; X.beginPath();
+  X.arc(0, 0, r * .55, Math.PI * .65, Math.PI * 1.45); X.stroke();
+  X.fillStyle = BLANC; X.beginPath(); X.arc(r * .05, -r * .5, r * .12, 0, 7); X.fill(); X.beginPath(); X.arc(r * .5, r * .05, r * .12, 0, 7); X.fill();
+  X.restore();
+}
+function icPin(cx, cy, r, s0, col = "#e5484d") {
+  if (s0 <= 0) return; X.save(); X.translate(cx, cy); X.scale(s0, s0); ombre(true);
+  X.fillStyle = col; X.beginPath(); X.arc(0, -r, r, Math.PI * .85, Math.PI * .15); X.lineTo(0, r * 1.1); X.closePath(); X.fill(); ombre(false);
+  X.fillStyle = BLANC; X.beginPath(); X.arc(0, -r, r * .4, 0, 7); X.fill(); X.restore();
+}
+function icCadeau(cx, cy, r, s0, ouv) {
+  if (s0 <= 0) return; X.save(); X.translate(cx, cy); X.scale(s0, s0); ombre(true);
+  X.fillStyle = OR; rr(-r, -r * .3, 2 * r, r * 1.3, 18); X.fill(); ombre(false);
+  X.fillStyle = "#c62f2f"; X.fillRect(-r * .14, -r * .3, r * .28, r * 1.3);
+  X.save(); X.translate(0, -r * .3 - ouv * r * .9); X.rotate(-ouv * .5);
+  X.fillStyle = "#f2b53a"; rr(-r * 1.1, -r * .35, 2.2 * r, r * .38, 14); X.fill();
+  X.fillStyle = "#c62f2f"; X.fillRect(-r * .14, -r * .35, r * .28, r * .38);
+  X.strokeStyle = "#c62f2f"; X.lineWidth = r * .13; X.beginPath(); X.ellipse(-r * .3, -r * .5, r * .3, r * .18, -.4, 0, 7); X.ellipse(r * .3, -r * .5, r * .3, r * .18, .4, 0, 7); X.stroke();
+  X.restore();
+  if (ouv > .2) { for (let i = 0; i < 14; i++) { const a = -Math.PI / 2 + (i - 6.5) * .17, d = r * (1 + ouv * 1.6) * (0.7 + (i * 37 % 10) / 25);
+      X.fillStyle = [OR, BLANC, "#e5484d", "#3fb67d"][i % 4]; X.globalAlpha = cl(1.6 - ouv); X.fillRect(Math.cos(a) * d - 7, Math.sin(a) * d - r * .4 - 7, 14, 14); } X.globalAlpha = 1; }
+  X.restore();
+}
+function icPhoto(cx, cy, r, s0, rot) {
+  if (s0 <= 0) return; X.save(); X.translate(cx, cy); X.rotate(rot); X.scale(s0, s0); ombre(true);
+  X.fillStyle = BLANC; rr(-r, -r * 1.1, 2 * r, 2.3 * r, 12); X.fill(); ombre(false);
+  const g = X.createLinearGradient(0, -r, 0, r); g.addColorStop(0, "#f6c453"); g.addColorStop(1, "#0f5a3a");
+  X.fillStyle = g; X.fillRect(-r * .86, -r * .96, r * 1.72, r * 1.6);
+  X.fillStyle = "rgba(255,255,255,.85)"; X.beginPath(); X.moveTo(-r * .86, r * .64); X.lineTo(-r * .2, -r * .1); X.lineTo(r * .3, r * .4); X.lineTo(r * .55, r * .15); X.lineTo(r * .86, r * .64); X.fill();
+  X.restore();
+}
+function icChrono(cx, cy, r, s0, p) {
+  if (s0 <= 0) return; X.save(); X.translate(cx, cy); X.scale(s0, s0); ombre(true);
+  X.fillStyle = BLANC; X.beginPath(); X.arc(0, 0, r, 0, 7); X.fill(); ombre(false);
+  X.fillStyle = BLANC; X.fillRect(-r * .15, -r * 1.32, r * .3, r * .3);
+  X.fillStyle = OR; X.beginPath(); X.moveTo(0, 0); X.arc(0, 0, r * .82, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2 * (2 / 60) * 30); X.fill();
+  X.strokeStyle = ENCRE; X.lineWidth = r * .09; X.lineCap = "round"; X.beginPath(); X.moveTo(0, 0);
+  const a = -Math.PI / 2 + p * Math.PI * 4; X.lineTo(Math.cos(a) * r * .7, Math.sin(a) * r * .7); X.stroke();
+  X.restore();
+}
+function icLoupe(cx, cy, r, s0, barre) {
+  if (s0 <= 0) return; X.save(); X.translate(cx, cy); X.scale(s0, s0);
+  X.strokeStyle = BLANC; X.lineWidth = r * .22; X.lineCap = "round"; ombre(true);
+  X.beginPath(); X.arc(-r * .15, -r * .15, r * .62, 0, 7); X.stroke();
+  X.beginPath(); X.moveTo(r * .3, r * .3); X.lineTo(r * .85, r * .85); X.stroke(); ombre(false);
+  if (barre > 0) { X.strokeStyle = "#e5484d"; X.lineWidth = r * .2; X.beginPath(); X.moveTo(-r, -r); X.lineTo(-r + 2 * r * barre, -r + 2 * r * barre); X.stroke(); }
+  X.restore();
+}
+function icTelechargement(cx, cy, r, s0, p) {
+  if (s0 <= 0) return; X.save(); X.translate(cx, cy); X.scale(s0, s0); ombre(true);
+  X.fillStyle = ENCRE; rr(-r * .6, -r, r * 1.2, r * 2, r * .2); X.fill(); ombre(false);
+  X.fillStyle = VERT; rr(-r * .5, -r * .88, r, r * 1.76, r * .12); X.fill();
+  const y = -r * .4 + (p % 1) * r * .5;
+  X.strokeStyle = BLANC; X.lineWidth = r * .14; X.lineCap = "round"; X.lineJoin = "round";
+  X.beginPath(); X.moveTo(0, y - r * .35); X.lineTo(0, y + r * .2); X.moveTo(-r * .22, y); X.lineTo(0, y + r * .22); X.lineTo(r * .22, y); X.stroke();
+  X.fillStyle = OR; X.fillRect(-r * .3, r * .5, r * .6 * cl(p / 1.5), r * .1);
+  X.restore();
+}
+
+// ---------- scènes ----------
+function scenes(t) {
+  const S = TL.scenes;
+  // 1. Accroche
+  { const [a, b] = S.accroche;
+    pastille("TRESSEUSES,", 540, 300, 74, OR, ENCRE, life(t, a, b), -.04);
+    pastille("ÉCOUTEZ ÇA !", 560, 420, 84, BLANC, VERT, life(t, a + .25, b), .03);
+  }
+  // 2. Fondateur (bandeau qui glisse)
+  { const [a, b] = S.fondateur, s = life(t, a + 1.3, b);
+    if (s > 0) { const x = -620 + 660 * eOut(lin(t, a + 1.3, a + 1.75)) - 700 * eInOut(lin(t, b - .25, b));
+      X.save(); ombre(true); X.fillStyle = BLANC; rr(x, 300, 600, 150, 30); X.fill(); ombre(false);
+      if (IMG.logo) X.drawImage(IMG.logo, x + 24, 320, 110, 110);
+      texte("Fondateur", x + 150, 345, 40, "#5b6a5f", "UI", "left");
+      texte("Tresseuses du Cameroun", x + 150, 400, 44, VERT, "Disp", "left"); X.restore(); } }
+  // 3. Problème : loupe barrée
+  { const [a, b] = S.probleme, s = life(t, a, b);
+    icLoupe(540, 380, 120, s, eOut(lin(t, a + 2.3, a + 2.7)));
+    pastille("Bon travail…", 540, 600, 60, BLANC, VERT, life(t, a + .7, a + 2.2));
+    pastille("…mais invisible !", 540, 600, 64, "#e5484d", BLANC, life(t, a + 2.3, b), -.03); }
+  // 4. Le site : téléphone + inscription gratuite
+  panneau(t, S.site[0], S.site[1], dt => {
+    const tt = S.site[0] + dt, ins = tt >= S.inscription;
+    pastille("tresseuses237.com", 540, 210, 70, OR, ENCRE, spring(dt - .2));
+    const sc = ins ? lin(tt, S.inscription + .3, S.site[1]) * .35 : 0;
+    const enter = eOut(lin(dt, .05, .6));
+    const flip = ins ? Math.abs(Math.cos(Math.PI * eInOut(lin(tt, S.inscription - .15, S.inscription + .15)))) : 1;
+    X.save(); X.translate(540, 1010 + (1 - enter) * 900); X.scale(flip, 1);
+    telephone(ins ? IMG.inscription : IMG.accueil, 0, 0, 1180, sc, 1, (1 - enter) * .2); X.restore();
+    if (ins) pastille("GRATUIT", 840, 690, 78, "#e5484d", BLANC, spring(tt - S.gratuit), .18);
+  });
+  // 5. Tes photos
+  { const [a, b] = S.photos;
+    for (let i = 0; i < 3; i++) icPhoto(380 + i * 160, 430 + (i % 2) * 30, 95, life(t, a + i * .15, b), (i - 1) * .22);
+    pastille("+ tes photos", 540, 640, 60, OR, ENCRE, life(t, a + .3, b)); }
+  // 6. Styles et prix
+  panneau(t, S.styles[0], S.styles[1], dt => {
+    pastille("Tes styles & tes prix", 540, 210, 66, OR, ENCRE, spring(dt - .15));
+    if (IMG.styles) carte(IMG.styles, 540, 820, 960, eOut(lin(dt, .05, .45)), 0, [0, 70, 1074, 990]);
+    const prix = [["5 000 F", 210, 1390], ["15 000 F", 540, 1390], ["10 000 F", 870, 1390]];
+    prix.forEach(([p, x, y], i) => pastille(p, x, y + (1 - eOut(lin(dt, .4 + i * .2, .7 + i * .2))) * -400, 54, OR, ENCRE, spring(dt - .4 - i * .2), [-.08, .05, -.06][i]));
+  });
+  // 7. Ton quartier
+  { const [a, b] = S.quartier, s = life(t, a, b);
+    icPin(540, 400, 80, s);
+    ["Douala", "Yaoundé", "Bafoussam", "Buea"].forEach((v, i) => pastille(v, [210, 870, 230, 860][i], [330, 330, 560, 560][i], 46, BLANC, VERT, life(t, a + .25 + i * .15, b)));
+  }
+  // 8. WhatsApp
+  panneau(t, S.whatsapp[0], S.whatsapp[1], dt => {
+    pastille("Contact direct", 540, 230, 70, OR, ENCRE, spring(dt - .1));
+    icBulle(540, 560, 150, spring(dt - .2));
+    if (IMG.contact) { carte(IMG.contact, 540, 1000, 960, eOut(lin(dt, .25, .6)), 0, [0, 0, 1074, 310]);
+      const tap = lin(dt, .9, 1.4); if (tap > 0 && tap < 1) { X.save(); X.globalAlpha = 1 - tap; X.strokeStyle = BLANC; X.lineWidth = 8;
+        X.beginPath(); X.arc(320, 1050, 30 + tap * 90, 0, 7); X.stroke(); X.restore(); } }
+  });
+  // 9. Pas d'intermédiaire
+  { const [a, b] = S.direct;
+    pastille("0 INTERMÉDIAIRE", 540, 340, 76, BLANC, VERT, life(t, a, S.paie));
+    pastille("Paiement direct", 540, 340, 72, OR, ENCRE, life(t, S.paie + .05, b), -.03);
+    if (t > S.paie && t < b) { const s = life(t, S.paie + .2, b); X.save(); X.globalAlpha = s; texte("cliente  →  tresseuse", 540, 480, 56, CREME); X.restore(); } }
+  // 10. Offre de lancement
+  { const [a, b] = S.offre;
+    const ouv = eOut(lin(t, S.chiffre - .1, S.chiffre + .5));
+    icCadeau(540, 470, 110, life(t, a, S.chiffre + .3), ouv);
+    if (t >= S.chiffre && t <= b) { const n = Math.round(75 * eOut(lin(t, S.chiffre, S.chiffre + .9)));
+      const s = life(t, S.chiffre, b);
+      X.save(); X.translate(540, 330); X.scale(s, s); contour(String(n), 0, 0, 220, OR, 16); X.restore();
+      pastille("premières tresseuses", 540, 500, 54, BLANC, VERT, life(t, S.chiffre + .4, b));
+      pastille("PREMIUM OFFERT", 540, 620, 68, OR, ENCRE, life(t, S.chiffre + 1.9, b), -.03); } }
+  // 11. En tête des résultats
+  { const [a, b] = S.tete;
+    const rang = [["#1", "Toi ★", OR, ENCRE], ["#2", "", "rgba(255,255,255,.9)", "#5b6a5f"], ["#3", "", "rgba(255,255,255,.75)", "#5b6a5f"]];
+    rang.forEach(([n, nom, f, e], i) => { const s = life(t, a + .1 + i * .12, b); if (s <= 0) return;
+      const y = 260 + i * 120 + (i === 0 ? 0 : 0); X.save(); X.translate(540, y); X.scale(s, s); ombre(true); X.fillStyle = f;
+      rr(-330, -48, 660, 96, 24); X.fill(); ombre(false); texte(n, -270, 2, 50, e); if (nom) texte(nom, 30, 2, 50, e); else { X.fillStyle = "rgba(0,0,0,.12)"; rr(-170, -12, 360, 24, 12); X.fill(); } X.restore(); });
+    pastille("En tête des résultats", 540, 640, 56, VERT, BLANC, life(t, a + .6, b)); }
+  // 12. L'appli
+  { const [a, b] = S.appli;
+    icTelechargement(540, 400, 140, life(t, a, b), t - a);
+    pastille("Installe l'appli", 540, 640, 62, OR, ENCRE, life(t, a + .3, b)); }
+  // 13. Adresse du site
+  { const [a, b] = S.url, s = life(t, a, b);
+    if (s > 0) { const txt = "tresseuses237.com", n = Math.ceil(txt.length * lin(t, a + .1, a + 1.3));
+      X.save(); X.translate(540, 380); X.scale(s, s); ombre(true); X.fillStyle = OR; rr(-470, -85, 940, 170, 40); X.fill(); ombre(false);
+      texte(txt.slice(0, n) + ((t * 2 | 0) % 2 && n < txt.length ? "|" : ""), 0, 4, 84, ENCRE); X.restore(); } }
+  // 14. Gratuit + 2 minutes
+  { const [a, b] = S.deuxmin;
+    pastille("INSCRIPTION GRATUITE", 540, 300, 64, "#e5484d", BLANC, life(t, a, b), -.03);
+    icChrono(540, 520, 105, life(t, S.minutes - .2, b), lin(t, S.minutes - .2, b));
+    pastille("2 minutes", 540, 690, 58, BLANC, VERT, life(t, S.minutes, b)); }
+  // 15. Slogan
+  { const [a, b] = S.slogan;
+    pastille("+ de visibilité", 540, 330, 72, BLANC, VERT, life(t, a + 1.4, b + .3), -.03);
+    pastille("+ de clientes", 540, 470, 80, OR, ENCRE, life(t, S.plus2, b + .3), .03); }
+  // 16. Écran de fin
+  { const [a, b] = TL.scenes.fin;
+    if (t >= a - .35) { const p = eInOut(lin(t, a - .35, a + .1));
+      X.save(); X.beginPath(); X.arc(540, 960, p * 1300, 0, 7); X.clip(); fondVert();
+      const s1 = spring(t - a - .05), s2 = spring(t - a - .3), s3 = spring(t - a - .55), s4 = spring(t - a - .8);
+      if (IMG.logo && s1 > 0) { X.save(); X.translate(540, 600); X.scale(s1, s1); X.drawImage(IMG.logo, -160, -160, 320, 320); X.restore(); }
+      X.save(); X.globalAlpha = cl(s2); texte("Tresseuses", 540, 860 + (1 - cl(s2)) * 40, 100, BLANC); texte("du Cameroun", 540, 970 + (1 - cl(s2)) * 40, 100, BLANC); X.restore();
+      pastille("tresseuses237.com", 540, 1150, 84, OR, ENCRE, s3);
+      X.save(); X.globalAlpha = cl(s4); texte("Inscription gratuite", 540, 1310, 56, CREME, "UI"); texte("Plus de visibilité, plus de clientes", 540, 1385, 50, CREME, "UI"); X.restore();
+      X.restore(); } }
+}
+
+// ---------- sous-titres mot par mot ----------
+function soustitres(t) {
+  if (t >= TL.scenes.fin[0] - .3) return;
+  const L = TL.lignes.find(l => t >= l.t0 && t < l.t1 + .05); if (!L) return;
+  const px = 70; font(px); const nActif = L.mots.filter(z => z.t <= t).length - 1; X.lineJoin = "round"; X.textBaseline = "middle"; X.textAlign = "left";
+  const esp = X.measureText(" ").width, lignes = [[]]; let lw = 0;
+  for (const [k, m0] of L.mots.entries()) { const m = { ...m0, k }; const w = X.measureText(m.m).width; if (lw + w > W - 150 && lignes[0].length) { lignes.push([]); lw = 0; } lignes[lignes.length - 1].push({ ...m, w }); lw += w + esp; }
+  const y0 = 1580 - (lignes.length - 1) * 45;
+  lignes.forEach((ln, j) => { const tot = ln.reduce((s, m) => s + m.w, 0) + esp * (ln.length - 1); let x = (W - tot) / 2;
+    for (const m of ln) { const on = t >= m.t, pop = on ? 1 + .12 * Math.exp(-14 * (t - m.t)) * Math.cos(10 * (t - m.t)) : 1;
+      const y = y0 + j * 90; X.save(); X.translate(x + m.w / 2, y); X.scale(pop, pop); X.globalAlpha = on ? 1 : .55;
+      X.lineWidth = 11; X.strokeStyle = "rgba(0,0,0,.92)"; X.strokeText(m.m, -m.w / 2, 0);
+      const actif = on && m.k === nActif;
+      X.fillStyle = actif ? OR : BLANC; X.fillText(m.m, -m.w / 2, 0); X.restore(); x += m.w + esp; } });
+}
+
+window.seek = t => { X.clearRect(0, 0, W, H); scenes(t); soustitres(t); };
+window.ready = (async () => {
+  TL = await (await fetch("/timeline.json")).json();
+  const load = (k, u) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = r; i.src = u; });
+  await Promise.all([load("accueil", "/site/accueil.png"), load("inscription", "/site/inscription.png"), load("styles", "/site/styles-prix.png"),
+    load("contact", "/site/contact.png"), load("logo", "/logo.png"), document.fonts.load("70px Disp"), document.fonts.load("40px UI")]);
+  await document.fonts.ready; return TL.total;
+})();
+</script></body></html>
