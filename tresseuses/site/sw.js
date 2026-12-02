@@ -3,8 +3,8 @@
 // pour que les mises à jour du site apparaissent tout de suite. La copie gardée
 // sur le téléphone ne sert que si la connexion est coupée.
 // Seules les pages et fichiers du site sont gardés : jamais les données (Supabase).
-const CACHE = "tresseuses-v1";
-const ESSENTIELS = ["./", "index.html", "style.css", "app.js", "i18n.js", "config.js", "logo.svg", "icon-192.png"];
+const CACHE = "tresseuses-v2";
+const ESSENTIELS = ["./", "index.html", "style.css", "app.js", "i18n.js", "faq.js", "config.js", "logo.svg", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ESSENTIELS)).catch(() => {}));

@@ -50,6 +50,7 @@
   <nav class="tabs">
     <a class="tab" id="nav-find" href="#">Trouver une tresseuse</a>
     <a class="tab" id="nav-me" href="#espace">Je suis tresseuse</a>
+    <a class="tab" id="nav-aide" href="#aide">Aide</a>
   </nav>
 </div>
 
@@ -75,6 +76,15 @@
 
   <!-- Fiche détaillée -->
   <section id="view-detail" hidden></section>
+
+  <!-- Aide : questions fréquentes -->
+  <section id="view-aide" hidden>
+    <h2 class="aide-titre">Questions fréquentes</h2>
+    <label class="aide-search">Rechercher une question
+      <input id="aide-q" type="search" placeholder="Ex. prix, avis, inscription, Premium…" autocomplete="off">
+    </label>
+    <div id="aide-list"></div>
+  </section>
 
   <!-- Espace tresseuse -->
   <section id="view-me" hidden>
@@ -162,12 +172,13 @@
   </section>
 </main>
 
-<footer class="wrap foot">Tresseuses du Cameroun · Annuaire gratuit · Les prix sont indiqués par les tresseuses.<br><a href="cgu.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Confidentialité</a></footer>
+<footer class="wrap foot">Tresseuses du Cameroun · Annuaire gratuit · Les prix sont indiqués par les tresseuses.<br><a href="cgu.html">Conditions d'utilisation</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="#aide">Aide</a></footer>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js" integrity="sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O" crossorigin="anonymous"></script>
 <script src="i18n.js"></script>
+<script src="faq.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

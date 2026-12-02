@@ -162,3 +162,15 @@ legend { font: 700 16px var(--display); padding: 0 6px; }
 .install span { flex: 1; }
 .install .btn { flex: none; padding: 8px 14px; }
 .install-x { flex: none; background: none; border: 0; font-size: 22px; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px 6px; }
+
+/* Aide : questions fréquentes */
+.aide-titre { font-family: var(--display, inherit); margin: 12px 0 10px; }
+.aide-search { display: grid; gap: 6px; font-weight: 600; margin-bottom: 8px; }
+.aide-groupe { margin: 22px 0 8px; font-size: 17px; }
+.faq { border: 1.5px solid var(--line); background: var(--surface); border-radius: 14px; margin-bottom: 10px; }
+.faq summary { cursor: pointer; padding: 14px 44px 14px 16px; font-weight: 600; list-style: none; position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; line-height: 1; }
+.faq[open] summary::after { content: "−"; }
+.faq p { margin: 0; padding: 0 16px 16px; line-height: 1.55; }
+.aide-contact { margin-top: 18px; }
