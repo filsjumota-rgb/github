@@ -124,7 +124,7 @@ bandeau("Fondateur de Tresseuses du Cameroun", f"{OV}/fondateur.png", fond=(255,
 carte_site(f"{SITE}/accueil.png", f"{OV}/i_accueil.png", "tresseuses237.com", crop=(0, 0, 1170, 2050))
 carte_site(f"{SITE}/inscription.png", f"{OV}/i_inscription.png", "Inscription gratuite", crop=(0, 560, 1170, 2290))
 carte_site(f"{SITE}/contact.png", f"{OV}/i_whatsapp.png", "Contact direct sur WhatsApp", crop=(0, 0, 1074, 310), largeur=1000)
-carte_site("/home/user/github/tresseuses/marketing/espace-premium.png", f"{OV}/i_premium.png", "En tête des résultats", crop=(0, 0, 716, 370), largeur=1000)
+carte_site(f"{SITE}/styles-prix.png", f"{OV}/i_styles.png", "Tes styles et tes prix", crop=(0, 70, 1074, 1060), largeur=1000)
 ecran_fin(f"{OV}/fin.png")
 
 # --- 4. Graphismes : (fichier, début brut, fin brut, y) ; y=None = plein écran ---
@@ -133,9 +133,9 @@ GRAPH = [
     ("fondateur.png", 7.29, 9.38, 250),
     ("i_accueil.png", 14.55, 16.95, None),
     ("i_inscription.png", 16.95, 20.00, None),
+    ("i_styles.png", 22.05, 24.02, None),
     ("i_whatsapp.png", 27.40, 29.24, None),
-    ("offre.png", 36.03, 40.38, 250),
-    ("i_premium.png", 40.83, 43.78, None),
+    ("offre.png", 36.03, 43.78, 250),
     ("url.png", 48.40, 51.50, 250),
 ]
 
