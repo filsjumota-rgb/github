@@ -149,7 +149,7 @@ for i, (a, b) in enumerate(GARDE):
     vlab.append(f"[v{i}]"); alab.append(f"[a{i}]")
 parts.append(f"{''.join(v + a for v, a in zip(vlab, alab))}concat=n={len(GARDE)}:v=1:a=1[vc][ac]")
 parts.append(f"[vc]tpad=stop_mode=clone:stop_duration={FIN}[vb]")
-parts.append(f"[ac]apad=pad_dur={FIN},highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,loudnorm=I=-14:TP=-1.5:LRA=9[aout]")
+parts.append(f"[ac]apad=pad_dur={FIN},highpass=f=80,lowpass=f=12000,afftdn=nr=18:nf=-38:tn=1,agate=threshold=0.012:ratio=2:attack=5:release=200,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,loudnorm=I=-14:TP=-1.5:LRA=9[aout]")
 
 entrees = []
 def ajoute(png): entrees.extend(["-loop", "1", "-framerate", "30", "-i", png]); return len(entrees) // 6
