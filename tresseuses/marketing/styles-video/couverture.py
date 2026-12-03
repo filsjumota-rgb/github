@@ -23,7 +23,8 @@ def contour(img, txt, cx, cy, taille, col):
     ImageDraw.Draw(img).text((cx, cy), txt, font=F(taille), fill=col, anchor="mm", stroke_width=max(8, taille // 9), stroke_fill=ENCRE)
 
 def couverture(W, H, nom, echelle):
-    photo = Image.open(f"{ICI}/photos/2.jpg").convert("RGB")
+    photo = Image.open(f"{ICI}/photos/{PHOTO}.jpg").convert("RGB")
+    if PHOTO == "4": photo = photo.crop((140, 180, 900, 1280))
     im = couvre(photo, W, H, 0.35).convert("RGBA")
     g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(g)
     haut, bas = int(H * .36), int(H * .62)
@@ -39,6 +40,8 @@ def couverture(W, H, nom, echelle):
     l = logo.resize((int(90 * s), int(90 * s)), Image.LANCZOS); im.alpha_composite(l, (int(W / 2 - l.width / 2), int(H - 115 * s)))
     im.convert("RGB").save(f"{ICI}/livrable/{nom}", quality=95)
 
-couverture(1080, 1920, "couverture-tiktok.png", 1.0)
-couverture(1080, 1350, "couverture-facebook.png", 0.82)
+import sys
+PHOTO = sys.argv[1] if len(sys.argv) > 1 else "2"; X = "" if PHOTO == "2" else "-" + PHOTO
+couverture(1080, 1920, f"couverture-tiktok{X}.png", 1.0)
+couverture(1080, 1350, f"couverture-facebook{X}.png", 0.82)
 print("ok")
