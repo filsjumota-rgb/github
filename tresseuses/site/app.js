@@ -634,36 +634,47 @@ window.addEventListener("hashchange", route);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
-// Android / Chrome : bandeau « Installer », sauf si déjà installée ou refusée par la personne.
+// Bandeau « Installer » partout (sauf si déjà installée ou fermé par la personne).
+// Android / Chrome : la fenêtre d'installation du téléphone. Sinon (iPhone, navigateur
+// de WhatsApp ou Facebook…) : les instructions adaptées au téléphone.
 (() => {
   let invite = null;
-  const box = $("install");
+  const box = $("install"), aide = $("install-aide");
   const ferme = () => { try { return localStorage.getItem("install-ferme") === "1"; } catch { return false; } };
   const deja = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    invite = e;
-    if (!deja() && !ferme()) box.hidden = false;
-  });
+  const ua = navigator.userAgent;
+  const iphone = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const dansAppli = /GSA\/|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|; wv\)/i.test(ua);
+  const etapes = () => {
+    if (dansAppli) return [t("Vous êtes dans une application (WhatsApp, Facebook, TikTok, Google…) : ouvrez d'abord le site dans votre navigateur."),
+      iphone ? t("Appuyez sur ··· ou sur le bouton Partager, puis « Ouvrir dans Safari » (ou « Copier le lien », et collez-le dans Safari).") : t("Appuyez sur ⋮ en haut à droite, puis « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur »)."),
+      t("Ensuite, appuyez de nouveau sur « Installer ».")];
+    if (iphone) return [t("Dans Safari, appuyez sur le bouton Partager (le carré avec une flèche vers le haut)."),
+      t("Descendez et appuyez sur « Sur l'écran d'accueil »."), t("Appuyez sur « Ajouter » : l'icône apparaît sur votre téléphone.")];
+    return [t("Dans Chrome, appuyez sur ⋮ en haut à droite."),
+      t("Appuyez sur « Installer l'application » ou « Ajouter à l'écran d'accueil »."), t("Confirmez : l'icône apparaît sur votre téléphone.")];
+  };
+  const montrerAide = () => {
+    aide.replaceChildren(el("b", { text: t("Pour installer l'application :") }),
+      el("ol", {}, ...etapes().map(s => el("li", { text: s.replace(/« /g, "«\u00a0").replace(/ ([»:?!])/g, "\u00a0$1") }))));
+    aide.hidden = false;
+  };
+  if (!deja() && !ferme()) box.hidden = false;
+  else $("foot-install").hidden = deja();
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); invite = e; });
   $("install-btn").onclick = async () => {
-    if (!invite) return;
-    box.hidden = true;
+    if (!invite) { aide.hidden ? montrerAide() : (aide.hidden = true); return; }
+    box.hidden = true; aide.hidden = true;
     invite.prompt();
     try { await invite.userChoice; } catch {}
     invite = null;
   };
-  $("install-x").onclick = () => { box.hidden = true; try { localStorage.setItem("install-ferme", "1"); } catch {} };
-  window.addEventListener("appinstalled", () => { box.hidden = true; invite = null; });
-
-  // iPhone / iPad : pas d'invitation automatique, on explique le geste « Sur l'écran d'accueil ».
-  const ua = navigator.userAgent;
-  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  if (!ios || deja() || ferme()) return;
-  // Navigateurs intégrés (appli Google, Facebook, Instagram, TikTok…) : l'ajout à l'écran d'accueil y est impossible.
-  const integre = /GSA\/|FBAN|FBAV|FB_IAB|Instagram|musical_ly|BytedanceWebview|TikTok|Snapchat|LinkedInApp|Line\//.test(ua);
-  $("install-txt").textContent = integre
-    ? t("Pour installer l'application, ouvrez ce site dans Safari : menu ··· puis « Copier l'URL », et collez le lien dans Safari.")
-    : t("Installez l'application : touchez Partager (le carré avec une flèche ↑), puis « Sur l'écran d'accueil ».");
-  $("install-btn").hidden = true;
-  box.hidden = false;
+  $("install-x").onclick = () => { box.hidden = true; aide.hidden = true; try { localStorage.setItem("install-ferme", "1"); } catch {} };
+  $("foot-install").onclick = (e) => {
+    e.preventDefault();
+    try { localStorage.removeItem("install-ferme"); } catch {}
+    box.hidden = false; scrollTo({ top: 0, behavior: "smooth" });
+    if (!invite) montrerAide(); else $("install-btn").click();
+  };
+  window.addEventListener("appinstalled", () => { box.hidden = true; aide.hidden = true; invite = null; });
 })();

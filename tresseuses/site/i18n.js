@@ -46,6 +46,18 @@ const I18N_EN = {
   "Tresseuses du Cameroun": "Braiders of Cameroon",
   "Installez l'application : c'est gratuit.": "Install the app: it's free.",
   "Installer": "Install",
+  "Installer l'application": "Install the app",
+  "Pour installer l'application :": "To install the app:",
+  "Vous êtes dans une application (WhatsApp, Facebook, TikTok, Google…) : ouvrez d'abord le site dans votre navigateur.": "You're inside an app (WhatsApp, Facebook, TikTok, Google…): first open the site in your browser.",
+  "Appuyez sur ··· ou sur le bouton Partager, puis « Ouvrir dans Safari » (ou « Copier le lien », et collez-le dans Safari).": "Tap ··· or the Share button, then « Open in Safari » (or « Copy link », and paste it in Safari).",
+  "Appuyez sur ⋮ en haut à droite, puis « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur »).": "Tap ⋮ at the top right, then « Open in Chrome » (or « Open in browser »).",
+  "Ensuite, appuyez de nouveau sur « Installer ».": "Then tap « Install » again.",
+  "Dans Safari, appuyez sur le bouton Partager (le carré avec une flèche vers le haut).": "In Safari, tap the Share button (the square with an upward arrow).",
+  "Descendez et appuyez sur « Sur l'écran d'accueil ».": "Scroll down and tap « Add to Home Screen ».",
+  "Appuyez sur « Ajouter » : l'icône apparaît sur votre téléphone.": "Tap « Add »: the icon appears on your phone.",
+  "Dans Chrome, appuyez sur ⋮ en haut à droite.": "In Chrome, tap ⋮ at the top right.",
+  "Appuyez sur « Installer l'application » ou « Ajouter à l'écran d'accueil ».": "Tap « Install app » or « Add to Home screen ».",
+  "Confirmez : l'icône apparaît sur votre téléphone.": "Confirm: the icon appears on your phone.",
   "Pour installer l'application, ouvrez ce site dans Safari : menu ··· puis « Copier l'URL », et collez le lien dans Safari.":
     "To install the app, open this site in Safari: ··· menu, then \"Copy URL\", and paste the link in Safari.",
   "Installez l'application : touchez Partager (le carré avec une flèche ↑), puis « Sur l'écran d'accueil ».":
