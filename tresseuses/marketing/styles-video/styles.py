@@ -16,7 +16,8 @@ STYLES = ["Knotless braids", "Fulani braids", "Box braids", "Tresses collées", 
           "Tresses enfants", "Cornrows homme", "Tissage", "Lace frontale", "Pose greffe", "Locks", "Chignon",
           "Coiffure au vent", "Curly", "Coupe", "Brushing", "Shampoing"]
 # Découpage (secondes)
-A, B, C, D, FIN = 0.0, 2.4, 11.4, 15.0, 18.2
+A, P, DP = 0.0, 2.4, 1.1                     # accroche, puis 5 photos de 1,1 s
+B = P + 5 * DP; C = B + 9.0; D = C + 3.6; FIN = D + 3.2
 PAS = (C - B - 0.6) / len(STYLES)          # une étiquette toutes les ~0,37 s
 
 def ease(x): x = max(0.0, min(1.0, x)); return 1 - (1 - x) ** 3
@@ -63,6 +64,28 @@ for li in lignes:
     y += TP * 1.6 + 22
 
 POINTS = ["Les photos de leurs réalisations", "Leurs prix affichés", "Contact direct sur WhatsApp", "Gratuit, sans compte"]
+# Photos de réalisations (recadrées pour remplir l'écran ; la 1re est une capture : on retire les barres du téléphone)
+def couvre(im):
+    r = max(W / im.width, H / im.height); im = im.resize((int(im.width * r) + 1, int(im.height * r) + 1), Image.LANCZOS)
+    x, y = (im.width - W) // 2, (im.height - H) // 2; return im.crop((x, y, x + W, y + H))
+PHOTOS = []
+for i in range(1, 6):
+    ph = Image.open(f"{ICI}/photos/{i}.jpg").convert("RGB")
+    if i == 1: ph = ph.crop((0, 135, ph.width, 1135))
+    PHOTOS.append(couvre(ph).resize((int(W * 1.1), int(H * 1.1)), Image.LANCZOS))
+DEGRADE = Image.new("RGBA", (W, H), (0, 0, 0, 0)); _d = ImageDraw.Draw(DEGRADE)
+for yy in range(1250, H): _d.line([(0, yy), (W, yy)], fill=VERT + (int(235 * min(1, (yy - 1250) / 420)),))
+
+def scene_photos(t):
+    k = t - P; j = min(4, int(k / DP)); u = (k - j * DP) / DP
+    z = 1.1 - 0.08 * u if j % 2 == 0 else 1.02 + 0.08 * u     # zoom lent, alterné
+    big = PHOTOS[j]; w, h = int(W * z), int(H * z)
+    im = big.resize((w, h), Image.BILINEAR).crop(((w - W) // 2, (h - H) // 2, (w - W) // 2 + W, (h - H) // 2 + H)).convert("RGBA")
+    im.alpha_composite(DEGRADE); im = im.convert("RGB")
+    texte_centre(im, "Des tresseuses talentueuses", 1640, 64, BLANC, 1, ease(k / .3), contour=3)
+    texte_centre(im, "près de chez toi", 1735, 64, OR, 1, ease((k - .15) / .3), contour=3)
+    return im
+
 fin = Image.open(f"{MK}/video-presentation/work/overlays/fin.png").convert("RGB")
 
 def image(t):
@@ -71,8 +94,9 @@ def image(t):
         if t < D + .25: im = Image.blend(scene_c(D - 1e-3), im, ease((t - D) / .25))
         return im
     if t >= C: return scene_c(t)
+    if P <= t < B: return scene_photos(t)
     im = FOND.copy()
-    if t < B:
+    if t < P:
         k = t - A
         texte_centre(im, "Tu cherches une", 760, 92, BLANC, back(k / .45), 1)
         texte_centre(im, "TRESSEUSE ?", 900, 150, OR, back((k - .25) / .5), 1, contour=6)
@@ -119,7 +143,7 @@ def swoosh(t, d=.35, g=.18):
 pop(.05, 600, 1200, g=.3); pop(.3, 700, 1400, g=.3)
 for i in range(len(STYLES)): pop(B + i * PAS, 500 + (i % 6) * 60, 1000 + (i % 6) * 90)
 for i in range(len(POINTS)): pop(C + .5 + i * .45, 650, 1300)
-swoosh(B - .12); swoosh(C - .12); swoosh(D - .2, .45)
+swoosh(P - .12); [pop(P + i * DP, 450, 900, g=.18) for i in range(1, 5)]; swoosh(B - .12); swoosh(C - .12); swoosh(D - .2, .45)
 son = np.clip(son, -1, 1)
 with wave.open(f"{TMP}/sfx.wav", "w") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((son * 32767 * .9).astype("<i2").tobytes())
