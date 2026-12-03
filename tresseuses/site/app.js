@@ -644,10 +644,10 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
   const deja = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const ua = navigator.userAgent;
   const iphone = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const dansAppli = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua);
+  const dansAppli = /GSA\/|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|; wv\)/i.test(ua);
   const etapes = () => {
-    if (dansAppli) return [t("Vous êtes dans WhatsApp, Facebook ou TikTok : ouvrez d'abord le site dans votre navigateur."),
-      iphone ? t("Appuyez sur ··· ou sur le bouton Partager, puis « Ouvrir dans Safari ».") : t("Appuyez sur ⋮ en haut à droite, puis « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur »)."),
+    if (dansAppli) return [t("Vous êtes dans une application (WhatsApp, Facebook, TikTok, Google…) : ouvrez d'abord le site dans votre navigateur."),
+      iphone ? t("Appuyez sur ··· ou sur le bouton Partager, puis « Ouvrir dans Safari » (ou « Copier le lien », et collez-le dans Safari).") : t("Appuyez sur ⋮ en haut à droite, puis « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur »)."),
       t("Ensuite, appuyez de nouveau sur « Installer ».")];
     if (iphone) return [t("Dans Safari, appuyez sur le bouton Partager (le carré avec une flèche vers le haut)."),
       t("Descendez et appuyez sur « Sur l'écran d'accueil »."), t("Appuyez sur « Ajouter » : l'icône apparaît sur votre téléphone.")];
