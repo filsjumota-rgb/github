@@ -14,7 +14,7 @@ create table if not exists public.tresseuses (
   domicile     boolean not null default false,
   description  text not null default '' check (char_length(description) <= 400),
   styles       jsonb not null default '[]'::jsonb check (jsonb_typeof(styles) = 'array'),
-  photos       text[] not null default '{}' check (coalesce(array_length(photos, 1), 0) <= 8),
+  photos       text[] not null default '{}' check (coalesce(array_length(photos, 1), 0) <= 12),
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
