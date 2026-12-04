@@ -46,10 +46,10 @@ def carte(box, r, fill):
 
 # carte titre
 carte((590, 130, 1065, 490), 48, BLANC); d = ImageDraw.Draw(im)
-d.text((828, 200), "GAGNE DE L'ARGENT", font=FIT(BOLD, 40, "GAGNE DE L'ARGENT", 400), fill=ENCRE, anchor="mm")
-d.text((828, 310), "AVEC UN PDF", font=FIT(COND, 150, "AVEC UN PDF", 410), fill=JAUNE, anchor="mm", stroke_width=2, stroke_fill=(220, 160, 10))
+d.text((828, 200), "COMMENT VENDRE", font=FIT(BOLD, 52, "COMMENT VENDRE", 400), fill=ENCRE, anchor="mm")
+d.text((828, 310), "SUR CHARIOW", font=FIT(COND, 150, "SUR CHARIOW", 410), fill=JAUNE, anchor="mm", stroke_width=2, stroke_fill=(220, 160, 10))
 d.rounded_rectangle((640, 395, 1015, 450), 28, fill=ROUGE)
-d.text((828, 422), "même pendant que tu dors", font=FIT(BOLD, 30, "même pendant que tu dors", 340), fill=BLANC, anchor="mm")
+d.text((828, 422), "payé en Mobile Money", font=FIT(BOLD, 30, "payé en Mobile Money", 340), fill=BLANC, anchor="mm")
 
 def logo(path, cote):
     l = Image.open(path).convert("RGB")
@@ -75,7 +75,7 @@ def etape(y0, fond, titre_col, num, titre, pastille, contour, ligne, sous_col, l
 
 etape(520, ROUGE_F, BLANC, "01", "CRÉE TON GUIDE", "Ton savoir-faire", "10 pages",
       "Ce que tu sais déjà faire", JAUNE)
-etape(770, JAUNE_C, ROUGE, "02", "VENDS SUR CHARIOW", "Orange Money", "MTN MoMo",
+etape(770, JAUNE_C, ROUGE, "02", "CRÉE TA BOUTIQUE", "Orange Money", "MTN MoMo",
       "Tout est automatique", ENCRE)
 # pied de page : abonnement
 bx, by = 150, 1118
