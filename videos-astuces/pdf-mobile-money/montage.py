@@ -173,7 +173,8 @@ def bouton_abonne(press):
 # ---------- visage ----------
 def visage_plein(t, zoom=1.0):
     v = visage(t); z = 1.5 * zoom; cw, ch = W / z, H / z; cx, cy = 390, 700
-    x0 = min(max(0, cx - cw / 2), 720 - cw); y0 = min(max(0, cy - ch / 2), 1280 - ch)
+    x0 = min(max(0, cx - cw / 2), 720 - cw)
+    y0 = min(max(135, cy - ch / 2), 1105 - ch)   # bande sans le filigrane de l'appli (haut < 130, bas > 1110)
     return v.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.LANCZOS)
 
 CW, CH_ = 600, 500
@@ -205,7 +206,7 @@ def sous_titres(im, t, cy, clair, taille=52):
 CHAP = [(T(6.24), "Première", "1"), (T(17.96), "Deuxième", "2"), (T(29.10), "Troisième", "3")]
 CHAP_D = 1.15
 def chapitre(t, t0, mot_, num):
-    u = t - t0; v = visage_plein(t, 1.05).filter(ImageFilter.GaussianBlur(28))
+    u = t - t0; v = visage_plein(t, 1.4).filter(ImageFilter.GaussianBlur(28))
     im = Image.blend(v, Image.new("RGB", (W, H), FOND), 0.72); d = ImageDraw.Draw(im)
     s = 0.85 + 0.15 * ease(u / 0.5)
     calque = Image.new("RGBA", (W, 1000), (0, 0, 0, 0)); ImageDraw.Draw(calque).text((W / 2, 500), num, font=F(SANSB, 900), fill=(215, 213, 207, 255), anchor="mm")
@@ -321,11 +322,11 @@ def image(t):
     for t0, m, n in CHAP:
         if t0 <= t < t0 + CHAP_D: return chapitre(t, t0, m, n)
     if t < T(6.24):
-        im = plein(t, 0, 1.0, 1.1); d_accroche(im, t); return im
+        im = plein(t, 0, 1.33, 1.42); d_accroche(im, t); return im
     if t < T(17.96): return scene_split(t, "Étape 1 · Le problème", T(6.24) + CHAP_D, d_etape1)
     if t < T(29.10): return scene_split(t, "Étape 2 · Ta boutique", T(17.96) + CHAP_D, d_etape2)
     if t < T(37.3): return scene_split(t, "Étape 3 · Automatique", T(29.10) + CHAP_D, d_etape3)
-    if t < T(41.9): return plein(t, T(37.3), 1.15, 1.3, gros=True)
+    if t < T(41.9): return plein(t, T(37.3), 1.36, 1.5, gros=True)
     return scene_split(t, "Abonne-toi", T(41.9), d_fin)
 
 if __name__ == "__main__":
