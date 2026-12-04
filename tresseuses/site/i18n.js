@@ -87,8 +87,8 @@ const I18N_EN = {
   "Je me déplace à domicile": "I do home visits",
   "Présentation": "About",
   "Photos de vos réalisations": "Photos of your work",
-  "Jusqu'à 8 photos. Elles sont réduites automatiquement pour économiser les données mobiles.":
-    "Up to 8 photos. They are resized automatically to save mobile data.",
+  "Jusqu'à 12 photos. Elles sont réduites automatiquement pour économiser les données mobiles.":
+    "Up to 12 photos. They are resized automatically to save mobile data.",
   "Ajouter des photos": "Add photos",
   "Vos styles et prix (FCFA)": "Your styles and prices (FCFA)",
   "Cochez ce que vous savez faire. Le prix est indicatif, à partir de.": "Tick what you can do. The price is a starting price.",

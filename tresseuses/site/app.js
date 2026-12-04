@@ -14,7 +14,7 @@ const STYLES = [
 ];
 // Anciens noms -> nouveaux noms : les profils déjà enregistrés suivent automatiquement
 const STYLE_ALIAS = { "Nattes collées": "Tresses collées (nattes)", "Vanilles (twists)": "Vanille (twist)" };
-const MAX_PHOTOS = 8;
+const MAX_PHOTOS = 12;
 
 /* ---------- Petits outils ---------- */
 // Œil du mot de passe : afficher / masquer ce qui est tapé
