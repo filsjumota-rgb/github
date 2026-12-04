@@ -12,7 +12,8 @@ FD = "/mnt/skills/examples/canvas-design/canvas-fonts/BricolageGrotesque-Bold.tt
 F = lambda s: ImageFont.truetype(FD, s)
 
 INTRO, ETAPE, GLISSE, OUTRO = 2.8, 3.0, 0.35, 3.2
-N_ET = 9
+N_GUIDE = 9
+N_ET = N_GUIDE + 1          # + une étape bonus : les statistiques
 FIN = INTRO + N_ET * ETAPE + OUTRO
 
 def ease(x): x = max(0.0, min(1.0, x)); return 1 - (1 - x) ** 3
@@ -22,7 +23,7 @@ def back(x):
 
 # Analyse des images : hauteur du bandeau (jusqu'à la ligne dorée) et position du cadre rouge
 ETAPES = []
-for i in range(1, N_ET + 1):
+for i in range(1, N_GUIDE + 1):
     im = Image.open(f"{MK}/guide-inscription/inscription-{i}.jpg").convert("RGB")
     a = np.asarray(im).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     gold = ((abs(r - 232) < 30) & (abs(g - 163) < 35) & (b < 80)).mean(1)
@@ -39,6 +40,37 @@ for i in range(1, N_ET + 1):
     if corps.height < vue:  # image courte : on la complète avec le fond du site
         c2 = Image.new("RGB", (W, vue), tuple(a[-5, 5])); c2.paste(corps, (0, 0)); corps = c2; fin_def = 0
     ETAPES.append((tete, corps, hy, fin_def))
+
+# Étape bonus : l'encadré « Vos statistiques » de l'image 9, avec un bandeau maison
+def bandeau_bonus():
+    FB = "/mnt/skills/examples/canvas-design/canvas-fonts/BricolageGrotesque-Bold.ttf"
+    FR = "/mnt/skills/examples/canvas-design/canvas-fonts/BricolageGrotesque-Regular.ttf"
+    hb = 400; im = Image.new("RGB", (W, hb), VERT); d = ImageDraw.Draw(im)
+    d.ellipse((40, 55, 150, 165), fill=OR); d.text((95, 112), "+", font=ImageFont.truetype(FB, 80), fill=ENCRE, anchor="mm")
+    def lignes(txt, f, larg):
+        mots, out, cur = txt.split(), [], ""
+        for m in mots:
+            t2 = (cur + " " + m).strip()
+            if d.textlength(t2, font=f) > larg and cur: out.append(cur); cur = m
+            else: cur = t2
+        return out + [cur]
+    ft, fs = ImageFont.truetype(FB, 54), ImageFont.truetype(FR, 38); y = 62
+    for l in lignes("Bonus : suis tes statistiques", ft, 850): d.text((185, y), l, font=ft, fill=BLANC); y += 66
+    y += 14
+    for l in lignes("Vues du profil, clics WhatsApp et appels : tu vois combien de clientes s'intéressent à toi.", fs, 860):
+        d.text((185, y), l, font=fs, fill=CREME); y += 50
+    hb = y + 40; im = im.crop((0, 0, W, hb)); d = ImageDraw.Draw(im)
+    d.rectangle((0, hb - 12, W, hb), fill=OR)
+    return im
+_tete = bandeau_bonus(); _hb = _tete.height
+_im9 = Image.open(f"{MK}/guide-inscription/inscription-9.jpg").convert("RGB")
+_a9 = np.asarray(_im9).astype(int)
+_corps = Image.new("RGB", (W, H - _hb), tuple(_a9[-5, 5]))
+_debut = 1190                                   # juste au-dessus de « Vos statistiques »
+_corps.paste(_im9.crop((0, _debut - 200, W, _im9.height)), (0, 0))
+_d = ImageDraw.Draw(_corps)
+_d.rounded_rectangle((28, 200 - 6, W - 28, 200 + (1795 - 1195) + 6), 40, outline=OR, width=12)
+ETAPES.append((_tete, _corps, _hb, 0))
 
 def fond():
     im = Image.new("RGB", (W, H), VERT); d = ImageDraw.Draw(im)
