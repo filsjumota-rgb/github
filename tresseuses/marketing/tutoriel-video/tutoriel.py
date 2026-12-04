@@ -67,9 +67,10 @@ _im9 = Image.open(f"{MK}/guide-inscription/inscription-9.jpg").convert("RGB")
 _a9 = np.asarray(_im9).astype(int)
 _corps = Image.new("RGB", (W, H - _hb), tuple(_a9[-5, 5]))
 _debut = 1190                                   # juste au-dessus de « Vos statistiques »
-_corps.paste(_im9.crop((0, _debut - 200, W, _im9.height)), (0, 0))
+_haut = (H - _hb - 640) // 3                    # encadré centré dans l'espace libre
+_corps.paste(_im9.crop((0, 1194, W, 1800)), (0, _haut + 6))   # sans l'ancien cadre rouge
 _d = ImageDraw.Draw(_corps)
-_d.rounded_rectangle((28, 200 - 6, W - 28, 200 + (1795 - 1195) + 6), 40, outline=OR, width=12)
+_d.rounded_rectangle((26, _haut - 8, W - 26, _haut + 606 + 14), 40, outline=(220, 30, 40), width=12)
 ETAPES.append((_tete, _corps, _hb, 0))
 
 def fond():
