@@ -54,6 +54,6 @@ def couverture(W, H, nom, s):
     l = logo.resize((int(80 * s), int(80 * s)), Image.LANCZOS); im.alpha_composite(l, (int(W / 2 - l.width / 2), int(H - 115 * s)))
     im.convert("RGB").save(f"{ICI}/livrable/{nom}", quality=95)
 
-couverture(1080, 1920, "couverture-tiktok.png", 1.0)
-couverture(1080, 1350, "couverture-facebook.png", 0.7)
+couverture(1080, 1920, "couverture-tutoriel-verticale.png", 1.0)
+couverture(1080, 1350, "couverture-tutoriel-facebook.png", 0.7)
 print("ok")
