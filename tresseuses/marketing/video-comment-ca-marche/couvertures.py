@@ -49,3 +49,16 @@ for W, H, suf in ((1080, 1920, "verticale"), (1280, 720, "youtube")):
     couverture(W, H, TP, "Tresseuses du Cameroun", "COMMENT ÇA", "MARCHE ?", ["Clientes · Tresseuses · Application"], f"couverture-comment-ca-marche-{suf}.png")
     couverture(W, H, TI, "Android et iPhone", "INSTALLE", "L'APPLICATION", ["Gratuit · 10 secondes"], f"couverture-installer-{suf}.png")
 print("ok")
+
+# Instagram : format 4:5 (1080x1350), celui de la grille du profil et des publications.
+def couverture_insta(t, haut, gros, gros2, pilule, nom):
+    W, H = 1080, 1350; im = fond(W, H).convert("RGBA")
+    pastille(im, haut, W / 2, 85, F(BOLD, 40), BLANC, VERT)
+    contour(im, gros, W / 2, 195, fit(gros, 115, W - 100), OR)
+    contour(im, gros2, W / 2, 310, fit(gros2, 100, W - 100), BLANC)
+    p = tel(t, 1200); im.alpha_composite(p, (int(W / 2 - p.width * .40), 380))
+    pastille(im, pilule, W / 2, H - 205, F(BOLD, 40), OR, ENCRE)
+    pastille(im, "tresseuses237.com", W / 2, H - 95, F(BOLD, 52), BLANC, VERT)
+    im.convert("RGB").save(f"{OUT}/{nom}", quality=95)
+couverture_insta(TP, "Tresseuses du Cameroun", "COMMENT ÇA", "MARCHE ?", "Clientes · Tresseuses · Application", "couverture-comment-ca-marche-instagram.png")
+couverture_insta(TI, "Android et iPhone", "INSTALLE", "L'APPLICATION", "Gratuit · 10 secondes", "couverture-installer-instagram.png")
