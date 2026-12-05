@@ -649,8 +649,9 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     if (dansAppli) return [t("Vous êtes dans une application (WhatsApp, Facebook, TikTok, Google…) : ouvrez d'abord le site dans votre navigateur."),
       iphone ? t("Appuyez sur ··· ou sur le bouton Partager, puis « Ouvrir dans Safari » (ou « Copier le lien », et collez-le dans Safari).") : t("Appuyez sur ⋮ en haut à droite, puis « Ouvrir dans Chrome » (ou « Ouvrir dans le navigateur »)."),
       t("Ensuite, appuyez de nouveau sur « Installer ».")];
-    if (iphone) return [t("Dans Safari, appuyez sur le bouton Partager (le carré avec une flèche vers le haut)."),
-      t("Descendez et appuyez sur « Sur l'écran d'accueil »."), t("Appuyez sur « Ajouter » : l'icône apparaît sur votre téléphone.")];
+    if (iphone) return [t("Appuyez sur le bouton Partager (le carré avec une flèche vers le haut), à côté de l'adresse du site ou en bas de l'écran."),
+      t("Appuyez sur « En voir plus » (la flèche ˅) ou faites glisser la fenêtre vers le haut."),
+      t("Descendez et appuyez sur « Sur l'écran d'accueil »."), t("Appuyez sur « Ajouter », en haut à droite : l'icône apparaît sur votre téléphone.")];
     return [t("Dans Chrome, appuyez sur ⋮ en haut à droite."),
       t("Appuyez sur « Installer l'application » ou « Ajouter à l'écran d'accueil »."), t("Confirmez : l'icône apparaît sur votre téléphone.")];
   };
