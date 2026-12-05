@@ -192,3 +192,10 @@ legend { font: 700 16px var(--display); padding: 0 6px; }
   .etapes li::before { grid-row: span 2; margin: 0; }
 }
 .etapes-pied a { color: var(--green, #0f5a3a); font-weight: 600; white-space: nowrap; }
+
+/* Support WhatsApp et réseaux sociaux */
+.support { display: grid; gap: 6px; justify-items: start; margin-top: 18px; }
+.support-btn { background: var(--gold-soft); color: var(--ink); border: 1.5px solid var(--gold); margin-top: 4px; }
+.social { display: grid; gap: 6px; margin-block: 14px 10px; }
+.social-t { font-weight: 600; color: var(--ink); }
+.social-i { display: flex; align-items: center; gap: 8px; color: var(--ink); }

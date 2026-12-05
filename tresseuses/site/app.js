@@ -629,6 +629,11 @@ window.addEventListener("hashchange", route);
   loadOffre();
 })();
 
+/* ---------- Support WhatsApp (message déjà rempli) ---------- */
+document.querySelectorAll("[data-support]").forEach(l => {
+  l.href = "https://wa.me/237674477415?text=" + encodeURIComponent(t("Bonjour, j'ai besoin d'aide sur Tresseuses du Cameroun : "));
+});
+
 /* ---------- Installation comme une application ---------- */
 // Le service worker permet l'installation (et l'ouverture hors connexion des pages déjà vues).
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
