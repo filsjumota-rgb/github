@@ -46,7 +46,14 @@ def charger(i):
     tap = j["tap"] and [v * K for v in j["tap"]]
     return dict(nom=j["nom"], im=im, fond=fond, blocs=feuilles, cols=cols, tap=tap)
 
-ECR = [charger(i) for i in range(1, 15)]
+ECR = [charger(i) for i in range(1, 19)]
+for e in ECR:                                         # écrans d'aide : seul le panneau d'aide se construit
+    if e["nom"].startswith("aide"):
+        i0 = next(k for k, b in enumerate(e["blocs"]) if b[1] == "B")
+        keep = [e["blocs"][i0]] + [b for b in e["blocs"][i0 + 1:] if b[1] == "LI"][:3]
+        fond = e["im"].copy(); dd = ImageDraw.Draw(fond)
+        for (x0, y0, x1, y1), tag in keep: dd.rectangle((x0 - 1, y0 - 1, x1 + 1, y1 + 1), fill=(255, 255, 255))
+        e["fond"], e["blocs"], e["cols"] = fond, keep, [(255, 255, 255)] * len(keep)
 E = {e["nom"]: e for e in ECR}
 
 def assombrir(c, f=0.9): return tuple(int(v * f) for v in c)
@@ -93,7 +100,8 @@ def tapotement(im, e, u, dur):
 
 # ---------------------------------------------------------------- écrans dessinés (dans le téléphone)
 def lignes(d, txt, f, larg):
-    mots, out, cur = txt.split(), [], ""
+    txt = txt.replace("« ", "«\u00a0").replace(" »", "\u00a0»").replace(" :", "\u00a0:").replace(" !", "\u00a0!")
+    mots, out, cur = txt.split(" "), [], ""
     for m in mots:
         t2 = (cur + " " + m).strip()
         if d.textlength(t2, font=f) > larg and cur: out.append(cur); cur = m
@@ -178,10 +186,47 @@ ajoute(3.4, "ecran", "photos", "POUR LES TRESSEUSES", "Ajoute jusqu'à 12 photos
 ajoute(3.4, "ecran", "styles", "POUR LES TRESSEUSES", "Coche tes styles et tes prix")
 ajoute(3.0, "ecran", "publier", "POUR LES TRESSEUSES", "Publie ton profil")
 ajoute(4.2, "ecran", "enligne", "POUR LES TRESSEUSES", "C'est en ligne : suis tes vues et tes clics")
+ajoute(2.8, "splash", ("Très important", "Installe l'application", "Sur Android et sur iPhone"), "INSTALLER L'APPLICATION", "")
+ajoute(3.4, "ecran", "inst-android", "SUR ANDROID", "Appuie sur « Installer »")
+ajoute(4.0, "ecran", "aide-android", "SUR ANDROID", "Sinon : menu de Chrome, « Installer l'application »")
+ajoute(2.8, "accueil_tel", "android", "SUR ANDROID", "L'icône apparaît sur ton téléphone")
+ajoute(3.4, "ecran", "inst-iphone", "SUR IPHONE", "Ouvre le site dans Safari, appuie sur « Installer »")
+ajoute(4.2, "ecran", "aide-iphone", "SUR IPHONE", "Partager, puis « Sur l'écran d'accueil »")
+ajoute(2.8, "accueil_tel", "iphone", "SUR IPHONE", "Appuie sur « Ajouter » : c'est installé !")
 ajoute(3.6, "splash", ("Offre de lancement", "37 jours de Premium offerts", "aux 75 premières tresseuses inscrites"), "OFFRE DE LANCEMENT", "")
 ajoute(4.4, "outro", None, "TRESSEUSES DU CAMEROUN", "")
 TOTAL = S[-1][0] + S[-1][1]
 GL = 0.38                                            # durée du glissement entre deux écrans
+
+def ecran_accueil(u, os_):
+    """Écran d'accueil du téléphone (illustration) : l'icône de l'application arrive."""
+    im = Image.new("RGB", (SW, SH)); a = np.linspace(0, 1, SH)[:, None, None]
+    c0, c1 = np.array((32, 44, 60)), np.array((70, 52, 84))
+    im = Image.fromarray(np.broadcast_to(c0 * (1 - a) + c1 * a, (SH, SW, 3)).astype("uint8")); d = ImageDraw.Draw(im)
+    d.text((70, 70), "09:41", font=F(BOLD, 34), fill=BLANC, anchor="lm")
+    T_ = 118; gx, gy = 70, 220
+    for k in range(20):
+        r, c = divmod(k, 4); x, y = gx + c * 140, gy + r * 175
+        if k == 9: continue
+        d.rounded_rectangle((x, y, x + T_, y + T_), 30, fill=(120, 130, 150))
+        d.rounded_rectangle((x + 20, y + T_ + 14, x + T_ - 20, y + T_ + 26), 6, fill=(150, 155, 170))
+    x, y = gx + 1 * 140, gy + 2 * 175
+    q = back((u - 0.35) / 0.5)
+    if q > 0:
+        sz = max(1, int(T_ * q)); ic = LOGO.resize((sz, sz), Image.LANCZOS)
+        m = Image.new("L", (sz, sz), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, sz - 1, sz - 1), int(30 * q), fill=255)
+        im.paste(ic, (int(x + T_ / 2 - sz / 2), int(y + T_ / 2 - sz / 2)), m)
+        p = ease((u - 0.7) / 0.3)
+        if p > 0:
+            c = Image.new("RGBA", (300, 60), (0, 0, 0, 0)); ImageDraw.Draw(c).text((150, 30), "Tresseuses", font=F(BOLD, 26), fill=BLANC + (int(255 * p),), anchor="mm")
+            im.paste(c, (int(x + T_ / 2 - 150), int(y + T_ + 2)), c)
+        if u > 0.9:                                   # halo doré autour de l'icône
+            v = ease((u - 0.9) / 0.8); R = T_ / 2 + 10 + 50 * v
+            h = Image.new("RGBA", (SW, SH), (0, 0, 0, 0)); ImageDraw.Draw(h).ellipse((x + T_ / 2 - R, y + T_ / 2 - R, x + T_ / 2 + R, y + T_ / 2 + R), outline=OR + (int(255 * (1 - v)),), width=6)
+            im.paste(h, (0, 0), h)
+    d.rounded_rectangle((40, SH - 200, SW - 40, SH - 50), 50, fill=(90, 96, 115))
+    for k in range(4): d.rounded_rectangle((70 + k * 140, SH - 180, 70 + k * 140 + 110, SH - 70), 28, fill=(130, 138, 158))
+    return im
 
 def contenu(seg, u):
     t0, dur, typ, data, *_ = seg
@@ -189,6 +234,7 @@ def contenu(seg, u):
         e = E[data]; im = ecran_construit(e, u, dur); tapotement(im, e, u, dur); return im
     if typ == "splash": return splash(u, *data)
     if typ == "chat": return chat(u)
+    if typ == "accueil_tel": return ecran_accueil(u, data)
     if typ == "intro": return splash(u + 0.6, "Comment ça marche ?", "tresseuses237.com")
     if typ == "outro": return splash(5, "Comment ça marche ?", "tresseuses237.com")
 
@@ -196,7 +242,7 @@ def ecran_a(t):
     """Image de l'écran du téléphone à l'instant t (avec glissement entre segments)."""
     i = max(k for k, s in enumerate(S) if s[0] <= t)
     seg = S[i]; u = t - seg[0]
-    if i + 1 < len(S) and u > seg[1] - GL and S[i + 1][2] != "outro":
+    if i + 1 < len(S) and u > seg[1] - GL and S[i + 1][2] != "outro" and not str(S[i + 1][3]).startswith("aide"):
         q = inout((u - (seg[1] - GL)) / GL)
         a = contenu(seg, u); b = contenu(S[i + 1], 0.0)
         im = Image.new("RGB", (SW, SH)); x = int(SW * q)
@@ -301,7 +347,10 @@ def image(t, W, H, FOND):
             texte_alpha(im, tc, W / 2, 95, F(BOLD, 40), CREME, a)
             lg, u, dur = legende(t)
             p = ease(u / .35) * (1 - ease((u - (dur - .3)) / .3))
-            texte_alpha(im, lg, W / 2, 175, F(BOLD, 60 if len(lg) < 30 else 50), BLANC, p, dy=(1 - ease(u / .35)) * 20, ombre=True)
+            L = lignes(ImageDraw.Draw(im), lg, F(BOLD, 54), 1000) if lg else []
+            fz = 60 if len(L) == 1 else 50
+            for k, l2 in enumerate(L):
+                texte_alpha(im, l2, W / 2, 175 + k * 62 - (len(L) - 1) * 14, F(BOLD, fz), BLANC, p, dy=(1 - ease(u / .35)) * 20, ombre=True)
     else:
         X0 = W * .3
         if big:
@@ -353,6 +402,7 @@ def son(chemin):
             for j in range(0, n, 3): pop(t0 + .15 + j * pas, 650 + 40 * (j % 5), 1250, g=.07)
             if e["tap"]: clic(t0 + dur - 0.95 + .1)
         if typ == "splash": pop(t0 + .1, 400, 900, d=.12, g=.2); pop(t0 + .45, 600, 1200, g=.12)
+        if typ == "accueil_tel": pop(t0 + .4, 500, 1400, d=.12, g=.22); pop(t0 + .95, 1200, 1800, d=.08, g=.1)
         if typ == "chat": clic(t0 + 0.6); pop(t0 + 1.05, 900, 1600, d=.09, g=.2)
     x = np.clip(x, -1, 1)
     with wave.open(chemin, "w") as w:
