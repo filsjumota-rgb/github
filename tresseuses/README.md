@@ -88,3 +88,15 @@ Les réglages DNS se font désormais dans Cloudflare, plus dans l'onglet Advance
 - Jusqu'à ~10 produits sur le profil (mèches, produits capillaires, perles…) : photo, nom, prix.
 - Vente directe sur WhatsApp entre cliente et tresseuse : le site ne touche pas à l'argent des ventes (pas de livraison ni de remboursement à gérer).
 - Plus tard : rubrique « Boutique » pour chercher un produit dans toutes les boutiques.
+
+### E-mails automatiques aux tresseuses (bienvenue + bilan du dimanche)
+1. Créez un compte gratuit sur https://www.brevo.com (300 e-mails par jour gratuits).
+2. Brevo → **Expéditeurs, domaines et IP dédiées → Domaines** : ajoutez `tresseuses237.com`, puis copiez les enregistrements DNS proposés dans **Cloudflare → DNS** (ou utilisez la connexion automatique Cloudflare de Brevo). Attendez que Brevo affiche le domaine comme authentifié.
+3. Brevo → **Expéditeurs** : ajoutez l'expéditeur `contact@tresseuses237.com` (nom : Tresseuses du Cameroun).
+4. Pour lire les réponses : Cloudflare → **Email → Email Routing**, faites suivre `contact@tresseuses237.com` vers votre boîte personnelle.
+5. Brevo → **SMTP & API → Clés API** : créez une clé. Ne la partagez avec personne.
+6. Supabase → **Edge Functions → Deploy a new function → Via Editor** : nom `emails`, collez `supabase/functions/emails/index.ts`, **Deploy**, puis désactivez **Verify JWT** dans ses réglages.
+7. Supabase → **Edge Functions → Secrets** : `BREVO_API_KEY` = la clé Brevo, `EMAIL_EXPEDITEUR` = `contact@tresseuses237.com`.
+8. Supabase → **SQL Editor** : exécutez `supabase/09-emails.sql`.
+9. Essai (envoie le bilan d'une tresseuse à VOTRE adresse, pas à elle) :
+   `select public.envoyer_email('essai', (select id::text from public.tresseuses order by created_at limit 1));`
