@@ -27,7 +27,7 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 const SITE = "https://tresseuses237.com";
 const SUPPORT = "https://wa.me/237674477415?text=" + encodeURIComponent("Bonjour, j'ai besoin d'aide sur Tresseuses du Cameroun : ");
-const FONCTION = env("SUPABASE_URL") + "/functions/v1/emails";
+const FONCTION = env("SUPABASE_URL") + "/functions/v1/emails";  // lien de désinscription : géré par l'ancienne « emails », toujours en place
 const UN_JOUR = 24 * 3600 * 1000;
 
 async function reserver(cle: string): Promise<boolean> {

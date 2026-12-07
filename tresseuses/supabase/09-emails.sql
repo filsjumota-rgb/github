@@ -17,7 +17,7 @@ create or replace function public.envoyer_email(p_type text, p_id text) returns 
 language plpgsql security definer set search_path = public as $$
 begin
   perform net.http_post(
-    url     := 'https://exvlootzyvolkkeoxdaz.supabase.co/functions/v1/emails',
+    url     := 'https://exvlootzyvolkkeoxdaz.supabase.co/functions/v1/dynamic-responder',
     body    := jsonb_build_object('type', p_type, 'id', p_id),
     headers := '{"Content-Type": "application/json"}'::jsonb,
     timeout_milliseconds := 60000

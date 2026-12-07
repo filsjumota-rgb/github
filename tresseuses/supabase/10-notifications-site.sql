@@ -73,6 +73,23 @@ exception when others then
 end $$;
 revoke all on function public.envoyer_push(text, text) from public, anon, authenticated;
 
+-- La nouvelle version de la fonction « emails » est installée sous le nom « dynamic-responder »
+-- (l'éditeur Supabase n'arrivait plus à ouvrir l'ancienne). Les e-mails partent désormais par elle ;
+-- l'ancienne « emails » reste en place pour les liens « Ne plus recevoir ces e-mails » déjà envoyés.
+create or replace function public.envoyer_email(p_type text, p_id text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform net.http_post(
+    url     := 'https://exvlootzyvolkkeoxdaz.supabase.co/functions/v1/dynamic-responder',
+    body    := jsonb_build_object('type', p_type, 'id', p_id),
+    headers := '{"Content-Type": "application/json"}'::jsonb,
+    timeout_milliseconds := 60000
+  );
+exception when others then
+  null;  -- un e-mail raté ne doit jamais empêcher une inscription
+end $$;
+revoke all on function public.envoyer_email(text, text) from public, anon, authenticated;
+
 -- Après chaque vue ou clic :
 --  - si la tresseuse a activé les notifications : notification sur son téléphone ;
 --  - sinon : e-mail de rappel « Une cliente vient de regarder votre profil » pour l'inviter à les
