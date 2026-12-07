@@ -128,6 +128,11 @@ Après la mise en ligne des notifications, dans le SQL Editor :
 2. Envoi à toutes les inscrites qui n'ont pas encore activé : `select public.envoyer_email('activation', null);`
 Chaque tresseuse ne reçoit cette invitation qu'une fois. Le bouton ouvre `https://tresseuses237.com/#connexion` (formulaire de connexion).
 
+### Résumé du matin
+Chaque jour à 8 h (heure du Cameroun), une tresseuse qui a activé les notifications reçoit les vues restées en attente
+depuis sa dernière notification (à partir de 3), même si personne ne regarde son profil ce jour-là. Installé avec
+`10-notifications-site.sql`.
+
 ### Rappel automatique (« 👀 Une cliente vient de regarder votre profil »)
 Installé avec `10-notifications-site.sql` (relancer ce script après une mise à jour). Quand une cliente regarde le
 profil d'une tresseuse qui n'a pas encore activé les notifications, elle reçoit cet e-mail avec le bouton

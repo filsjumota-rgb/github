@@ -103,3 +103,8 @@ create trigger push_evenement after insert on public.evenements
 -- Bilan chaque dimanche à 17 h, heure du Cameroun (16 h UTC), en même temps que l'e-mail.
 select cron.unschedule(jobid) from cron.job where jobname = 'bilan-hebdo-push';
 select cron.schedule('bilan-hebdo-push', '0 16 * * 0', $$ select public.envoyer_push('bilan', null) $$);
+
+-- Résumé du matin, chaque jour à 8 h (heure du Cameroun, 7 h UTC) : les vues restées en attente
+-- depuis la dernière notification (à partir de 3) arrivent même si personne ne regarde le profil ce jour-là.
+select cron.unschedule(jobid) from cron.job where jobname = 'resume-matin-push';
+select cron.schedule('resume-matin-push', '0 7 * * *', $$ select public.envoyer_push('matin', null) $$);

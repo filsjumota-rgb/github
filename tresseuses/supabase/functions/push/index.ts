@@ -19,7 +19,7 @@
 //
 // Sécurité : la fonction ne fait jamais confiance au contenu de la requête. Elle relit
 // l'événement dans la base, ignore ceux de plus d'une heure, et la table « notifications »
-// garantit qu'une même alerte n'est envoyée qu'une fois (vues : 1 par jour ; WhatsApp et appel :
+// garantit qu'une même alerte n'est envoyée qu'une fois (vues : 1 par jour + le résumé du matin ; WhatsApp et appel :
 // 1 par type toutes les 15 minutes ; bilan : 1 par semaine ; essai : 1 par minute).
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
@@ -224,6 +224,32 @@ async function bilan() {
   console.log(`Bilan ${sem} : ${envoyes} notification(s) envoyée(s)`);
 }
 
+// Résumé du matin (8 h, heure du Cameroun) : les vues restées en attente depuis la dernière
+// notification (par ex. les vues de la fin de journée d'hier) arrivent automatiquement, même si
+// personne ne regarde le profil ce jour-là. Toujours à partir de 3 vues ; sinon elles restent
+// comptées pour la prochaine notification. La clé « push-vues-<id>-matin-<jour> » remet le compteur à zéro
+// sans empêcher l'alerte normale des 3 vues dans la journée.
+async function matin() {
+  const jour = jourCameroun();
+  const { data: abos } = await db.from("push_abonnements").select("tresseuse_id, created_at").order("created_at");
+  const premiers = new Map<string, string>();
+  for (const a of abos ?? []) if (!premiers.has(a.tresseuse_id)) premiers.set(a.tresseuse_id, a.created_at);
+  let envoyes = 0;
+  for (const [t, premier] of premiers) {
+    const { data: derniere } = await db.from("notifications").select("envoyee_le").like("cle", `push-vues-${t}-%`)
+      .order("envoyee_le", { ascending: false }).limit(1).maybeSingle();
+    const nouvelles = await compter(t, "vue", derniere?.envoyee_le ?? premier);
+    if (nouvelles < SEUIL_VUES) continue;
+    const cle = `push-vues-${t}-matin-${jour}`;
+    if (!(await reserver(cle))) continue;
+    const total = await compter(t, "vue");
+    const n: Notif = { titre: `👀 ${pluriel(nouvelles, "nouvelle vue")} sur votre profil`, tag: "vues",
+      texte: `Depuis votre dernière notification, des clientes ont regardé votre travail (${pluriel(total, "vue")} au total). Ajoutez une nouvelle photo pour les convaincre !` };
+    if (await notifier(t, n)) envoyes++; else await liberer(cle);
+  }
+  console.log(`Résumé du matin ${jour} : ${envoyes} notification(s) envoyée(s)`);
+}
+
 // Notification d'essai, demandée par la tresseuse connectée juste après l'activation.
 async function essai(req: Request): Promise<Response> {
   const asUser = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
@@ -246,6 +272,7 @@ Deno.serve(async (req) => {
     if (body.type === "essai") return await essai(req);
     if (body.type === "evenement" && /^\d+$/.test(id)) await evenement(id);
     else if (body.type === "bilan" && new Date().getUTCDay() === 0) await bilan();  // seulement le dimanche
+    else if (body.type === "matin" && [6, 7, 8].includes(new Date().getUTCHours())) await matin();  // vers 8 h au Cameroun
     return json({ ok: true });
   } catch (e) {
     console.error(e);
