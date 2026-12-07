@@ -1,6 +1,6 @@
 -- Tresseuses du Cameroun — notifications du site sur le téléphone des tresseuses
 -- (vues, clics WhatsApp, appels, bilan du dimanche), comme TikTok ou Facebook.
--- À exécuter une fois, APRÈS avoir installé la fonction « push » (sans secret à créer),
+-- À exécuter une fois, APRÈS avoir installé la fonction « push » (nommée « smart-service » dans Supabase),
 -- et après 07-notifications.sql et 09-emails.sql. Peut être relancé sans risque.
 --
 -- Ce script ne change rien au reste du site : une tresseuse ne reçoit des notifications que
@@ -63,7 +63,7 @@ create or replace function public.envoyer_push(p_type text, p_id text) returns v
 language plpgsql security definer set search_path = public as $$
 begin
   perform net.http_post(
-    url     := 'https://exvlootzyvolkkeoxdaz.supabase.co/functions/v1/push',
+    url     := 'https://exvlootzyvolkkeoxdaz.supabase.co/functions/v1/smart-service',
     body    := jsonb_build_object('type', p_type, 'id', p_id),
     headers := '{"Content-Type": "application/json"}'::jsonb,
     timeout_milliseconds := 60000

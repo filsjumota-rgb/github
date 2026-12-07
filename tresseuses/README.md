@@ -110,7 +110,7 @@ Une tresseuse qui ouvre son espace voit une fenêtre « Soyez prévenue dès qu'
 Android : fonctionne dans Chrome. iPhone : il faut d'abord ajouter le site à l'écran d'accueil (la fenêtre l'explique).
 
 Installation (aucun secret à créer : les clés sont fabriquées automatiquement) :
-1. Supabase → **Edge Functions → Deploy a new function → Via Editor** : nom `push`, coller `supabase/functions/push/index.ts`, **Deploy**.
+1. Supabase → **Edge Functions → Deploy a new function → Via Editor** : nom `smart-service` (nom réellement utilisé), coller `supabase/functions/push/index.ts`, **Deploy**.
 2. Dans les réglages de la fonction `push`, **désactiver « Enforce JWT Verification »** (la base l'appelle sans jeton, comme `emails`).
 3. Exécuter `supabase/10-notifications-site.sql` dans le SQL Editor.
 4. Publier le site (fichiers `site/app.js`, `site/sw.js`, `site/index.html`, `site/style.css`, `site/i18n.js`, pages de confidentialité).

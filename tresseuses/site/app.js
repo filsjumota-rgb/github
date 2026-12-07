@@ -127,7 +127,7 @@ function liveApi(sb) {
     async placesOffertes() { return must(await sb.rpc("places_offertes")); },
     // Notifications du site : la fonction serveur « push » envoie, la base garde les téléphones abonnés
     async pushCle() {
-      const { data, error } = await sb.functions.invoke("push", { body: { type: "cle" } });
+      const { data, error } = await sb.functions.invoke("smart-service", { body: { type: "cle" } });
       if (error || !data || !data.cle) throw new Error("push");
       return data.cle;
     },
@@ -137,7 +137,7 @@ function liveApi(sb) {
     },
     async pushRemove(endpoint) { await sb.rpc("retirer_push", { p_endpoint: endpoint }); },
     async pushEssai() {
-      const { data, error } = await sb.functions.invoke("push", { body: { type: "essai" } });
+      const { data, error } = await sb.functions.invoke("smart-service", { body: { type: "essai" } });
       if (error) throw error;
       return data;
     },
