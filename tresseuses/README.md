@@ -127,3 +127,14 @@ Après la mise en ligne des notifications, dans le SQL Editor :
 1. Essai (arrive à EMAIL_EXPEDITEUR) : `select public.envoyer_email('essai-activation', null);`
 2. Envoi à toutes les inscrites qui n'ont pas encore activé : `select public.envoyer_email('activation', null);`
 Chaque tresseuse ne reçoit cette invitation qu'une fois. Le bouton ouvre `https://tresseuses237.com/#connexion` (formulaire de connexion).
+
+### Rappel automatique (« 👀 Une cliente vient de regarder votre profil »)
+Installé avec `10-notifications-site.sql` (relancer ce script après une mise à jour). Quand une cliente regarde le
+profil d'une tresseuse qui n'a pas encore activé les notifications, elle reçoit cet e-mail avec le bouton
+« Activer mes notifications ». Au plus 1 par semaine, 3 en tout, jamais dans les 3 jours après l'invitation,
+et plus rien dès qu'elle les active ou clique sur « Ne plus recevoir ces e-mails ».
+Essai (arrive à EMAIL_EXPEDITEUR) : `select public.envoyer_email('essai-rappel', null);`
+
+### Qui a activé les notifications ?
+Coller `supabase/suivi-notifications.sql` dans le SQL Editor puis « Run » : une ligne par inscrite
+(activée ou pas, nombre de téléphones, date, invitation et rappels reçus). Lecture seule.

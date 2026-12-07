@@ -1,7 +1,7 @@
 -- Tresseuses du Cameroun — notifications du site sur le téléphone des tresseuses
 -- (vues, clics WhatsApp, appels, bilan du dimanche), comme TikTok ou Facebook.
 -- À exécuter une fois, APRÈS avoir installé la fonction « push » (sans secret à créer),
--- et après 07-notifications.sql. Peut être relancé sans risque.
+-- et après 07-notifications.sql et 09-emails.sql. Peut être relancé sans risque.
 --
 -- Ce script ne change rien au reste du site : une tresseuse ne reçoit des notifications que
 -- si elle les a autorisées elle-même dans son espace. Si l'envoi échoue, la visite ou le clic
@@ -73,14 +73,26 @@ exception when others then
 end $$;
 revoke all on function public.envoyer_push(text, text) from public, anon, authenticated;
 
--- Après chaque vue ou clic : seulement si la tresseuse a au moins un téléphone abonné.
+-- Après chaque vue ou clic :
+--  - si la tresseuse a activé les notifications : notification sur son téléphone ;
+--  - sinon : e-mail de rappel « Une cliente vient de regarder votre profil » pour l'inviter à les
+--    activer (au plus 1 par semaine, 3 en tout, jamais dans les 3 jours après l'invitation).
 create or replace function public.push_evenement() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if exists (select 1 from push_abonnements where tresseuse_id = new.tresseuse_id) then
     perform envoyer_push('evenement', new.id::text);
+  elsif not exists (select 1 from emails_stop where tresseuse_id = new.tresseuse_id)
+    and not exists (select 1 from notifications
+                    where cle = 'mail-activation-' || new.tresseuse_id and envoyee_le > now() - interval '3 days')
+    and not exists (select 1 from notifications
+                    where cle like 'mail-rappel-notifs-' || new.tresseuse_id || '-%' and envoyee_le > now() - interval '7 days')
+    and (select count(*) from notifications where cle like 'mail-rappel-notifs-' || new.tresseuse_id || '-%') < 3 then
+    perform envoyer_email('rappel-notifs', new.id::text);
   end if;
   return null;
+exception when others then
+  return null;  -- ne jamais empêcher une visite ou un clic
 end $$;
 revoke all on function public.push_evenement() from public, anon, authenticated;
 

@@ -6,6 +6,9 @@
 //   - un essai : le bilan d'une tresseuse envoyé à VOTRE adresse   { type: "essai", id: <uuid> }
 //   - une seule fois : l'invitation à activer les notifications du site   { type: "activation" }
 //     (et son essai, envoyé à VOTRE adresse : { type: "essai-activation" })
+//   - un rappel quand une cliente regarde le profil d'une tresseuse qui n'a pas encore activé
+//     les notifications (1 par semaine au plus, 3 en tout)   { type: "rappel-notifs", id: <n° de visite> }
+//     (et son essai, envoyé à VOTRE adresse : { type: "essai-rappel" })
 // Elle est appelée par la base de données (script 09-emails.sql), jamais par le site.
 // Le lien « Ne plus recevoir ces e-mails » (en bas de chaque e-mail) ouvre aussi cette fonction.
 //
@@ -220,6 +223,54 @@ async function essaiActivation() {
   console.log(ok ? "Essai d'invitation envoyé à EMAIL_EXPEDITEUR" : "Essai d'invitation : échec (voir l'erreur Brevo ci-dessus)");
 }
 
+// Rappel automatique : une cliente vient de regarder le profil d'une tresseuse qui n'a pas encore
+// activé les notifications. Au plus 1 par semaine, 3 en tout ; s'arrête dès qu'elle les active.
+const MAX_RAPPELS = 3;
+function messageRappel(nom: string, type: string, stop: string) {
+  const lien = `${SITE}/#connexion`, n = esc(nom);
+  const quoi = type === "whatsapp" ? "vient de toucher « WhatsApp » sur votre profil"
+    : type === "appel" ? "vient de toucher « Appeler » sur votre profil"
+    : "vient de regarder votre profil";
+  const html = page(`<p>Bonjour ${n} 😊</p>
+<p>Une cliente <b>${quoi}</b> sur Tresseuses du Cameroun.</p>
+<p>Pour être prévenue <b>tout de suite</b> sur votre téléphone la prochaine fois (comme TikTok ou Facebook), activez les notifications : connectez-vous avec le bouton ci-dessous, puis touchez <b>« Oui, me prévenir »</b> et <b>« Autoriser »</b>.</p>
+${bouton(lien, "Activer mes notifications")}
+<p style="font-size:14px;color:#5b6a5f">Mot de passe oublié ? Touchez « Mot de passe oublié ? » sous le bouton de connexion. Sur iPhone : ajoutez d'abord le site à votre écran d'accueil, la page vous explique comment.</p>`, stop);
+  const texte = `Bonjour ${nom},\n\nUne cliente ${quoi} sur Tresseuses du Cameroun.\n\n` +
+    `Pour être prévenue tout de suite la prochaine fois, activez les notifications : ouvrez ${lien}, connectez-vous, puis touchez « Oui, me prévenir » et « Autoriser ».\n\n` +
+    `Support WhatsApp : ${SUPPORT}\nNe plus recevoir ces e-mails : ${stop}`;
+  return { html, texte, sujet: "👀 Une cliente vient de regarder votre profil" };
+}
+
+async function rappelNotifs(evId: string) {
+  const { data: ev } = await db.from("evenements").select("tresseuse_id, type, created_at").eq("id", evId).maybeSingle();
+  if (!ev || Date.now() - new Date(ev.created_at).getTime() > 3600 * 1000) return;
+  const tid = ev.tresseuse_id;
+  if (await desinscrite(tid)) return;
+  const { count: abos } = await db.from("push_abonnements").select("endpoint", { count: "exact", head: true }).eq("tresseuse_id", tid);
+  if (abos) return;                                                      // déjà activées
+  const { data: invit } = await db.from("notifications").select("envoyee_le").eq("cle", `mail-activation-${tid}`).maybeSingle();
+  if (invit && Date.now() - new Date(invit.envoyee_le).getTime() < 3 * UN_JOUR) return;  // invitation toute récente
+  const { data: deja } = await db.from("notifications").select("envoyee_le").like("cle", `mail-rappel-notifs-${tid}-%`);
+  if ((deja ?? []).length >= MAX_RAPPELS) return;
+  if ((deja ?? []).some((d) => Date.now() - new Date(d.envoyee_le).getTime() < 7 * UN_JOUR)) return;
+  const { data: t } = await db.from("tresseuses").select("nom").eq("id", tid).maybeSingle();
+  const email = await emailDe(tid);
+  if (!t || !email) return;
+  const cle = `mail-rappel-notifs-${tid}-${semaine()}`;
+  if (!(await reserver(cle))) return;                                    // déjà un rappel cette semaine
+  const stop = await lienStop(tid);
+  const m = messageRappel(t.nom, ev.type, stop);
+  if (!(await envoyer(email, t.nom, m.sujet, m.html, m.texte, stop))) await liberer(cle);
+}
+
+async function essaiRappel() {
+  if (!(await reserver(`mail-essai-rappel-${Math.floor(Date.now() / 600000)}`))) return;  // au plus 1 essai toutes les 10 min
+  const m = messageRappel("Raphaël", "vue", "#");
+  const ok = await envoyer(env("EMAIL_EXPEDITEUR").trim(), "Essai", "[ESSAI] " + m.sujet, m.html, m.texte, "#");
+  console.log(ok ? "Essai de rappel envoyé à EMAIL_EXPEDITEUR" : "Essai de rappel : échec (voir l'erreur Brevo ci-dessus)");
+}
+
 const reponseHtml = (msg: string, status = 200) => new Response(
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tresseuses du Cameroun</title>` +
   `<body style="font-family:Arial,sans-serif;max-width:480px;margin:40px auto;padding:0 16px;color:#18231c"><h2 style="color:#0f5a3a">Tresseuses du Cameroun</h2><p>${msg}</p>` +
@@ -242,6 +293,8 @@ Deno.serve(async (req) => {
     else if (body.type === "essai" && /^[0-9a-f-]{36}$/.test(id)) await essai(id);
     else if (body.type === "activation") await activation();
     else if (body.type === "essai-activation") await essaiActivation();
+    else if (body.type === "rappel-notifs" && /^[0-9]+$/.test(id)) await rappelNotifs(id);
+    else if (body.type === "essai-rappel") await essaiRappel();
     return new Response("ok");
   } catch (e) {
     console.error(e);
