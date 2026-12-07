@@ -146,13 +146,39 @@ def info_card(kind, p):
         d.rounded_rectangle((ox + 60, oy + 440, ox + 60 + max(80, int(360 * g2)), oy + 520), 40, fill=ACC)
         d.text((ox + 690, oy + 445), "< 2 s", font=fb, fill=ACC)
     elif kind == "appli":
-        d.text((ox + 60, oy + 60), "Où la trouver ?", font=font("Inter-SemiBold.otf", 40), fill=MUTED)
-        d.text((ox + 60, oy + 120), "Google", font=font("InterDisplay-Black.otf", 110), fill=INK)
-        d.text((ox + 60, oy + 240), "Traduction", font=font("InterDisplay-Black.otf", 110), fill=ACC)
-        fp = font("Inter-Bold.otf", 40); x = ox + 60
-        for k, lab in enumerate(["Android", "iPhone", "Tous écouteurs"]):
-            if p * 4 > k + .3:
-                pi = pill(lab, fp, INK, (232, 236, 246)); im.alpha_composite(pi, (x, oy + 430)); x += pi.width + 20
+        # 1) l'appli (icône + nom)  2) les deux téléphones montent  3) les écouteurs apparaissent
+        q = ease((p - .45) / .09)                       # passage aux téléphones
+        if q < 1:
+            la = Image.new("RGBA", im.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(la)
+            dl.text((ox + 60, oy + 60), "Où la trouver ?", font=font("Inter-SemiBold.otf", 40), fill=MUTED)
+            dl.text((ox + 60, oy + 150), "Google", font=font("InterDisplay-Black.otf", 104), fill=INK)
+            dl.text((ox + 60, oy + 270), "Traduction", font=font("InterDisplay-Black.otf", 104), fill=ACC)
+            dl.text((ox + 60, oy + 440), "Mets l'appli à jour pour l'avoir", font=font("Inter-Medium.otf", 36), fill=MUTED)
+            k = back((p - .15) / .1)
+            if k > 0:
+                ic = APP_ICON.resize((max(1, int(230 * k)),) * 2, Image.LANCZOS)
+                la.alpha_composite(ic, (ox + 770 - ic.width // 2, oy + 250 - ic.height // 2))
+            if q > 0: la.putalpha(la.getchannel("A").point(lambda v: int(v * (1 - q))))
+            im.alpha_composite(la)
+        if q > 0:
+            lay2 = Image.new("RGBA", im.size, (0, 0, 0, 0)); dl = ImageDraw.Draw(lay2)
+            fl = font("InterDisplay-Bold.otf", 44)
+            for k, (ph, cx, lab) in enumerate([(PHONE_I, 250, "iPhone"), (PHONE_A, 730, "Android")]):
+                g = back((p - .45 - .05 * k) / .12)
+                y = oy + 40 + int((1 - g) * 600)
+                lay2.alpha_composite(ph, (cx - ph.width // 2, y))
+                tw = dl.textlength(lab, font=fl)
+                dl.text((cx - tw / 2, y + ph.height + 4), lab, font=fl, fill=INK)
+            g = back((p - .68) / .1)
+            if g > 0:
+                hp = sticker(emoji("🎧", int(190 * g)), 8)
+                lay2.alpha_composite(hp, (490 - hp.width // 2, oy + 230 - hp.height // 2))
+                if g > .6:
+                    pi = pill("Tous écouteurs", font("Inter-Bold.otf", 30), (255, 255, 255), ACC, pad=(24, 14))
+                    lay2.alpha_composite(pi, (490 - pi.width // 2, oy + 360))
+            m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle((40, 40, 40 + CW, 40 + CH), 44, fill=255)
+            lay2.putalpha(Image.fromarray(np.minimum(np.array(lay2.getchannel("A")), np.array(m))))
+            im.alpha_composite(lay2)
     elif kind == "business":
         d.text((ox + 60, oy + 60), "Pour ton business", font=font("InterDisplay-Bold.otf", 70), fill=INK)
         rows = ["Négocier avec un fournisseur", "Répondre à un client anglophone", "Vendre à l'international"]
@@ -179,6 +205,110 @@ def toast(text):
     im.putalpha(sh.filter(ImageFilter.GaussianBlur(14))); im.alpha_composite(t, (20, 20))
     ImageDraw.Draw(im).ellipse((48, 20 + t.height // 2 - 12, 72, 20 + t.height // 2 + 12), fill=ACC)
     return im
+
+# ---------- autocollants : drapeaux, téléphones, écouteurs, fournisseur ----------
+F_EMO = ImageFont.truetype("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf", 109)
+F_CJK = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+_emo = {}
+def emoji(ch, size):
+    if ch not in _emo:
+        im = Image.new("RGBA", (400, 200), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((20, 20), ch, font=F_EMO, embedded_color=True)
+        _emo[ch] = im.crop(im.getbbox())
+    e = _emo[ch]; size = max(2, size)
+    return e.resize((size, max(1, int(e.height * size / e.width))), Image.LANCZOS)
+
+def sticker(img, b=12):
+    """Contour blanc + ombre douce, façon autocollant."""
+    pad = b + 24
+    a = Image.new("L", (img.width + 2 * pad, img.height + 2 * pad), 0); a.paste(img.getchannel("A"), (pad, pad))
+    ring = a.filter(ImageFilter.MaxFilter(2 * (b // 2) + 1)).filter(ImageFilter.MaxFilter(2 * (b // 2) + 1))
+    out = Image.new("RGBA", a.size, (0, 0, 0, 0))
+    sh = Image.new("RGBA", a.size, (0, 0, 0, 0)); sh.putalpha(ring.filter(ImageFilter.GaussianBlur(10)).point(lambda v: int(v * .35)))
+    out.alpha_composite(sh, (0, 6))
+    wh = Image.new("RGBA", a.size, (255, 255, 255, 0)); wh.putalpha(ring); out.alpha_composite(wh)
+    out.alpha_composite(img, (pad, pad)); return out
+
+def bubble(text, size=56, fg=INK, bg=(255, 255, 255), tail="left", cjk=False):
+    f = ImageFont.truetype(F_CJK, size) if cjk else font("InterDisplay-ExtraBold.otf", size)
+    tw = ImageDraw.Draw(Image.new("L", (1, 1))).textlength(text, font=f); bb = f.getbbox(text)
+    w, h = int(tw) + 70, (bb[3] - bb[1]) + 50
+    im = Image.new("RGBA", (w + 40, h + 70), (0, 0, 0, 0))
+    sh = Image.new("L", im.size, 0); ds = ImageDraw.Draw(sh)
+    ds.rounded_rectangle((20, 26, 20 + w, 26 + h), 34, fill=80); im.putalpha(sh.filter(ImageFilter.GaussianBlur(12)))
+    d = ImageDraw.Draw(im); d.rounded_rectangle((20, 20, 20 + w, 20 + h), 34, fill=bg)
+    tx = 20 + 50 if tail == "left" else 20 + w - 50
+    d.polygon([(tx - 18, 20 + h - 2), (tx + 18, 20 + h - 2), (tx - 6 if tail == "left" else tx + 6, 20 + h + 34)], fill=bg)
+    d.text((20 + 35, 20 + 25 - bb[1]), text, font=f, fill=fg); return im
+
+def phone(kind, w=230):
+    """Téléphone dessiné (pas de logo) : iPhone avec îlot, Android avec caméra ronde."""
+    h = int(w * 2.04); r = int(w * (.2 if kind == "i" else .13))
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), r, fill=(196, 200, 208) if kind == "i" else (52, 56, 64))
+    d.rounded_rectangle((5, 5, w - 6, h - 6), r - 4, fill=(18, 19, 24))
+    bz = 13; d.rounded_rectangle((bz, bz, w - bz, h - bz), r - 10, fill=(246, 247, 250))
+    if kind == "i": d.rounded_rectangle((w // 2 - 38, bz + 12, w // 2 + 38, bz + 36), 12, fill=(18, 19, 24))
+    else: d.ellipse((w // 2 - 11, bz + 13, w // 2 + 11, bz + 35), fill=(18, 19, 24))
+    d.text((bz + 18, bz + 56), "Traduction", font=font("Inter-Bold.otf", 22), fill=MUTED)
+    b1 = bubble("Bonjour !", 26, (255, 255, 255), ACC, "right"); b1 = b1.resize((int(b1.width * .9), int(b1.height * .9)), Image.LANCZOS)
+    b2 = bubble("你好！", 28, INK, (226, 230, 240), "left", cjk=True)
+    im.alpha_composite(b1, (w - b1.width - 4, bz + 100)); im.alpha_composite(b2, (6, bz + 100 + b1.height + 10))
+    d.ellipse((w // 2 - 30, h - bz - 90, w // 2 + 30, h - bz - 30), fill=ACC)       # bouton micro
+    d.rounded_rectangle((w // 2 - 7, h - bz - 76, w // 2 + 7, h - bz - 52), 7, fill=(255, 255, 255))
+    d.arc((w // 2 - 14, h - bz - 66, w // 2 + 14, h - bz - 42), 0, 180, fill=(255, 255, 255), width=4)
+    return im
+
+def app_icon(s=230):
+    """Icône générique de traduction (ce n'est pas le logo officiel)."""
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    g = np.linspace(0, 1, s)[:, None]
+    col = (np.array(ACC)[None, None, :] * (1 - g[..., None]) + np.array((126, 72, 255))[None, None, :] * g[..., None])
+    grad = Image.fromarray(np.broadcast_to(col, (s, s, 3)).astype(np.uint8)).convert("RGBA")
+    m = Image.new("L", (s, s), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, s - 1, s - 1), int(s * .23), fill=255)
+    im.paste(grad, (0, 0), m)
+    a = bubble("Aa", 52, INK, (255, 255, 255), "left"); b = bubble("文", 52, INK, YEL, "right", cjk=True)
+    im.alpha_composite(a.resize((int(a.width * .9), int(a.height * .9))), (8, 20))
+    im.alpha_composite(b.resize((int(b.width * .9), int(b.height * .9))), (s - int(b.width * .9) - 8, s - int(b.height * .9) - 10))
+    return sticker(im, 10)
+
+APP_ICON = app_icon(); PHONE_I = phone("i"); PHONE_A = phone("a")
+FLAG = lambda ch, s: sticker(emoji(ch, s), 14)
+
+# (début, fin, image, centre x, centre y, angle)
+STICKERS = [
+    (1.35, 3.92, FLAG("🇨🇳", 320), 540, 360, -5),
+    (1.75, 3.92, bubble("你好 !", 70, tail="left", cjk=True), 790, 230, 4),
+    (3.09, 3.92, sticker(emoji("🤯", 150), 10), 260, 230, -10),
+    (9.92, 15.21, FLAG("🇫🇷", 240), 250, 420, -6),
+    (10.30, 15.21, bubble("Bonjour !", 54, tail="left"), 300, 230, -3),
+    (11.50, 15.21, FLAG("🇨🇳", 240), 830, 420, 6),
+    (11.90, 15.21, bubble("你好！", 60, (255, 255, 255), ACC, "right", cjk=True), 790, 230, 3),
+    (13.70, 15.21, sticker(emoji("⚡", 120), 10), 540, 400, 0),
+    # fournisseur à l'étranger
+    (28.63, 30.45, sticker(emoji("🏭", 230), 12), 165, 1010, -8),
+    (28.85, 30.45, sticker(emoji("🚢", 230), 12), 915, 1160, 7),
+    (29.10, 30.45, sticker(emoji("📦", 160), 12), 175, 1290, 6),
+    (29.30, 30.45, FLAG("🇨🇳", 150), 925, 925, -6),
+    # client anglophone / international
+    (30.45, 32.21, FLAG("🇬🇧", 200), 165, 1010, -8),
+    (30.65, 32.21, FLAG("🇺🇸", 200), 915, 1040, 7),
+    (30.85, 32.21, sticker(emoji("🤝", 170), 12), 180, 1280, 5),
+    (32.21, 34.31, sticker(emoji("🌍", 240), 12), 910, 1060, 6),
+    (32.40, 34.31, sticker(emoji("✈️", 170), 12), 170, 1050, -10),
+    (32.60, 34.31, sticker(emoji("📦", 150), 12), 175, 1290, 6),
+]
+
+def draw_stickers(canvas, t):
+    for k, (a, b, img, cx, cy, ang) in enumerate(STICKERS):
+        if not (a <= t < b): continue
+        s = back((t - a) / .35) * (1 - ease((t - (b - .15)) / .15))
+        if s <= .02: continue
+        bob = 7 * np.sin(2 * np.pi * (.7 * t + k * .37)); rot = ang + 2.5 * np.sin(2 * np.pi * (.5 * t + k * .21))
+        im = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BILINEAR)
+        im = im.rotate(rot, expand=True, resample=Image.BICUBIC)
+        x, y = int(cx - im.width / 2), int(cy + bob - im.height / 2)
+        im = im.crop((max(0, -x), max(0, -y), im.width, im.height)); canvas.alpha_composite(im, (max(0, x), max(0, y)))
 
 CAP_IMGS = {c: caption_img(c) for _, _, c in CAPS}
 TOAST = toast("Mets l'appli à jour")
@@ -235,6 +365,7 @@ def render(t, frame):
     if lay == "maj":
         k = back((t - a - .2) / .45)
         if k > 0: canvas.alpha_composite(TOAST, ((W - TOAST.width) // 2, int(160 - 220 * (1 - k))))
+    draw_stickers(canvas, t)
     # sous-titre
     for ca, cb, c in CAPS:
         if ca <= t < cb:
