@@ -120,6 +120,22 @@ function liveApi(sb) {
       return { vue, whatsapp, appel };
     },
     async placesOffertes() { return must(await sb.rpc("places_offertes")); },
+    // Notifications du site : la fonction serveur « push » envoie, la base garde les téléphones abonnés
+    async pushCle() {
+      const { data, error } = await sb.functions.invoke("push", { body: { type: "cle" } });
+      if (error || !data || !data.cle) throw new Error("push");
+      return data.cle;
+    },
+    async pushSave(sub) {
+      const j = sub.toJSON();
+      must(await sb.rpc("enregistrer_push", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }));
+    },
+    async pushRemove(endpoint) { await sb.rpc("retirer_push", { p_endpoint: endpoint }); },
+    async pushEssai() {
+      const { data, error } = await sb.functions.invoke("push", { body: { type: "essai" } });
+      if (error) throw error;
+      return data;
+    },
     // Premium : tout passe par la fonction serveur « premium » (paiement Campay vérifié côté serveur)
     async premium(body) {
       const { data, error } = await sb.functions.invoke("premium", { body });
@@ -385,7 +401,7 @@ $("auth-form").addEventListener("submit", async (e) => {
     notice($("auth-msg"), /Invalid login/i.test(m) ? t("E-mail ou mot de passe incorrect.") : /already registered/i.test(m) ? t("Ce compte existe déjà : connectez-vous.") : /confirm/i.test(m) ? t("Confirmez d'abord votre adresse avec l'e-mail reçu.") : t("Échec : {m}", { m: m.slice(0, 120) }), "err");
   } finally { $("auth-submit").disabled = false; }
 });
-$("logout").onclick = () => api.signOut();
+$("logout").onclick = async () => { await oublierNotifs(); api.signOut(); };
 
 function drawThumbs() {
   $("p-photos").replaceChildren(...myPhotos.map(path => el("div", { class: "thumb" },
@@ -448,6 +464,7 @@ function fillForm(d) {
   $("del").hidden = !d; $("me-view").hidden = !d;
   $("me-view").href = "#t/" + encodeURIComponent(me.id);
   loadStats(!!d);
+  loadNotif(!!d);
   loadPremium(d);
   notice($("me-status"), d ? t("Votre profil est en ligne. Partagez son lien sur votre statut WhatsApp pour avoir plus de clientes.") : t("Complétez votre profil puis publiez-le : il sera visible tout de suite."), d ? "ok" : "");
   drawThumbs();
@@ -462,6 +479,119 @@ async function loadStats(show) {
     const s = await api.stats(me.id);
     $("stats-grid").replaceChildren(tile(String(s.vue), t("Vues du profil")), tile(String(s.whatsapp), t("Clics WhatsApp")), tile(String(s.appel), t("Appels")));
   } catch { box.hidden = true; }  // table pas encore créée : on n'affiche rien
+}
+
+/* ---------- Notifications du site (vues, WhatsApp, appels, bilan du dimanche) ---------- */
+// Le téléphone demande toujours l'accord de la tresseuse : la fenêtre ci-dessous s'ouvre
+// seule pour qu'elle n'ait qu'un geste à faire (« Oui, me prévenir », puis « Autoriser »).
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && location.protocol === "https:";
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const INSTALLEE = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let notifProposee = false;
+const plusTardRecent = () => { try { return Date.now() - Number(localStorage.getItem("notif-plus-tard") || 0) < 3 * 24 * 3600 * 1000; } catch { return false; } };
+
+function cleOctets(b64) {
+  const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+}
+async function abonnement(creer) {
+  const reg = await navigator.serviceWorker.ready;
+  let s = await reg.pushManager.getSubscription();
+  if (!s && creer) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleOctets(await api.pushCle()) });
+  return s;
+}
+
+function ouvrirModal(iphone) {
+  const m = $("notif-modal");
+  $("notif-modal-texte").replaceChildren(...(iphone
+    ? [el("p", { text: t("Sur iPhone, les notifications marchent quand le site est sur l'écran d'accueil :") }),
+       el("ol", {}, el("li", { text: t("Touchez Partager (le carré avec une flèche) en bas de l'écran.") }),
+         el("li", { text: t("Choisissez « Sur l'écran d'accueil », puis « Ajouter ».") }),
+         el("li", { text: t("Ouvrez le site depuis la nouvelle icône : cette fenêtre reviendra pour activer les notifications.") }))]
+    : [el("p", { text: t("Recevez une notification sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle. Et chaque dimanche, votre bilan de la semaine.") }),
+       el("p", { class: "hint", text: t("Touchez « Oui », puis « Autoriser » sur la fenêtre du téléphone.") })]));
+  $("notif-oui").hidden = iphone;
+  $("notif-tard").textContent = t(iphone ? "J'ai compris" : "Plus tard");
+  m.hidden = false;
+  (iphone ? $("notif-tard") : $("notif-oui")).focus();
+}
+function fermerModal(plusTard) {
+  $("notif-modal").hidden = true;
+  if (plusTard) try { localStorage.setItem("notif-plus-tard", String(Date.now())); } catch {}
+}
+$("notif-tard").onclick = () => fermerModal(true);
+$("notif-modal").addEventListener("click", (e) => { if (e.target === e.currentTarget) fermerModal(true); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("notif-modal").hidden) fermerModal(true); });
+$("notif-oui").onclick = () => { fermerModal(false); activerNotifs($("notif-oui")); };
+
+async function activerNotifs(btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const perm = await Notification.requestPermission();  // la fenêtre du téléphone
+    if (perm !== "granted") { toast("Notifications non activées"); return; }
+    await api.pushSave(await abonnement(true));
+    try { await api.pushEssai(); } catch {}
+    toast("Notifications activées");
+  } catch { toast("L'activation a échoué. Réessayez."); }
+  finally { if (btn) btn.disabled = false; renderNotif(false); }
+}
+
+async function loadNotif(show) {
+  const box = $("notif");
+  box.hidden = !show || !api.live;
+  if (box.hidden || !me) return;
+  const proposer = !notifProposee && !plusTardRecent();
+  notifProposee = true;
+  await renderNotif(proposer);
+}
+
+async function renderNotif(proposer) {
+  const body = $("notif-body"), hint = (txt) => el("span", { class: "hint", text: t(txt) });
+  const bouton = (txt, fn, cls = "primary") => { const b = el("button", { type: "button", class: "btn " + cls, text: t(txt) }); b.onclick = () => fn(b); return b; };
+  if (IPHONE && !INSTALLEE()) {
+    body.replaceChildren(el("p", { text: t("Sur iPhone, ajoutez d'abord le site à votre écran d'accueil pour recevoir les notifications.") }),
+      bouton("Voir comment faire", () => ouvrirModal(true), "ghost"));
+    if (proposer) ouvrirModal(true);
+    return;
+  }
+  if (!PUSH_OK) {
+    body.replaceChildren(hint("Ce téléphone ou ce navigateur ne permet pas les notifications. Vous recevez quand même votre bilan par e-mail chaque dimanche à 17 h."));
+    return;
+  }
+  const perm = Notification.permission;
+  if (perm === "denied") {
+    body.replaceChildren(el("div", { class: "notice err", text: t("Les notifications sont bloquées sur ce téléphone. Pour les activer : ouvrez les réglages du navigateur (⋮ puis Paramètres, Notifications), autorisez tresseuses237.com, puis rechargez la page.") }));
+    return;
+  }
+  if (perm === "granted") {
+    try {
+      await api.pushSave(await abonnement(true));  // garde le téléphone à jour (nouvelle connexion, téléphone partagé…)
+      body.replaceChildren(el("div", { class: "notice ok", text: t("Notifications activées sur ce téléphone ✅ Vous êtes prévenue à chaque nouvelle vue (toutes les 3 vues), à chaque clic WhatsApp ou appel, et le dimanche à 17 h pour votre bilan.") }),
+        bouton("Recevoir une notification d'essai", async (b) => {
+          b.disabled = true;
+          try { const r = await api.pushEssai(); toast(r && r.envoyes ? "Notification envoyée" : "Patientez une minute avant un nouvel essai"); }
+          catch { toast("L'essai a échoué. Réessayez."); }
+          finally { b.disabled = false; }
+        }, "ghost"));
+    } catch {
+      body.replaceChildren(el("div", { class: "notice err", text: t("Impossible d'activer les notifications pour le moment. Réessayez plus tard.") }),
+        bouton("Réessayer", () => renderNotif(false), "ghost"));
+    }
+    return;
+  }
+  body.replaceChildren(el("p", { text: t("Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.") }),
+    bouton("🔔 Activer les notifications", (b) => activerNotifs(b)));
+  if (proposer) ouvrirModal(false);
+}
+
+// À la déconnexion, ce téléphone ne reçoit plus les notifications de ce compte.
+async function oublierNotifs() {
+  if (!PUSH_OK || !api.live) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const s = reg && await reg.pushManager.getSubscription();
+    if (s) { await api.pushRemove(s.endpoint); await s.unsubscribe(); }
+  } catch {}
 }
 
 /* ---------- Offre de lancement : Premium offert aux premières inscrites ---------- */

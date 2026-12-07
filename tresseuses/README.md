@@ -100,3 +100,18 @@ Les réglages DNS se font désormais dans Cloudflare, plus dans l'onglet Advance
 8. Supabase → **SQL Editor** : exécutez `supabase/09-emails.sql`.
 9. Essai (envoie le bilan d'une tresseuse à VOTRE adresse, pas à elle) :
    `select public.envoyer_email('essai', (select id::text from public.tresseuses order by created_at limit 1));`
+
+## Notifications du site pour les tresseuses (vues, WhatsApp, appels, bilan)
+Une tresseuse qui ouvre son espace voit une fenêtre « Soyez prévenue dès qu'une cliente regarde votre profil ». Elle touche « Oui », puis « Autoriser ». Elle reçoit ensuite sur son téléphone, même site fermé :
+- 👀 une alerte toutes les 3 nouvelles vues (au plus une par jour) ;
+- 💬 / 📞 une alerte quand une cliente touche « WhatsApp » ou « Appeler » (au plus une par type toutes les 15 minutes) ;
+- 📊 son bilan le dimanche à 17 h, en plus de l'e-mail.
+
+Android : fonctionne dans Chrome. iPhone : il faut d'abord ajouter le site à l'écran d'accueil (la fenêtre l'explique).
+
+Installation (aucun secret à créer : les clés sont fabriquées automatiquement) :
+1. Supabase → **Edge Functions → Deploy a new function → Via Editor** : nom `push`, coller `supabase/functions/push/index.ts`, **Deploy**.
+2. Dans les réglages de la fonction `push`, **désactiver « Enforce JWT Verification »** (la base l'appelle sans jeton, comme `emails`).
+3. Exécuter `supabase/10-notifications-site.sql` dans le SQL Editor.
+4. Publier le site (fichiers `site/app.js`, `site/sw.js`, `site/index.html`, `site/style.css`, `site/i18n.js`, pages de confidentialité).
+5. Tester depuis son propre espace tresseuse : « Oui, me prévenir » → « Autoriser » → la notification « 🔔 Notifications activées » doit arriver.
