@@ -97,7 +97,16 @@ def tile(s):
     return im
 
 def person(w, h):
-    """Photo tirée de la vidéo, fondue dans le fond (le mur derrière est déjà bleu)."""
+    """Portrait détouré (PNG transparent) posé en bas avec un halo ; sinon image de la vidéo fondue dans le fond."""
+    im0 = Image.open(PHOTO)
+    if im0.mode == "RGBA":
+        sc = min(h / im0.height, w * 1.0 / im0.width)
+        p = im0.resize((int(im0.width * sc), int(im0.height * sc)), Image.LANCZOS)
+        out = Image.new("RGBA", (w, h), (0, 0, 0, 0)); x = (w - p.width) // 2
+        halo = Image.new("RGBA", (w, h), (80, 140, 255, 0))
+        a = Image.new("L", (w, h), 0); a.paste(p.getchannel("A"), (x, h - p.height))
+        halo.putalpha(a.filter(ImageFilter.GaussianBlur(w * .03)).point(lambda v: int(v * .8)))
+        out.alpha_composite(halo); out.alpha_composite(p, (x, h - p.height)); return out
     src = Image.open(PHOTO).convert("RGB").crop((0, 380, 1080, 1700))           # sans le filigrane
     sc = max(w / src.width, h / src.height); src = src.resize((int(src.width * sc), int(src.height * sc)), Image.LANCZOS)
     src = src.crop(((src.width - w) // 2, 0, (src.width - w) // 2 + w, h)).convert("RGBA")
@@ -125,7 +134,7 @@ ITEMS = [("📱", "Android & iPhone"), ("🌍", "70+ langues")]
 
 def vertical(w=1080, h=1920):
     c = background(w, h, w / 2, h * .62)
-    p = person(w, int(h * .62)); c.alpha_composite(p, (0, h - p.height))
+    p = person(w, int(h * .55)); c.alpha_composite(p, (0, h - p.height))
     c.alpha_composite(sparkle(70), (int(w * .78), int(h * .135)))
     for k, parts in enumerate(TITLE):
         f = fit("".join(t for t, _ in parts), "InterDisplay-Black.otf", w * .88, 150)
@@ -138,7 +147,7 @@ def vertical(w=1080, h=1920):
 
 def square(w=1080, h=1080):
     c = background(w, h, w / 2, h * .7)
-    p = person(int(w * .6), int(h * .62)); c.alpha_composite(p, ((w - p.width) // 2, h - p.height))
+    p = person(int(w * .6), int(h * .54)); c.alpha_composite(p, ((w - p.width) // 2, h - p.height))
     c.alpha_composite(sparkle(56), (int(w * .84), int(h * .05)))
     for k, parts in enumerate(TITLE):
         f = fit("".join(t for t, _ in parts), "InterDisplay-Black.otf", w * .86, 120)
@@ -151,7 +160,7 @@ def square(w=1080, h=1080):
 
 def horizontal(w=1280, h=720):
     c = background(w, h, w * .72, h * .55)
-    p = person(int(w * .5), h); c.alpha_composite(p, (w - p.width + 20, 0))
+    p = person(int(w * .5), int(h * .95)); c.alpha_composite(p, (w - p.width + 20, h - p.height))
     x0 = 60
     for k, parts in enumerate(TITLE):
         f = fit("".join(t for t, _ in parts), "InterDisplay-Black.otf", w * .56, 112)
