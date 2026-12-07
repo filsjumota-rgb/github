@@ -4,6 +4,8 @@
 //   - un e-mail de bienvenue quand elle crée son profil   { type: "bienvenue", id: <uuid> }
 //   - son bilan de la semaine, chaque dimanche           { type: "bilan" }
 //   - un essai : le bilan d'une tresseuse envoyé à VOTRE adresse   { type: "essai", id: <uuid> }
+//   - une seule fois : l'invitation à activer les notifications du site   { type: "activation" }
+//     (et son essai, envoyé à VOTRE adresse : { type: "essai-activation" })
 // Elle est appelée par la base de données (script 09-emails.sql), jamais par le site.
 // Le lien « Ne plus recevoir ces e-mails » (en bas de chaque e-mail) ouvre aussi cette fonction.
 //
@@ -172,6 +174,52 @@ async function bilan() {
   console.log(`Bilan ${sem} : ${envoyes} e-mail(s) envoyé(s)`);
 }
 
+// Invitation à activer les notifications du site (une seule fois par tresseuse).
+function messageActivation(nom: string, stop: string) {
+  const lien = `${SITE}/#connexion`, n = esc(nom);
+  const html = page(`<p>Bonjour ${n} 😊</p>
+<p>Nouveau sur <b>Tresseuses du Cameroun</b> : votre téléphone peut maintenant vous <b>prévenir dès qu'une cliente regarde votre profil</b>, touche « WhatsApp » ou vous appelle, comme TikTok ou Facebook.</p>
+<p><b>Pour l'activer (30 secondes) :</b></p>
+<ol style="padding-left:20px;margin:0">
+<li style="margin-bottom:6px">Touchez le bouton ci-dessous.</li>
+<li style="margin-bottom:6px">Connectez-vous avec votre e-mail et votre mot de passe. Mot de passe oublié ? Touchez « Mot de passe oublié ? » sous le bouton de connexion.</li>
+<li style="margin-bottom:6px">Une fenêtre apparaît : touchez <b>« Oui, me prévenir »</b>, puis <b>« Autoriser »</b>.</li>
+</ol>
+${bouton(lien, "Activer mes notifications")}
+<p style="font-size:14px;color:#5b6a5f">Sur iPhone : ajoutez d'abord le site à votre écran d'accueil, la page vous explique comment.</p>`, stop);
+  const texte = `Bonjour ${nom},\n\nNouveau sur Tresseuses du Cameroun : votre téléphone peut maintenant vous prévenir dès qu'une cliente regarde votre profil, touche « WhatsApp » ou vous appelle.\n\n` +
+    `Pour l'activer : ouvrez ${lien}, connectez-vous (mot de passe oublié ? touchez « Mot de passe oublié ? »), puis touchez « Oui, me prévenir » et « Autoriser ».\n\n` +
+    `Support WhatsApp : ${SUPPORT}\nNe plus recevoir ces e-mails : ${stop}`;
+  return { html, texte, sujet: "🔔 Soyez prévenue dès qu'une cliente regarde votre profil" };
+}
+
+async function activation() {
+  const { data: liste } = await db.from("tresseuses").select("id, nom");
+  const { data: stops } = await db.from("emails_stop").select("tresseuse_id");
+  const { data: abos } = await db.from("push_abonnements").select("tresseuse_id");  // déjà activées : rien à envoyer
+  const exclues = new Set([...(stops ?? []), ...(abos ?? [])].map((s) => s.tresseuse_id));
+  let envoyes = 0;
+  for (const t of liste ?? []) {
+    if (exclues.has(t.id)) continue;
+    const email = await emailDe(t.id);
+    if (!email) continue;
+    const cle = `mail-activation-${t.id}`;
+    if (!(await reserver(cle))) continue;  // déjà reçue
+    const stop = await lienStop(t.id);
+    const m = messageActivation(t.nom, stop);
+    if (await envoyer(email, t.nom, m.sujet, m.html, m.texte, stop)) envoyes++;
+    else await liberer(cle);
+  }
+  console.log(`Invitation aux notifications : ${envoyes} e-mail(s) envoyé(s)`);
+}
+
+async function essaiActivation() {
+  if (!(await reserver(`mail-essai-activation-${Math.floor(Date.now() / 600000)}`))) return;  // au plus 1 essai toutes les 10 min
+  const m = messageActivation("Raphaël", "#");
+  const ok = await envoyer(env("EMAIL_EXPEDITEUR").trim(), "Essai", "[ESSAI] " + m.sujet, m.html, m.texte, "#");
+  console.log(ok ? "Essai d'invitation envoyé à EMAIL_EXPEDITEUR" : "Essai d'invitation : échec (voir l'erreur Brevo ci-dessus)");
+}
+
 const reponseHtml = (msg: string, status = 200) => new Response(
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tresseuses du Cameroun</title>` +
   `<body style="font-family:Arial,sans-serif;max-width:480px;margin:40px auto;padding:0 16px;color:#18231c"><h2 style="color:#0f5a3a">Tresseuses du Cameroun</h2><p>${msg}</p>` +
@@ -192,6 +240,8 @@ Deno.serve(async (req) => {
     if (body.type === "bienvenue" && /^[0-9a-f-]{36}$/.test(id)) await bienvenue(id);
     else if (body.type === "bilan") await bilan();
     else if (body.type === "essai" && /^[0-9a-f-]{36}$/.test(id)) await essai(id);
+    else if (body.type === "activation") await activation();
+    else if (body.type === "essai-activation") await essaiActivation();
     return new Response("ok");
   } catch (e) {
     console.error(e);

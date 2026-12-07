@@ -114,6 +114,7 @@
         <div id="auth-msg"></div>
         <button class="btn primary" type="submit" id="auth-submit">Créer mon compte</button>
         <button class="linkish" type="button" id="auth-switch">J'ai déjà un compte : me connecter</button>
+        <button class="linkish" type="button" id="auth-oubli" hidden>Mot de passe oublié ?</button>
       </form>
       <div class="support panel">
       <b>Besoin d'aide ?</b>
@@ -123,6 +124,13 @@
     </div>
 
     <div id="profile-box" hidden>
+      <form id="mdp-box" class="panel" novalidate hidden>
+        <h2 id="mdp-form-title">Choisissez votre nouveau mot de passe</h2>
+        <label>Nouveau mot de passe <span class="pass-wrap"><input id="m-pass" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="pass-eye" id="m-pass-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
+          <span class="hint">8 caractères minimum, avec des lettres et des chiffres. Notez-le pour ne plus l'oublier.</span></label>
+        <div id="mdp-msg"></div>
+        <button class="btn primary" type="submit" id="mdp-save">Enregistrer mon nouveau mot de passe</button>
+      </form>
       <div class="me-bar">
         <span id="me-email" class="hint"></span>
         <span class="actions">

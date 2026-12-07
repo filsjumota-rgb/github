@@ -115,3 +115,15 @@ Installation (aucun secret à créer : les clés sont fabriquées automatiquemen
 3. Exécuter `supabase/10-notifications-site.sql` dans le SQL Editor.
 4. Publier le site (fichiers `site/app.js`, `site/sw.js`, `site/index.html`, `site/style.css`, `site/i18n.js`, pages de confidentialité).
 5. Tester depuis son propre espace tresseuse : « Oui, me prévenir » → « Autoriser » → la notification « 🔔 Notifications activées » doit arriver.
+
+## Mot de passe oublié
+Sur la page de connexion, « Mot de passe oublié ? » envoie un e-mail (par Supabase) avec un lien. La tresseuse revient sur le site, déjà connectée, et choisit un nouveau mot de passe.
+- **Authentication → URL Configuration** : `Site URL` = `https://tresseuses237.com`.
+- **Authentication → Emails → SMTP Settings** : brancher Brevo (sinon Supabase n'envoie que quelques e-mails par heure).
+- **Authentication → Emails → Templates → Reset Password** : objet « Choisissez un nouveau mot de passe », message en français avec le lien `{{ .ConfirmationURL }}`.
+
+## Inviter les inscrites à activer les notifications (une seule fois)
+Après la mise en ligne des notifications, dans le SQL Editor :
+1. Essai (arrive à EMAIL_EXPEDITEUR) : `select public.envoyer_email('essai-activation', null);`
+2. Envoi à toutes les inscrites qui n'ont pas encore activé : `select public.envoyer_email('activation', null);`
+Chaque tresseuse ne reçoit cette invitation qu'une fois. Le bouton ouvre `https://tresseuses237.com/#connexion` (formulaire de connexion).

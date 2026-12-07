@@ -81,6 +81,8 @@ async function compress(file) {
 
 /* ---------- Accès aux données : Supabase en ligne, ou démo locale ---------- */
 const CFG = window.TRESSES_CONFIG || {};
+// Lien « choisir un nouveau mot de passe » reçu par e-mail (à lire avant que Supabase ne nettoie l'adresse)
+const RECUP_MDP = /type=recovery/.test(location.hash);
 const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
 const api = LIVE ? liveApi(window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey)) : demoApi();
 
@@ -94,7 +96,10 @@ function liveApi(sb) {
     async addReview(r) { must(await sb.from("avis").insert(r)); },
     photoUrl(path) { return sb.storage.from("photos").getPublicUrl(path).data.publicUrl; },
     async user() { const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
-    onAuth(fn) { sb.auth.onAuthStateChange((_e, s) => fn(s ? s.user : null)); },
+    onAuth(fn) { sb.auth.onAuthStateChange((e, s) => fn(s ? s.user : null, e)); },
+    // Mot de passe oublié : Supabase envoie un lien qui ramène sur le site, connectée
+    async resetPassword(email) { must(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); },
+    async updatePassword(password) { must(await sb.auth.updateUser({ password })); },
     async signUp(email, password) { const d = must(await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname + "#espace" } })); return !!d.session; },
     async signIn(email, password) { must(await sb.auth.signInWithPassword({ email, password })); },
     async signOut() { await sb.auth.signOut(); },
@@ -181,6 +186,8 @@ function demoApi() {
     async signUp(email) { me = { id: "demo-me", email }; fire(); return true; },
     async signIn(email) { me = { id: "demo-me", email }; fire(); },
     async signOut() { me = null; fire(); },
+    async resetPassword() {},
+    async updatePassword() {},
     async mine(uid) { return rows.find(x => x.id === uid) || null; },
     async save(row) { const i = rows.findIndex(x => x.id === row.id); if (i >= 0) rows[i] = row; else rows.unshift(row); },
     async remove(uid) { const i = rows.findIndex(x => x.id === uid); if (i >= 0) rows.splice(i, 1); },
@@ -380,10 +387,41 @@ function setAuthMode(signup) {
   $("a-pass").autocomplete = signup ? "new-password" : "current-password";
   setPassVisible(false);
   $("a-cgu-row").hidden = !signup;
+  $("auth-oubli").hidden = signup;
   notice($("auth-msg"), "");
 }
 $("auth-switch").onclick = () => setAuthMode(!signupMode);
 $("a-pass-eye").onclick = () => setPassVisible($("a-pass").type === "password");
+$("auth-oubli").onclick = async () => {
+  const email = $("a-email").value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) { $("a-email").focus(); return notice($("auth-msg"), t("Écrivez d'abord votre adresse e-mail ci-dessus, puis touchez « Mot de passe oublié ? »."), "err"); }
+  $("auth-oubli").disabled = true;
+  try {
+    await api.resetPassword(email);
+    notice($("auth-msg"), t("C'est envoyé ! Si un compte existe avec {email}, vous allez recevoir un e-mail pour choisir un nouveau mot de passe. Regardez aussi dans les spams.", { email }), "ok");
+  } catch (x) {
+    const m = String(x && x.message || "");
+    notice($("auth-msg"), /rate|seconds|many/i.test(m) ? t("Trop de demandes. Patientez quelques minutes puis réessayez.") : t("L'envoi a échoué. Réessayez ou écrivez au support."), "err");
+  } finally { $("auth-oubli").disabled = false; }
+};
+
+// Arrivée depuis l'e-mail « mot de passe oublié » : la tresseuse est connectée, elle choisit son nouveau mot de passe.
+function afficherNouveauMdp() {
+  if (location.hash !== "#espace") location.hash = "espace";
+  $("mdp-box").hidden = false;
+  $("m-pass").value = ""; notice($("mdp-msg"), "");
+  setTimeout(() => $("m-pass").focus(), 50);
+}
+$("m-pass-eye").onclick = () => { const v = $("m-pass").type === "password"; $("m-pass").type = v ? "text" : "password"; $("m-pass-eye").setAttribute("aria-pressed", String(v)); };
+$("mdp-box").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pass = $("m-pass").value;
+  if (pass.length < 8 || !/[a-zA-Z]/.test(pass) || !/[0-9]/.test(pass)) return notice($("mdp-msg"), t("Le mot de passe doit faire au moins 8 caractères, avec des lettres et des chiffres."), "err");
+  $("mdp-save").disabled = true;
+  try { await api.updatePassword(pass); $("mdp-box").hidden = true; toast("Nouveau mot de passe enregistré"); }
+  catch (x) { notice($("mdp-msg"), t("Échec : {m}", { m: String(x && x.message || "").slice(0, 120) }), "err"); }
+  finally { $("mdp-save").disabled = false; }
+});
 $("auth-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("a-email").value.trim(), pass = $("a-pass").value;
@@ -707,7 +745,11 @@ async function renderMe() {
   try { fillForm(clean(await api.mine(me.id))); }
   catch { notice($("me-status"), t("Impossible de charger votre profil. Rechargez la page."), "err"); }
 }
-api.onAuth(u => { const changed = (u && u.id) !== (me && me.id); me = u; if (changed) renderMe(); });
+api.onAuth((u, ev) => {
+  const changed = (u && u.id) !== (me && me.id); me = u;
+  if (changed) renderMe();
+  if (ev === "PASSWORD_RECOVERY") afficherNouveauMdp();
+});
 
 /* ---------- Aide : questions fréquentes avec recherche ---------- */
 // Recherche sans tenir compte des accents ni des majuscules (« telephone » trouve « téléphone »)
@@ -740,6 +782,7 @@ function renderAide() {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   const detail = h.startsWith("t/") ? h.slice(2) : null;
+  if (h === "connexion") { setAuthMode(false); history.replaceState(null, "", "#espace"); return route(); }  // lien des e-mails : formulaire de connexion
   const meView = h === "espace", aide = h === "aide";
   $("view-list").hidden = !!detail || meView || aide; $("view-detail").hidden = !detail; $("view-me").hidden = !meView; $("view-aide").hidden = !aide;
   const actif = meView ? "nav-me" : aide ? "nav-aide" : "nav-find";
@@ -755,6 +798,7 @@ window.addEventListener("hashchange", route);
   $("demo-banner").hidden = api.live;
   me = await api.user().catch(() => null);
   route();
+  if (RECUP_MDP && me) afficherNouveauMdp();
   loadList();
   loadOffre();
 })();
