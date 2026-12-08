@@ -87,7 +87,10 @@ async function envoyer(email: string, nom: string, sujet: string, html: string, 
 
 async function emailDe(id: string): Promise<string | null> {
   const { data } = await db.auth.admin.getUserById(id);
-  return data?.user?.email ?? null;
+  const e = data?.user?.email ?? null;
+  // Comptes créés avec un numéro : adresse interne, aucune boîte de réception.
+  if (!e || e.toLowerCase().endsWith("@tel.tresseuses237.com")) return null;
+  return e;
 }
 
 async function bienvenue(id: string) {

@@ -107,7 +107,8 @@
       <form id="auth-form" class="panel" novalidate>
         <h2 id="auth-title">Créer mon compte tresseuse</h2>
         <p class="hint">Gratuit. Votre compte sert seulement à modifier votre profil.</p>
-        <label>Adresse e-mail <input id="a-email" type="email" autocomplete="email" required></label>
+        <label>Numéro WhatsApp ou adresse e-mail <input id="a-email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="677 12 34 56" required>
+          <span class="hint">Pas d'e-mail ? Votre numéro suffit.</span></label>
         <label>Mot de passe <span class="pass-wrap"><input id="a-pass" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="pass-eye" id="a-pass-eye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="eye-closed" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></span>
           <span class="hint">8 caractères minimum, avec des lettres et des chiffres.</span></label>
         <label class="check" id="a-cgu-row"><input id="a-cgu" type="checkbox"> <span>J'accepte les <a href="cgu.html" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a></span></label>

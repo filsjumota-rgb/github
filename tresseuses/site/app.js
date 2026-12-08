@@ -102,6 +102,15 @@ function liveApi(sb) {
     async updatePassword(password) { must(await sb.auth.updateUser({ password })); },
     async signUp(email, password) { const d = must(await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname + "#espace" } })); return !!d.session; },
     async signIn(email, password) { must(await sb.auth.signInWithPassword({ email, password })); },
+    // Inscription avec un numéro (sans SMS) : le compte est créé par la fonction serveur « inscription »
+    async signUpTel(tel, password) {
+      const { error } = await sb.functions.invoke("inscription", { body: { telephone: tel, password } });
+      if (error) {
+        let code = ""; try { code = (await error.context.json()).error || ""; } catch { /* réponse illisible */ }
+        throw new Error("tel:" + (code || error.message || "echec"));
+      }
+      must(await sb.auth.signInWithPassword({ email: telEmail(tel), password }));
+    },
     async signOut() { await sb.auth.signOut(); },
     async mine(uid) { return must(await sb.from("tresseuses").select("*").eq("id", uid).maybeSingle()); },
     async save(row) { must(await sb.from("tresseuses").upsert(row)); },
@@ -185,6 +194,7 @@ function demoApi() {
     onAuth(fn) { auths.add(fn); },
     async signUp(email) { me = { id: "demo-me", email }; fire(); return true; },
     async signIn(email) { me = { id: "demo-me", email }; fire(); },
+    async signUpTel(tel) { me = { id: "demo-me", email: telEmail(tel) }; fire(); },
     async signOut() { me = null; fire(); },
     async resetPassword() {},
     async updatePassword() {},
@@ -379,6 +389,21 @@ STYLES.forEach((s, i) => $("p-styles").append(el("label", { class: "style-row" }
   el("input", { type: "checkbox", id: "st-c-" + i }), el("span", { text: tStyle(s) }),
   el("input", { type: "number", id: "st-p-" + i, min: "0", step: "500", inputmode: "numeric", placeholder: t("Prix"), "aria-label": t("Prix pour {s}", { s: tStyle(s) }) }))));
 
+// Connexion avec un numéro WhatsApp OU une adresse e-mail. Un numéro devient l'adresse interne
+// « 6XXXXXXXX@tel.tresseuses237.com » (créée sans e-mail ni SMS, voir supabase/functions/inscription).
+const TEL_DOMAINE = "tel.tresseuses237.com";
+function telEmail(tel) { return tel + "@" + TEL_DOMAINE; }
+function estCompteTel(email) { return String(email || "").endsWith("@" + TEL_DOMAINE); }
+function lireIdentifiant(v) {
+  const s = v.trim();
+  if (/^[+\d\s.\-()]+$/.test(s)) {
+    const tel = s.replace(/\D/g, "").replace(/^237(?=\d{9}$)/, "");
+    return /^6\d{8}$/.test(tel) ? { tel, email: telEmail(tel) } : { err: "tel" };
+  }
+  return /^\S+@\S+\.\S+$/.test(s) ? { email: s } : { err: "email" };
+}
+function telLisible(tel) { return tel.replace(/^(\d{3})(\d{2})(\d{2})(\d{2})$/, "$1 $2 $3 $4"); }
+
 function setAuthMode(signup) {
   signupMode = signup;
   $("auth-title").textContent = signup ? t("Créer mon compte tresseuse") : t("Me connecter");
@@ -393,8 +418,15 @@ function setAuthMode(signup) {
 $("auth-switch").onclick = () => setAuthMode(!signupMode);
 $("a-pass-eye").onclick = () => setPassVisible($("a-pass").type === "password");
 $("auth-oubli").onclick = async () => {
-  const email = $("a-email").value.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email)) { $("a-email").focus(); return notice($("auth-msg"), t("Écrivez d'abord votre adresse e-mail ci-dessus, puis touchez « Mot de passe oublié ? »."), "err"); }
+  const id = lireIdentifiant($("a-email").value);
+  if (id.tel) {
+    const lien = "https://wa.me/237674477415?text=" + encodeURIComponent(t("Bonjour, j'ai oublié mon mot de passe sur Tresseuses du Cameroun. Mon numéro : {n}", { n: telLisible(id.tel) }));
+    return $("auth-msg").replaceChildren(el("div", { class: "notice ok" },
+      t("Compte créé avec un numéro : écrivez-nous sur WhatsApp, nous vous donnons un nouveau mot de passe.") + " ",
+      el("a", { href: lien, target: "_blank", rel: "noopener", text: t("Écrire au support") })));
+  }
+  const email = id.email;
+  if (!email) { $("a-email").focus(); return notice($("auth-msg"), t("Écrivez d'abord votre numéro ou votre adresse e-mail ci-dessus, puis touchez « Mot de passe oublié ? »."), "err"); }
   $("auth-oubli").disabled = true;
   try {
     await api.resetPassword(email);
@@ -424,19 +456,29 @@ $("mdp-box").addEventListener("submit", async (e) => {
 });
 $("auth-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const email = $("a-email").value.trim(), pass = $("a-pass").value;
-  if (!/^\S+@\S+\.\S+$/.test(email)) return notice($("auth-msg"), t("Adresse e-mail invalide."), "err");
+  const id = lireIdentifiant($("a-email").value), pass = $("a-pass").value, email = id.email;
+  if (id.err === "tel") return notice($("auth-msg"), t("Numéro invalide : écrivez vos 9 chiffres, par exemple 677 12 34 56."), "err");
+  if (id.err) return notice($("auth-msg"), t("Écrivez votre numéro WhatsApp ou une adresse e-mail valide."), "err");
   if (signupMode && (pass.length < 8 || !/[a-zA-Z]/.test(pass) || !/[0-9]/.test(pass))) return notice($("auth-msg"), t("Le mot de passe doit faire au moins 8 caractères, avec des lettres et des chiffres."), "err");
   if (signupMode && !$("a-cgu").checked) return notice($("auth-msg"), t("Cochez la case pour accepter les conditions d'utilisation."), "err");
   $("auth-submit").disabled = true;
   try {
-    if (signupMode) {
+    if (signupMode && id.tel) await api.signUpTel(id.tel, pass);
+    else if (signupMode) {
       const loggedIn = await api.signUp(email, pass);
       if (!loggedIn) notice($("auth-msg"), t("Compte créé. Ouvrez l'e-mail de confirmation que nous venons d'envoyer à {email}, puis revenez ici pour vous connecter.", { email }), "ok");
     } else await api.signIn(email, pass);
   } catch (x) {
     const m = String(x && x.message || "");
-    notice($("auth-msg"), /Invalid login/i.test(m) ? t("E-mail ou mot de passe incorrect.") : /already registered/i.test(m) ? t("Ce compte existe déjà : connectez-vous.") : /confirm/i.test(m) ? t("Confirmez d'abord votre adresse avec l'e-mail reçu.") : t("Échec : {m}", { m: m.slice(0, 120) }), "err");
+    if (m.startsWith("tel:")) {
+      const c = m.slice(4);
+      return notice($("auth-msg"), c === "existe" ? t("Un compte existe déjà avec ce numéro : connectez-vous.")
+        : c === "numero" ? t("Numéro invalide : écrivez vos 9 chiffres, par exemple 677 12 34 56.")
+        : c === "mot_de_passe" ? t("Le mot de passe doit faire au moins 8 caractères, avec des lettres et des chiffres.")
+        : c === "trop" ? t("Trop de demandes. Patientez quelques minutes puis réessayez.")
+        : t("L'inscription a échoué. Réessayez ou écrivez au support."), "err");
+    }
+    notice($("auth-msg"), /Invalid login/i.test(m) ? t(id.tel ? "Numéro ou mot de passe incorrect." : "E-mail ou mot de passe incorrect.") : /already registered/i.test(m) ? t("Ce compte existe déjà : connectez-vous.") : /confirm/i.test(m) ? t("Confirmez d'abord votre adresse avec l'e-mail reçu.") : t("Échec : {m}", { m: m.slice(0, 120) }), "err");
   } finally { $("auth-submit").disabled = false; }
 });
 $("logout").onclick = async () => { await oublierNotifs(); api.signOut(); };
@@ -741,8 +783,13 @@ $("del-yes").onclick = async () => {
 async function renderMe() {
   $("auth-box").hidden = !!me; $("profile-box").hidden = !me;
   if (!me) return;
-  $("me-email").textContent = t("Connectée : {e}", { e: me.email || "" });
-  try { fillForm(clean(await api.mine(me.id))); }
+  const telCompte = estCompteTel(me.email) ? me.email.split("@")[0] : "";
+  $("me-email").textContent = t("Connectée : {e}", { e: telCompte ? telLisible(telCompte) : me.email || "" });
+  try {
+    const d = clean(await api.mine(me.id));
+    fillForm(d);
+    if (!d && telCompte) $("p-tel").value = telCompte;   // nouveau profil : son numéro WhatsApp est déjà connu
+  }
   catch { notice($("me-status"), t("Impossible de charger votre profil. Rechargez la page."), "err"); }
 }
 api.onAuth((u, ev) => {
