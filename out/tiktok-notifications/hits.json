@@ -1,0 +1,194 @@
+[
+ {
+  "beat": 0,
+  "t": 0.0013,
+  "label": "notification tombe",
+  "sfx": "impact"
+ },
+ {
+  "beat": 0.25,
+  "t": 0.1263,
+  "label": "vibration",
+  "sfx": "tick"
+ },
+ {
+  "beat": 0.75,
+  "t": 0.3763,
+  "label": "vibration 2",
+  "sfx": "tick"
+ },
+ {
+  "beat": 1.5,
+  "t": 0.7513,
+  "label": "Une cliente",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 2.5,
+  "t": 1.2513,
+  "label": "regarde votre profil",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "A6"
+  }
+ },
+ {
+  "beat": 3.75,
+  "t": 1.8764,
+  "label": "tresse monte",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.45,
+   "from": 500,
+   "to": 2600
+  }
+ },
+ {
+  "beat": 4,
+  "t": 2.0014,
+  "label": "et vous le savez",
+  "sfx": "thud"
+ },
+ {
+  "beat": 5.5,
+  "t": 2.7515,
+  "label": "NOUVEAU",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 7.75,
+  "t": 3.8766,
+  "label": "coupe",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.3,
+   "from": 2600,
+   "to": 700
+  }
+ },
+ {
+  "beat": 8,
+  "t": 4.0016,
+  "label": "DROP fenêtre",
+  "sfx": "impact"
+ },
+ {
+  "beat": 10,
+  "t": 5.0016,
+  "label": "doigt touche",
+  "sfx": "blip",
+  "opts": {
+   "pitch": "A6"
+  }
+ },
+ {
+  "beat": 11,
+  "t": 5.5017,
+  "label": "activé",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "C#7"
+  }
+ },
+ {
+  "beat": 14,
+  "t": 7.0018,
+  "label": "Comme TikTok",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.4,
+   "from": 2600,
+   "to": 600
+  }
+ },
+ {
+  "beat": 15,
+  "t": 7.5018,
+  "label": "notif vues",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "A5"
+  }
+ },
+ {
+  "beat": 16,
+  "t": 8.0019,
+  "label": "notif WhatsApp",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "C#6"
+  }
+ },
+ {
+  "beat": 17,
+  "t": 8.5019,
+  "label": "notif appel",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 19.75,
+  "t": 9.877,
+  "label": "balayage",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.4,
+   "from": 600,
+   "to": 3000
+  }
+ },
+ {
+  "beat": 20,
+  "t": 10.002,
+  "label": "GRATUIT",
+  "sfx": "impact"
+ },
+ {
+  "beat": 22,
+  "t": 11.0021,
+  "label": "Premium",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 22.5,
+  "t": 11.2521,
+  "label": "compteur",
+  "sfx": "coins"
+ },
+ {
+  "beat": 24,
+  "t": 12.0022,
+  "label": "fin logo",
+  "sfx": "impact"
+ },
+ {
+  "beat": 24.25,
+  "t": 12.1272,
+  "label": "adresse",
+  "sfx": "type",
+  "opts": {
+   "len": 0.8,
+   "n": 9
+  }
+ },
+ {
+  "beat": 26,
+  "t": 13.0023,
+  "label": "Inscrivez-vous",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "A6"
+  }
+ }
+]
