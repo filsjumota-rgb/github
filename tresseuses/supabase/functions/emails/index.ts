@@ -32,6 +32,7 @@ const UN_JOUR = 24 * 3600 * 1000;
 
 async function reserver(cle: string): Promise<boolean> {
   const { error } = await db.from("notifications").insert({ cle });
+  if (error && error.code !== "23505") console.error("Réservation impossible :", cle, error.message);  // 23505 = déjà envoyée
   return !error;
 }
 async function liberer(cle: string) { await db.from("notifications").delete().eq("cle", cle); }
@@ -86,7 +87,10 @@ async function envoyer(email: string, nom: string, sujet: string, html: string, 
 
 async function emailDe(id: string): Promise<string | null> {
   const { data } = await db.auth.admin.getUserById(id);
-  return data?.user?.email ?? null;
+  const e = data?.user?.email ?? null;
+  // Comptes créés avec un numéro : adresse interne, aucune boîte de réception.
+  if (!e || e.toLowerCase().endsWith("@tel.tresseuses237.com")) return null;
+  return e;
 }
 
 async function bienvenue(id: string) {
@@ -216,11 +220,12 @@ async function activation() {
   console.log(`Invitation aux notifications : ${envoyes} e-mail(s) envoyé(s)`);
 }
 
-async function essaiActivation() {
-  if (!(await reserver(`mail-essai-activation-${Math.floor(Date.now() / 600000)}`))) return;  // au plus 1 essai toutes les 10 min
+async function essaiActivation(): Promise<string> {
+  if (!(await reserver(`mail-essai-activation-${Math.floor(Date.now() / 600000)}`))) return "essai deja fait il y a moins de 10 min, ou reservation impossible";
   const m = messageActivation("Raphaël", "#");
   const ok = await envoyer(env("EMAIL_EXPEDITEUR").trim(), "Essai", "[ESSAI] " + m.sujet, m.html, m.texte, "#");
-  console.log(ok ? "Essai d'invitation envoyé à EMAIL_EXPEDITEUR" : "Essai d'invitation : échec (voir l'erreur Brevo ci-dessus)");
+  const r = ok ? "Essai d'invitation envoye a EMAIL_EXPEDITEUR" : "Essai d'invitation : echec Brevo (voir les logs)";
+  console.log(r); return r;
 }
 
 // Rappel automatique : une cliente vient de regarder le profil d'une tresseuse qui n'a pas encore
@@ -264,11 +269,12 @@ async function rappelNotifs(evId: string) {
   if (!(await envoyer(email, t.nom, m.sujet, m.html, m.texte, stop))) await liberer(cle);
 }
 
-async function essaiRappel() {
-  if (!(await reserver(`mail-essai-rappel-${Math.floor(Date.now() / 600000)}`))) return;  // au plus 1 essai toutes les 10 min
+async function essaiRappel(): Promise<string> {
+  if (!(await reserver(`mail-essai-rappel-${Math.floor(Date.now() / 600000)}`))) return "essai deja fait il y a moins de 10 min, ou reservation impossible";
   const m = messageRappel("Raphaël", "vue", "#");
   const ok = await envoyer(env("EMAIL_EXPEDITEUR").trim(), "Essai", "[ESSAI] " + m.sujet, m.html, m.texte, "#");
-  console.log(ok ? "Essai de rappel envoyé à EMAIL_EXPEDITEUR" : "Essai de rappel : échec (voir l'erreur Brevo ci-dessus)");
+  const r = ok ? "Essai de rappel envoye a EMAIL_EXPEDITEUR" : "Essai de rappel : echec Brevo (voir les logs)";
+  console.log(r); return r;
 }
 
 const reponseHtml = (msg: string, status = 200) => new Response(
@@ -292,10 +298,10 @@ Deno.serve(async (req) => {
     else if (body.type === "bilan") await bilan();
     else if (body.type === "essai" && /^[0-9a-f-]{36}$/.test(id)) await essai(id);
     else if (body.type === "activation") await activation();
-    else if (body.type === "essai-activation") await essaiActivation();
+    else if (body.type === "essai-activation") return new Response(await essaiActivation());
     else if (body.type === "rappel-notifs" && /^[0-9]+$/.test(id)) await rappelNotifs(id);
-    else if (body.type === "essai-rappel") await essaiRappel();
-    return new Response("ok");
+    else if (body.type === "essai-rappel") return new Response(await essaiRappel());
+    return new Response("ok (" + String(body.type ?? "?") + ")");  // le type reçu, pour vérifier la version installée
   } catch (e) {
     console.error(e);
     return new Response("erreur", { status: 500 });
