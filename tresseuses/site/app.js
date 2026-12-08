@@ -835,6 +835,10 @@ function route() {
   const actif = meView ? "nav-me" : aide ? "nav-aide" : "nav-find";
   for (const id of ["nav-find", "nav-me", "nav-aide"]) { if (id === actif) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
   if (!detail) document.title = t("Tresseuses du Cameroun");
+  // Bandeau « Installer » : un texte pour les clientes, un autre pour les tresseuses.
+  $("install-txt").textContent = meView
+    ? t("Installez l'application : votre profil et vos notifications en un clic.")
+    : t("Installez l'application : trouvez une tresseuse en un clic.");
   if (aide) { renderAide(); scrollTo(0, 0); }
   if (detail) renderDetail(detail);
   if (meView) renderMe();

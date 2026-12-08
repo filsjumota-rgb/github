@@ -54,6 +54,8 @@ const I18N_EN = {
   "Mot de passe": "Password",
   "Tresseuses du Cameroun": "Braiders of Cameroon",
   "Installez l'application : c'est gratuit.": "Install the app: it's free.",
+  "Installez l'application : votre profil et vos notifications en un clic.": "Install the app: your profile and notifications in one tap.",
+  "Installez l'application : trouvez une tresseuse en un clic.": "Install the app: find a braider in one tap.",
   "Installer": "Install",
   "Installer l'application": "Install the app",
   "Pour installer l'application :": "To install the app:",
