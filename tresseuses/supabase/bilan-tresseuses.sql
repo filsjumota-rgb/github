@@ -11,16 +11,16 @@ select
   count(*) filter (where e.type = 'appel')                           as "Appels (7 j)",
   case
     when count(e.id) = 0 then
-      'Bonjour ' || t.nom || ' 😊 Petit point de la semaine sur Tresseuses du Cameroun : ton profil est bien en ligne. '
-      || 'Pour être vue plus vite, partage le lien de ton profil sur ton statut WhatsApp (bouton « Partager ce profil ») '
-      || 'et ajoute de nouvelles photos de ton travail. On fait aussi la publicité de notre côté 🙏'
+      'Bonjour ' || t.nom || ' 😊 Petit point de la semaine sur Tresseuses du Cameroun : votre profil est bien en ligne. '
+      || 'Pour être vue plus vite, partagez le lien de votre profil sur votre statut WhatsApp (bouton « Partager ce profil ») '
+      || 'et ajoutez de nouvelles photos de votre travail. On fait aussi la publicité de notre côté 🙏'
     else
-      'Bonjour ' || t.nom || ' 😊 Ton bilan de la semaine sur Tresseuses du Cameroun : '
-      || count(*) filter (where e.type = 'vue') || ' vue(s) de ton profil, '
+      'Bonjour ' || t.nom || ' 😊 Votre bilan de la semaine sur Tresseuses du Cameroun : '
+      || count(*) filter (where e.type = 'vue') || ' vue(s) de votre profil, '
       || count(*) filter (where e.type = 'whatsapp') || ' clic(s) sur WhatsApp et '
       || count(*) filter (where e.type = 'appel') || ' appel(s). '
-      || 'Les clientes qui t''écrivent depuis le site commencent leur message par « je vous ai trouvée sur Tresseuses du Cameroun ». '
-      || 'Ajoute de nouvelles photos pour attirer encore plus de clientes 👏'
+      || 'Les clientes qui vous écrivent depuis le site commencent leur message par « je vous ai trouvée sur Tresseuses du Cameroun ». '
+      || 'Ajoutez de nouvelles photos pour attirer encore plus de clientes 👏'
   end                                                                as "Message"
 from public.tresseuses t
 left join public.evenements e

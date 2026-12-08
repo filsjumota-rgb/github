@@ -81,6 +81,8 @@ async function compress(file) {
 
 /* ---------- Accès aux données : Supabase en ligne, ou démo locale ---------- */
 const CFG = window.TRESSES_CONFIG || {};
+// Lien « choisir un nouveau mot de passe » reçu par e-mail (à lire avant que Supabase ne nettoie l'adresse)
+const RECUP_MDP = /type=recovery/.test(location.hash);
 const LIVE = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
 const api = LIVE ? liveApi(window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey)) : demoApi();
 
@@ -94,7 +96,10 @@ function liveApi(sb) {
     async addReview(r) { must(await sb.from("avis").insert(r)); },
     photoUrl(path) { return sb.storage.from("photos").getPublicUrl(path).data.publicUrl; },
     async user() { const { data } = await sb.auth.getSession(); return data.session ? data.session.user : null; },
-    onAuth(fn) { sb.auth.onAuthStateChange((_e, s) => fn(s ? s.user : null)); },
+    onAuth(fn) { sb.auth.onAuthStateChange((e, s) => fn(s ? s.user : null, e)); },
+    // Mot de passe oublié : Supabase envoie un lien qui ramène sur le site, connectée
+    async resetPassword(email) { must(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); },
+    async updatePassword(password) { must(await sb.auth.updateUser({ password })); },
     async signUp(email, password) { const d = must(await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname + "#espace" } })); return !!d.session; },
     async signIn(email, password) { must(await sb.auth.signInWithPassword({ email, password })); },
     async signOut() { await sb.auth.signOut(); },
@@ -120,6 +125,22 @@ function liveApi(sb) {
       return { vue, whatsapp, appel };
     },
     async placesOffertes() { return must(await sb.rpc("places_offertes")); },
+    // Notifications du site : la fonction serveur « push » envoie, la base garde les téléphones abonnés
+    async pushCle() {
+      const { data, error } = await sb.functions.invoke("smart-service", { body: { type: "cle" } });
+      if (error || !data || !data.cle) throw new Error("push");
+      return data.cle;
+    },
+    async pushSave(sub) {
+      const j = sub.toJSON();
+      must(await sb.rpc("enregistrer_push", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth }));
+    },
+    async pushRemove(endpoint) { await sb.rpc("retirer_push", { p_endpoint: endpoint }); },
+    async pushEssai() {
+      const { data, error } = await sb.functions.invoke("smart-service", { body: { type: "essai" } });
+      if (error) throw error;
+      return data;
+    },
     // Premium : tout passe par la fonction serveur « premium » (paiement Campay vérifié côté serveur)
     async premium(body) {
       const { data, error } = await sb.functions.invoke("premium", { body });
@@ -165,6 +186,8 @@ function demoApi() {
     async signUp(email) { me = { id: "demo-me", email }; fire(); return true; },
     async signIn(email) { me = { id: "demo-me", email }; fire(); },
     async signOut() { me = null; fire(); },
+    async resetPassword() {},
+    async updatePassword() {},
     async mine(uid) { return rows.find(x => x.id === uid) || null; },
     async save(row) { const i = rows.findIndex(x => x.id === row.id); if (i >= 0) rows[i] = row; else rows.unshift(row); },
     async remove(uid) { const i = rows.findIndex(x => x.id === uid); if (i >= 0) rows.splice(i, 1); },
@@ -364,10 +387,41 @@ function setAuthMode(signup) {
   $("a-pass").autocomplete = signup ? "new-password" : "current-password";
   setPassVisible(false);
   $("a-cgu-row").hidden = !signup;
+  $("auth-oubli").hidden = signup;
   notice($("auth-msg"), "");
 }
 $("auth-switch").onclick = () => setAuthMode(!signupMode);
 $("a-pass-eye").onclick = () => setPassVisible($("a-pass").type === "password");
+$("auth-oubli").onclick = async () => {
+  const email = $("a-email").value.trim();
+  if (!/^\S+@\S+\.\S+$/.test(email)) { $("a-email").focus(); return notice($("auth-msg"), t("Écrivez d'abord votre adresse e-mail ci-dessus, puis touchez « Mot de passe oublié ? »."), "err"); }
+  $("auth-oubli").disabled = true;
+  try {
+    await api.resetPassword(email);
+    notice($("auth-msg"), t("C'est envoyé ! Si un compte existe avec {email}, vous allez recevoir un e-mail pour choisir un nouveau mot de passe. Regardez aussi dans les spams.", { email }), "ok");
+  } catch (x) {
+    const m = String(x && x.message || "");
+    notice($("auth-msg"), /rate|seconds|many/i.test(m) ? t("Trop de demandes. Patientez quelques minutes puis réessayez.") : t("L'envoi a échoué. Réessayez ou écrivez au support."), "err");
+  } finally { $("auth-oubli").disabled = false; }
+};
+
+// Arrivée depuis l'e-mail « mot de passe oublié » : la tresseuse est connectée, elle choisit son nouveau mot de passe.
+function afficherNouveauMdp() {
+  if (location.hash !== "#espace") location.hash = "espace";
+  $("mdp-box").hidden = false;
+  $("m-pass").value = ""; notice($("mdp-msg"), "");
+  setTimeout(() => $("m-pass").focus(), 50);
+}
+$("m-pass-eye").onclick = () => { const v = $("m-pass").type === "password"; $("m-pass").type = v ? "text" : "password"; $("m-pass-eye").setAttribute("aria-pressed", String(v)); };
+$("mdp-box").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pass = $("m-pass").value;
+  if (pass.length < 8 || !/[a-zA-Z]/.test(pass) || !/[0-9]/.test(pass)) return notice($("mdp-msg"), t("Le mot de passe doit faire au moins 8 caractères, avec des lettres et des chiffres."), "err");
+  $("mdp-save").disabled = true;
+  try { await api.updatePassword(pass); $("mdp-box").hidden = true; toast("Nouveau mot de passe enregistré"); }
+  catch (x) { notice($("mdp-msg"), t("Échec : {m}", { m: String(x && x.message || "").slice(0, 120) }), "err"); }
+  finally { $("mdp-save").disabled = false; }
+});
 $("auth-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = $("a-email").value.trim(), pass = $("a-pass").value;
@@ -385,7 +439,7 @@ $("auth-form").addEventListener("submit", async (e) => {
     notice($("auth-msg"), /Invalid login/i.test(m) ? t("E-mail ou mot de passe incorrect.") : /already registered/i.test(m) ? t("Ce compte existe déjà : connectez-vous.") : /confirm/i.test(m) ? t("Confirmez d'abord votre adresse avec l'e-mail reçu.") : t("Échec : {m}", { m: m.slice(0, 120) }), "err");
   } finally { $("auth-submit").disabled = false; }
 });
-$("logout").onclick = () => api.signOut();
+$("logout").onclick = async () => { await oublierNotifs(); api.signOut(); };
 
 function drawThumbs() {
   $("p-photos").replaceChildren(...myPhotos.map(path => el("div", { class: "thumb" },
@@ -448,6 +502,7 @@ function fillForm(d) {
   $("del").hidden = !d; $("me-view").hidden = !d;
   $("me-view").href = "#t/" + encodeURIComponent(me.id);
   loadStats(!!d);
+  loadNotif(!!d);
   loadPremium(d);
   notice($("me-status"), d ? t("Votre profil est en ligne. Partagez son lien sur votre statut WhatsApp pour avoir plus de clientes.") : t("Complétez votre profil puis publiez-le : il sera visible tout de suite."), d ? "ok" : "");
   drawThumbs();
@@ -462,6 +517,119 @@ async function loadStats(show) {
     const s = await api.stats(me.id);
     $("stats-grid").replaceChildren(tile(String(s.vue), t("Vues du profil")), tile(String(s.whatsapp), t("Clics WhatsApp")), tile(String(s.appel), t("Appels")));
   } catch { box.hidden = true; }  // table pas encore créée : on n'affiche rien
+}
+
+/* ---------- Notifications du site (vues, WhatsApp, appels, bilan du dimanche) ---------- */
+// Le téléphone demande toujours l'accord de la tresseuse : la fenêtre ci-dessous s'ouvre
+// seule pour qu'elle n'ait qu'un geste à faire (« Oui, me prévenir », puis « Autoriser »).
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && location.protocol === "https:";
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
+const INSTALLEE = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+let notifProposee = false;
+const plusTardRecent = () => { try { return Date.now() - Number(localStorage.getItem("notif-plus-tard") || 0) < 3 * 24 * 3600 * 1000; } catch { return false; } };
+
+function cleOctets(b64) {
+  const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
+  return Uint8Array.from(s, (c) => c.charCodeAt(0));
+}
+async function abonnement(creer) {
+  const reg = await navigator.serviceWorker.ready;
+  let s = await reg.pushManager.getSubscription();
+  if (!s && creer) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleOctets(await api.pushCle()) });
+  return s;
+}
+
+function ouvrirModal(iphone) {
+  const m = $("notif-modal");
+  $("notif-modal-texte").replaceChildren(...(iphone
+    ? [el("p", { text: t("Sur iPhone, les notifications marchent quand le site est sur l'écran d'accueil :") }),
+       el("ol", {}, el("li", { text: t("Touchez Partager (le carré avec une flèche) en bas de l'écran.") }),
+         el("li", { text: t("Choisissez « Sur l'écran d'accueil », puis « Ajouter ».") }),
+         el("li", { text: t("Ouvrez le site depuis la nouvelle icône : cette fenêtre reviendra pour activer les notifications.") }))]
+    : [el("p", { text: t("Recevez une notification sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle. Et chaque dimanche, votre bilan de la semaine.") }),
+       el("p", { class: "hint", text: t("Touchez « Oui », puis « Autoriser » sur la fenêtre du téléphone.") })]));
+  $("notif-oui").hidden = iphone;
+  $("notif-tard").textContent = t(iphone ? "J'ai compris" : "Plus tard");
+  m.hidden = false;
+  (iphone ? $("notif-tard") : $("notif-oui")).focus();
+}
+function fermerModal(plusTard) {
+  $("notif-modal").hidden = true;
+  if (plusTard) try { localStorage.setItem("notif-plus-tard", String(Date.now())); } catch {}
+}
+$("notif-tard").onclick = () => fermerModal(true);
+$("notif-modal").addEventListener("click", (e) => { if (e.target === e.currentTarget) fermerModal(true); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("notif-modal").hidden) fermerModal(true); });
+$("notif-oui").onclick = () => { fermerModal(false); activerNotifs($("notif-oui")); };
+
+async function activerNotifs(btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const perm = await Notification.requestPermission();  // la fenêtre du téléphone
+    if (perm !== "granted") { toast("Notifications non activées"); return; }
+    await api.pushSave(await abonnement(true));
+    try { await api.pushEssai(); } catch {}
+    toast("Notifications activées");
+  } catch { toast("L'activation a échoué. Réessayez."); }
+  finally { if (btn) btn.disabled = false; renderNotif(false); }
+}
+
+async function loadNotif(show) {
+  const box = $("notif");
+  box.hidden = !show || !api.live;
+  if (box.hidden || !me) return;
+  const proposer = !notifProposee && !plusTardRecent();
+  notifProposee = true;
+  await renderNotif(proposer);
+}
+
+async function renderNotif(proposer) {
+  const body = $("notif-body"), hint = (txt) => el("span", { class: "hint", text: t(txt) });
+  const bouton = (txt, fn, cls = "primary") => { const b = el("button", { type: "button", class: "btn " + cls, text: t(txt) }); b.onclick = () => fn(b); return b; };
+  if (IPHONE && !INSTALLEE()) {
+    body.replaceChildren(el("p", { text: t("Sur iPhone, ajoutez d'abord le site à votre écran d'accueil pour recevoir les notifications.") }),
+      bouton("Voir comment faire", () => ouvrirModal(true), "ghost"));
+    if (proposer) ouvrirModal(true);
+    return;
+  }
+  if (!PUSH_OK) {
+    body.replaceChildren(hint("Ce téléphone ou ce navigateur ne permet pas les notifications. Vous recevez quand même votre bilan par e-mail chaque dimanche à 17 h."));
+    return;
+  }
+  const perm = Notification.permission;
+  if (perm === "denied") {
+    body.replaceChildren(el("div", { class: "notice err", text: t("Les notifications sont bloquées sur ce téléphone. Pour les activer : ouvrez les réglages du navigateur (⋮ puis Paramètres, Notifications), autorisez tresseuses237.com, puis rechargez la page.") }));
+    return;
+  }
+  if (perm === "granted") {
+    try {
+      await api.pushSave(await abonnement(true));  // garde le téléphone à jour (nouvelle connexion, téléphone partagé…)
+      body.replaceChildren(el("div", { class: "notice ok", text: t("Notifications activées sur ce téléphone ✅ Vous êtes prévenue à chaque nouvelle vue (toutes les 3 vues), à chaque clic WhatsApp ou appel, et le dimanche à 17 h pour votre bilan.") }),
+        bouton("Recevoir une notification d'essai", async (b) => {
+          b.disabled = true;
+          try { const r = await api.pushEssai(); toast(r && r.envoyes ? "Notification envoyée" : "Patientez une minute avant un nouvel essai"); }
+          catch { toast("L'essai a échoué. Réessayez."); }
+          finally { b.disabled = false; }
+        }, "ghost"));
+    } catch {
+      body.replaceChildren(el("div", { class: "notice err", text: t("Impossible d'activer les notifications pour le moment. Réessayez plus tard.") }),
+        bouton("Réessayer", () => renderNotif(false), "ghost"));
+    }
+    return;
+  }
+  body.replaceChildren(el("p", { text: t("Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.") }),
+    bouton("🔔 Activer les notifications", (b) => activerNotifs(b)));
+  if (proposer) ouvrirModal(false);
+}
+
+// À la déconnexion, ce téléphone ne reçoit plus les notifications de ce compte.
+async function oublierNotifs() {
+  if (!PUSH_OK || !api.live) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const s = reg && await reg.pushManager.getSubscription();
+    if (s) { await api.pushRemove(s.endpoint); await s.unsubscribe(); }
+  } catch {}
 }
 
 /* ---------- Offre de lancement : Premium offert aux premières inscrites ---------- */
@@ -577,7 +745,11 @@ async function renderMe() {
   try { fillForm(clean(await api.mine(me.id))); }
   catch { notice($("me-status"), t("Impossible de charger votre profil. Rechargez la page."), "err"); }
 }
-api.onAuth(u => { const changed = (u && u.id) !== (me && me.id); me = u; if (changed) renderMe(); });
+api.onAuth((u, ev) => {
+  const changed = (u && u.id) !== (me && me.id); me = u;
+  if (changed) renderMe();
+  if (ev === "PASSWORD_RECOVERY") afficherNouveauMdp();
+});
 
 /* ---------- Aide : questions fréquentes avec recherche ---------- */
 // Recherche sans tenir compte des accents ni des majuscules (« telephone » trouve « téléphone »)
@@ -610,6 +782,7 @@ function renderAide() {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   const detail = h.startsWith("t/") ? h.slice(2) : null;
+  if (h === "connexion") { setAuthMode(false); history.replaceState(null, "", "#espace"); return route(); }  // lien des e-mails : formulaire de connexion
   const meView = h === "espace", aide = h === "aide";
   $("view-list").hidden = !!detail || meView || aide; $("view-detail").hidden = !detail; $("view-me").hidden = !meView; $("view-aide").hidden = !aide;
   const actif = meView ? "nav-me" : aide ? "nav-aide" : "nav-find";
@@ -625,6 +798,7 @@ window.addEventListener("hashchange", route);
   $("demo-banner").hidden = api.live;
   me = await api.user().catch(() => null);
   route();
+  if (RECUP_MDP && me) afficherNouveauMdp();
   loadList();
   loadOffre();
 })();

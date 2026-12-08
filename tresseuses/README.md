@@ -88,3 +88,58 @@ Les réglages DNS se font désormais dans Cloudflare, plus dans l'onglet Advance
 - Jusqu'à ~10 produits sur le profil (mèches, produits capillaires, perles…) : photo, nom, prix.
 - Vente directe sur WhatsApp entre cliente et tresseuse : le site ne touche pas à l'argent des ventes (pas de livraison ni de remboursement à gérer).
 - Plus tard : rubrique « Boutique » pour chercher un produit dans toutes les boutiques.
+
+### E-mails automatiques aux tresseuses (bienvenue + bilan du dimanche)
+1. Créez un compte gratuit sur https://www.brevo.com (300 e-mails par jour gratuits).
+2. Brevo → **Expéditeurs, domaines et IP dédiées → Domaines** : ajoutez `tresseuses237.com`, puis copiez les enregistrements DNS proposés dans **Cloudflare → DNS** (ou utilisez la connexion automatique Cloudflare de Brevo). Attendez que Brevo affiche le domaine comme authentifié.
+3. Brevo → **Expéditeurs** : ajoutez l'expéditeur `contact@tresseuses237.com` (nom : Tresseuses du Cameroun).
+4. Pour lire les réponses : Cloudflare → **Email → Email Routing**, faites suivre `contact@tresseuses237.com` vers votre boîte personnelle.
+5. Brevo → **SMTP & API → Clés API** : créez une clé. Ne la partagez avec personne.
+6. Supabase → **Edge Functions → Deploy a new function → Via Editor** : nom `emails`, collez `supabase/functions/emails/index.ts`, **Deploy**, puis désactivez **Verify JWT** dans ses réglages.
+7. Supabase → **Edge Functions → Secrets** : `BREVO_API_KEY` = la clé Brevo, `EMAIL_EXPEDITEUR` = `contact@tresseuses237.com`.
+8. Supabase → **SQL Editor** : exécutez `supabase/09-emails.sql`.
+9. Essai (envoie le bilan d'une tresseuse à VOTRE adresse, pas à elle) :
+   `select public.envoyer_email('essai', (select id::text from public.tresseuses order by created_at limit 1));`
+
+## Notifications du site pour les tresseuses (vues, WhatsApp, appels, bilan)
+Une tresseuse qui ouvre son espace voit une fenêtre « Soyez prévenue dès qu'une cliente regarde votre profil ». Elle touche « Oui », puis « Autoriser ». Elle reçoit ensuite sur son téléphone, même site fermé :
+- 👀 une alerte toutes les 3 nouvelles vues (au plus une par jour) ;
+- 💬 / 📞 une alerte quand une cliente touche « WhatsApp » ou « Appeler » (au plus une par type toutes les 15 minutes) ;
+- 📊 son bilan le dimanche à 17 h, en plus de l'e-mail.
+
+Android : fonctionne dans Chrome. iPhone : il faut d'abord ajouter le site à l'écran d'accueil (la fenêtre l'explique).
+
+Installation (aucun secret à créer : les clés sont fabriquées automatiquement) :
+1. Supabase → **Edge Functions → Deploy a new function → Via Editor** : nom `smart-service` (nom réellement utilisé), coller `supabase/functions/push/index.ts`, **Deploy**.
+2. Dans les réglages de la fonction `push`, **désactiver « Enforce JWT Verification »** (la base l'appelle sans jeton, comme `emails`).
+3. Exécuter `supabase/10-notifications-site.sql` dans le SQL Editor.
+4. Publier le site (fichiers `site/app.js`, `site/sw.js`, `site/index.html`, `site/style.css`, `site/i18n.js`, pages de confidentialité).
+5. Tester depuis son propre espace tresseuse : « Oui, me prévenir » → « Autoriser » → la notification « 🔔 Notifications activées » doit arriver.
+
+## Mot de passe oublié
+Sur la page de connexion, « Mot de passe oublié ? » envoie un e-mail (par Supabase) avec un lien. La tresseuse revient sur le site, déjà connectée, et choisit un nouveau mot de passe.
+- **Authentication → URL Configuration** : `Site URL` = `https://tresseuses237.com`.
+- **Authentication → Emails → SMTP Settings** : brancher Brevo (sinon Supabase n'envoie que quelques e-mails par heure).
+- **Authentication → Emails → Templates → Reset Password** : objet « Choisissez un nouveau mot de passe », message en français avec le lien `{{ .ConfirmationURL }}`.
+
+## Inviter les inscrites à activer les notifications (une seule fois)
+Après la mise en ligne des notifications, dans le SQL Editor :
+1. Essai (arrive à EMAIL_EXPEDITEUR) : `select public.envoyer_email('essai-activation', null);`
+2. Envoi à toutes les inscrites qui n'ont pas encore activé : `select public.envoyer_email('activation', null);`
+Chaque tresseuse ne reçoit cette invitation qu'une fois. Le bouton ouvre `https://tresseuses237.com/#connexion` (formulaire de connexion).
+
+### Résumé du matin
+Chaque jour à 8 h (heure du Cameroun), une tresseuse qui a activé les notifications reçoit les vues restées en attente
+depuis sa dernière notification (à partir de 3), même si personne ne regarde son profil ce jour-là. Installé avec
+`10-notifications-site.sql`.
+
+### Rappel automatique (« 👀 Une cliente vient de regarder votre profil »)
+Installé avec `10-notifications-site.sql` (relancer ce script après une mise à jour). Quand une cliente regarde le
+profil d'une tresseuse qui n'a pas encore activé les notifications, elle reçoit cet e-mail avec le bouton
+« Activer mes notifications ». Au plus 1 par semaine, 3 en tout, jamais dans les 3 jours après l'invitation,
+et plus rien dès qu'elle les active ou clique sur « Ne plus recevoir ces e-mails ».
+Essai (arrive à EMAIL_EXPEDITEUR) : `select public.envoyer_email('essai-rappel', null);`
+
+### Qui a activé les notifications ?
+Coller `supabase/suivi-notifications.sql` dans le SQL Editor puis « Run » : une ligne par inscrite
+(activée ou pas, nombre de téléphones, date, invitation et rappels reçus). Lecture seule.
