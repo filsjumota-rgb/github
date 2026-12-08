@@ -1,7 +1,28 @@
 // Tresseuses du Cameroun — TikTok « notifications » : fonction pure du temps. window.seek(t) peint l'image t.
 // Minutage en temps (u) sur la grille mesurée (120 bpm, 0,5 s par temps). Plan : docs/shotlist.md.
 import * as M from './lib/motion.js';
-import { OFFRE } from './variant.js';
+import { OFFRE, LANG } from './variant.js';
+
+const EN = LANG === 'en';
+const T = EN ? {
+  a1: 'A client is', a2: 'viewing', a3: 'your profile...',
+  b1: '...and you', b2: 'know it', b3: 'right away.', neu: 'NEW',
+  c1: 'Turn them on', c2: 'in 1 tap',
+  d1: 'Like TikTok', d2: 'or Facebook', d3: 'On your phone, in real time.',
+  free: 'FREE', free2: 'sign-up for braiders',
+  o1: 'free 37 days for the first', o2: 'braiders',
+  p1: 'top of the list', p2: 'FCFA / month', sep: ',',
+  cta: 'Sign up in 2 minutes', s1: '100% free · Free Premium', s2: '100% free · WhatsApp contact', now: 'now',
+} : {
+  a1: 'Une cliente', a2: 'regarde', a3: 'votre profil...',
+  b1: '...et vous', b2: 'le savez', b3: 'tout de suite.', neu: 'NOUVEAU',
+  c1: 'Activez-les', c2: 'en 1 geste',
+  d1: 'Comme TikTok', d2: 'ou Facebook', d3: 'Sur votre téléphone, en direct.',
+  free: 'GRATUIT', free2: T.free2,
+  o1: T.o1, o2: 'premières',
+  p1: T.p1, p2: T.p2, sep: ' ',
+  cta: 'Inscrivez-vous en 2 minutes', s1: '100 % gratuit · Premium offert', s2: '100 % gratuit · Contact WhatsApp', now: 'maintenant',
+};
 
 const { W, H, FORMAT, E, prog, lerp, clamp, springU, springKeys, SPRING, wobble, shake, font, layout, glyph, text, fill, rrect, crop, fitSize } = M;
 
@@ -99,7 +120,7 @@ function notif(ctx, IMG, x, y, w, [titre, corps], { alpha = 1 } = {}) {
   rrect(ctx, ix, iy, is, is, 20); ctx.fillStyle = C.green; ctx.fill();
   if (IMG.logo) ctx.drawImage(IMG.logo, ix + 8, iy + 8, is - 16, is - 16);
   text(ctx, 'TRESSEUSES DU CAMEROUN', ix + is + 24, iy + 30, font(26, 600, UI), C.grey, 'left', 1);
-  text(ctx, 'maintenant', x + w - 34, iy + 30, font(26, 500, UI), C.grey, 'right');
+  text(ctx, T.now, x + w - 34, iy + 30, font(26, 500, UI), C.grey, 'right');
   const tf = fitSize(ctx, titre, 800, DISPLAY, w - (is + 24) - 68, 52, -0.01);
   text(ctx, titre, ix + is + 24, iy + 88, font(tf, 800, DISPLAY), C.ink);
   const bf = fitSize(ctx, corps, 500, UI, w - (is + 24) - 68, 38);
@@ -118,9 +139,9 @@ function s1(ctx, u, IMG) {
   const nw = 900, nx = (W - nw) / 2 + vib, ny = lerp(-260, S.y + 10, clamp(k, 0, 1.2));
   notif(ctx, IMG, nx, ny, nw, N.ecrire);
   const size = 175, b1 = S.y + 700;
-  dropWord(ctx, 'Une cliente', S.x, b1, size, C.white, u, 1.35, { stag: 0.03 });
-  dropWord(ctx, 'regarde', S.x, b1 + size * 1.02, size, C.gold, u, 2.35, { stag: 0.04 });
-  dropWord(ctx, 'votre profil...', S.x, b1 + size * 2.04, size * 0.78, C.gold, u, 2.65, { stag: 0.03 });
+  dropWord(ctx, T.a1, S.x, b1, size, C.white, u, 1.35, { stag: 0.03 });
+  dropWord(ctx, T.a2, S.x, b1 + size * 1.02, size, C.gold, u, 2.35, { stag: 0.04 });
+  dropWord(ctx, T.a3, S.x, b1 + size * 2.04, size * 0.78, C.gold, u, 2.65, { stag: 0.03 });
   const w = E.inOutCubic(prog(u, 3.4, 4));
   if (w > 0) {
     const top = lerp(H - 120, -140, w);
@@ -133,17 +154,17 @@ function s1(ctx, u, IMG) {
 function s2(ctx, u) {
   fill(ctx, C.gold);
   const size = 140, b = S.y + 330;
-  dropWord(ctx, '...et vous', S.x, b, size, C.ink, u, 3.8, { stag: 0.025 });
-  dropWord(ctx, 'le savez', S.x, b + size, size, C.ink, u, 4.2, { stag: 0.03 });
-  dropWord(ctx, 'tout de suite.', S.x, b + size * 2, size * 0.86, C.green, u, 4.6, { stag: 0.025 });
+  dropWord(ctx, T.b1, S.x, b, size, C.ink, u, 3.8, { stag: 0.025 });
+  dropWord(ctx, T.b2, S.x, b + size, size, C.ink, u, 4.2, { stag: 0.03 });
+  dropWord(ctx, T.b3, S.x, b + size * 2, size * 0.86, C.green, u, 4.6, { stag: 0.025 });
   // étiquette NOUVEAU + cloche qui sonne
   const nk = springU(u, 5.4, SPRING.bouncy);
   if (nk > 0) {
-    const tw = 580, th = 120, tx = S.x, ty = b + size * 2 + 150;
+    const tw = EN ? 400 : 580, th = 120, tx = S.x, ty = b + size * 2 + 150;
     ctx.save(); ctx.translate(tx + tw / 2, ty + th / 2); ctx.scale(nk, nk); ctx.rotate(-0.04);
     card(ctx, -tw / 2, -th / 2, tw, th, 60, C.ink);
     bell(ctx, -tw / 2 + 74, 2, 70, C.gold, 0.5 * wobble(u - 5.5, 2.4, 2.2));
-    text(ctx, 'NOUVEAU', -tw / 2 + 140, 26, font(72, 800, DISPLAY), C.gold, 'left', 2);
+    text(ctx, T.neu, -tw / 2 + 140, 26, font(72, 800, DISPLAY), C.gold, 'left', 2);
     ctx.restore();
   }
   // grande cloche en filigrane qui se balance
@@ -156,8 +177,8 @@ function s2(ctx, u) {
 function s3(ctx, u, IMG) {
   ctx.save(); shake(ctx, u, 8, 18);
   fill(ctx, C.green);
-  dropWord(ctx, 'Activez-les', S.x, S.y + 120, 112, C.white, u, 7.7, { stag: 0.02, cfg: SPRING.snappy, from: -120 });
-  dropWord(ctx, 'en 1 geste', S.x, S.y + 120 + 118, 112, C.gold, u, 8.0, { stag: 0.025, cfg: SPRING.snappy, from: -120 });
+  dropWord(ctx, T.c1, S.x, S.y + 120, 112, C.white, u, 7.7, { stag: 0.02, cfg: SPRING.snappy, from: -120 });
+  dropWord(ctx, T.c2, S.x, S.y + 120 + 118, 112, C.gold, u, 8.0, { stag: 0.025, cfg: SPRING.snappy, from: -120 });
   const img = IMG.modal; if (!img) { ctx.restore(); return; }
   const w = 900, h = w * img.height / img.width;
   const k = springU(u, 7.6, SPRING.snappy);
@@ -203,8 +224,8 @@ function s3(ctx, u, IMG) {
 // ---------------------------------------------------------------- S4 comme TikTok  (u 14..20)
 function s4(ctx, u, IMG) {
   fill(ctx, C.deep);
-  dropWord(ctx, 'Comme TikTok', S.x, S.y + 120, 112, C.white, u, 13.7, { stag: 0.02, cfg: SPRING.snappy, from: -120 });
-  dropWord(ctx, 'ou Facebook', S.x, S.y + 120 + 118, 112, C.gold, u, 14.05, { stag: 0.025, cfg: SPRING.snappy, from: -120 });
+  dropWord(ctx, T.d1, S.x, S.y + 120, 112, C.white, u, 13.7, { stag: 0.02, cfg: SPRING.snappy, from: -120 });
+  dropWord(ctx, T.d2, S.x, S.y + 120 + 118, 112, C.gold, u, 14.05, { stag: 0.025, cfg: SPRING.snappy, from: -120 });
   const list = [[15, N.vues], [16, N.ecrire], [17, N.appel]];
   const nw = 920, x0 = (W - nw) / 2, top = S.y + 420;
   list.forEach(([u0, n], i) => {
@@ -216,7 +237,7 @@ function s4(ctx, u, IMG) {
     const y = top + slot * 262;
     notif(ctx, IMG, x0 + lerp(W, 0, clamp(k, 0, 1.1)), y, nw, n);
   });
-  rise(ctx, 'Sur votre téléphone, en direct.', W / 2, top + 3 * 262 + 100, font(56, 600, UI), C.mute, u, 17.6, 0.6, 'center');
+  rise(ctx, T.d3, W / 2, top + 3 * 262 + 100, font(56, 600, UI), C.mute, u, 17.6, 0.6, 'center');
   const q = E.inCubic(prog(u, 19.4, 20));
   if (q > 0) { ctx.beginPath(); ctx.arc(W / 2, H / 2, q * 1300, 0, M.TAU); ctx.fillStyle = C.gold; ctx.fill(); }
 }
@@ -225,15 +246,15 @@ function s4(ctx, u, IMG) {
 function s5(ctx, u) {
   ctx.save(); shake(ctx, u, 20, 22);
   fill(ctx, C.gold);
-  const gs = fitSize(ctx, 'GRATUIT', 800, DISPLAY, S.w, 260, -0.03);
+  const gs = fitSize(ctx, T.free, 800, DISPLAY, S.w, 260, -0.03);
   const k = springU(u, 19.95, SPRING.bouncy);
   const sq = 1 + 0.18 * wobble(u - 20, 2.2, 5);
   const gy = lerp(S.y + 330, S.y + 300, E.outCubic(prog(u, 21.6, 22.2)));
   if (k > 0) {
     ctx.save(); ctx.translate(W / 2, gy); ctx.scale(lerp(1.7, 1, clamp(k)) / sq, lerp(1.7, 1, clamp(k)) * sq);
-    text(ctx, 'GRATUIT', 0, 0, font(gs, 800, DISPLAY), C.ink, 'center', -0.03 * gs); ctx.restore();
+    text(ctx, T.free, 0, 0, font(gs, 800, DISPLAY), C.ink, 'center', -0.03 * gs); ctx.restore();
   }
-  rise(ctx, "l'inscription des tresseuses", W / 2, gy + 90, font(56, 600, UI), C.ink, u, 20.6, 0.6, 'center');
+  rise(ctx, T.free2, W / 2, gy + 90, font(56, 600, UI), C.ink, u, 20.6, 0.6, 'center');
   const pk = springU(u, 21.9, SPRING.bouncy);
   if (pk > 0) {
     const cw = 860, ch = 520, cx = (W - cw) / 2, cy = lerp(H, S.y + 520, pk);
@@ -241,16 +262,16 @@ function s5(ctx, u) {
     star(ctx, cx + 78, cy + 92, 30, C.gold);
     text(ctx, 'Premium', cx + 122, cy + 114, font(64, 800, DISPLAY), C.gold);
     if (OFFRE) {
-      text(ctx, 'offert 37 jours aux', cx + 44, cy + 220, font(60, 600, UI), C.white);
+      text(ctx, T.o1, cx + 44, cy + 220, font(60, 600, UI), C.white);
       const n = Math.round(75 * E.outCubic(prog(u, 22.5, 23.4)));
       text(ctx, String(n), cx + 40, cy + 410, font(220, 800, DISPLAY), C.gold, 'left', -6);
-      text(ctx, 'premières', cx + 330, cy + 400, font(78, 800, DISPLAY), C.white);
+      text(ctx, T.o2, cx + 330, cy + 400, font(78, 800, DISPLAY), C.white);
     } else {
-      text(ctx, 'en tête de la liste', cx + 44, cy + 220, font(60, 600, UI), C.white);
+      text(ctx, T.p1, cx + 44, cy + 220, font(60, 600, UI), C.white);
       const n = Math.round(2000 * E.outCubic(prog(u, 22.5, 23.4)));
-      const s = n >= 1000 ? `${Math.floor(n / 1000)} ${String(n % 1000).padStart(3, '0')}` : String(n);
+      const s = n >= 1000 ? `${Math.floor(n / 1000)}${T.sep}${String(n % 1000).padStart(3, '0')}` : String(n);
       text(ctx, s, cx + 40, cy + 400, font(180, 800, DISPLAY), C.gold, 'left', -4);
-      text(ctx, 'FCFA / mois', cx + 44, cy + 480, font(56, 700, UI), C.white);
+      text(ctx, T.p2, cx + 44, cy + 480, font(56, 700, UI), C.white);
     }
   }
   ctx.restore();
@@ -282,8 +303,8 @@ function s6(ctx, u, IMG) {
   });
   const ck = springU(u, 25.9, SPRING.bouncy);
   if (ck > 0) {
-    text(ctx, 'Inscrivez-vous en 2 minutes', W / 2, uy + 190, font(fitSize(ctx, 'Inscrivez-vous en 2 minutes', 800, DISPLAY, S.w, 76) * ck, 800, DISPLAY), C.white, 'center');
-    text(ctx, OFFRE ? '100 % gratuit · Premium offert' : '100 % gratuit · Contact WhatsApp', W / 2, uy + 270, font(50 * ck, 600, UI), C.mute, 'center');
+    text(ctx, T.cta, W / 2, uy + 190, font(fitSize(ctx, T.cta, 800, DISPLAY, S.w, 76) * ck, 800, DISPLAY), C.white, 'center');
+    text(ctx, OFFRE ? T.s1 : T.s2, W / 2, uy + 270, font(50 * ck, 600, UI), C.mute, 'center');
   }
   const ak = prog(u, 26.5, 27);
   if (ak > 0) {
@@ -297,7 +318,7 @@ function s6(ctx, u, IMG) {
 
 M.film({
   fonts: [font(100, 800, DISPLAY), font(40, 600, UI)],
-  images: { modal: 'assets/shots/modal.png', logo: 'assets/logo.svg' },
+  images: { modal: EN ? 'assets/shots/modal-en.png' : 'assets/shots/modal.png', logo: 'assets/logo.svg' },
   hits: HITS,
   draw(ctx, u, t, IMG) {
     if (u < 4) s1(ctx, u, IMG);
