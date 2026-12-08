@@ -1,5 +1,5 @@
 # Tresseuses du Cameroun : vidéo TikTok « notifications » (shot list)
-15 s · 120 bpm · 30 temps · 9x16 · musique house synthétisée (la majeur, drop au temps 8) · sans voix · public : tresseuses · ton : « vous »
+20 s · 90 bpm · 30 temps · 9x16 · musique house synthétisée (la majeur, drop au temps 8) · sans voix · public : tresseuses · ton : « vous »
 
 | # | temps | plan |
 |---|-------|------|

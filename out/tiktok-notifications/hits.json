@@ -1,25 +1,25 @@
 [
  {
   "beat": 0,
-  "t": 0.0013,
+  "t": 0,
   "label": "notification tombe",
   "sfx": "impact"
  },
  {
   "beat": 0.25,
-  "t": 0.1263,
+  "t": 0.1667,
   "label": "vibration",
   "sfx": "tick"
  },
  {
   "beat": 0.75,
-  "t": 0.3763,
+  "t": 0.5001,
   "label": "vibration 2",
   "sfx": "tick"
  },
  {
   "beat": 1.5,
-  "t": 0.7513,
+  "t": 1.0001,
   "label": "Une cliente",
   "sfx": "pop",
   "opts": {
@@ -28,7 +28,7 @@
  },
  {
   "beat": 2.5,
-  "t": 1.2513,
+  "t": 1.6669,
   "label": "regarde votre profil",
   "sfx": "pop",
   "opts": {
@@ -37,7 +37,7 @@
  },
  {
   "beat": 3.75,
-  "t": 1.8764,
+  "t": 2.5004,
   "label": "tresse monte",
   "sfx": "whoosh",
   "opts": {
@@ -48,13 +48,13 @@
  },
  {
   "beat": 4,
-  "t": 2.0014,
+  "t": 2.6671,
   "label": "et vous le savez",
   "sfx": "thud"
  },
  {
   "beat": 5.5,
-  "t": 2.7515,
+  "t": 3.6672,
   "label": "NOUVEAU",
   "sfx": "bell",
   "opts": {
@@ -63,7 +63,7 @@
  },
  {
   "beat": 7.75,
-  "t": 3.8766,
+  "t": 5.1674,
   "label": "coupe",
   "sfx": "whoosh",
   "opts": {
@@ -74,13 +74,13 @@
  },
  {
   "beat": 8,
-  "t": 4.0016,
+  "t": 5.3341,
   "label": "DROP fenêtre",
   "sfx": "impact"
  },
  {
   "beat": 10,
-  "t": 5.0016,
+  "t": 6.6677,
   "label": "doigt touche",
   "sfx": "blip",
   "opts": {
@@ -89,7 +89,7 @@
  },
  {
   "beat": 11,
-  "t": 5.5017,
+  "t": 7.3344,
   "label": "activé",
   "sfx": "bell",
   "opts": {
@@ -98,7 +98,7 @@
  },
  {
   "beat": 14,
-  "t": 7.0018,
+  "t": 9.3347,
   "label": "Comme TikTok",
   "sfx": "whoosh",
   "opts": {
@@ -109,7 +109,7 @@
  },
  {
   "beat": 15,
-  "t": 7.5018,
+  "t": 10.0015,
   "label": "notif vues",
   "sfx": "pop",
   "opts": {
@@ -118,7 +118,7 @@
  },
  {
   "beat": 16,
-  "t": 8.0019,
+  "t": 10.6682,
   "label": "notif WhatsApp",
   "sfx": "pop",
   "opts": {
@@ -127,7 +127,7 @@
  },
  {
   "beat": 17,
-  "t": 8.5019,
+  "t": 11.335,
   "label": "notif appel",
   "sfx": "pop",
   "opts": {
@@ -136,7 +136,7 @@
  },
  {
   "beat": 19.75,
-  "t": 9.877,
+  "t": 13.1686,
   "label": "balayage",
   "sfx": "whoosh",
   "opts": {
@@ -147,13 +147,13 @@
  },
  {
   "beat": 20,
-  "t": 10.002,
+  "t": 13.3353,
   "label": "GRATUIT",
   "sfx": "impact"
  },
  {
   "beat": 22,
-  "t": 11.0021,
+  "t": 14.6688,
   "label": "Premium",
   "sfx": "bell",
   "opts": {
@@ -162,19 +162,19 @@
  },
  {
   "beat": 22.5,
-  "t": 11.2521,
+  "t": 15.0022,
   "label": "compteur",
   "sfx": "coins"
  },
  {
   "beat": 24,
-  "t": 12.0022,
+  "t": 16.0024,
   "label": "fin logo",
   "sfx": "impact"
  },
  {
   "beat": 24.25,
-  "t": 12.1272,
+  "t": 16.1691,
   "label": "adresse",
   "sfx": "type",
   "opts": {
@@ -184,7 +184,7 @@
  },
  {
   "beat": 26,
-  "t": 13.0023,
+  "t": 17.3359,
   "label": "Inscrivez-vous",
   "sfx": "bell",
   "opts": {
