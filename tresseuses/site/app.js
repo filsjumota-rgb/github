@@ -420,7 +420,7 @@ $("a-pass-eye").onclick = () => setPassVisible($("a-pass").type === "password");
 $("auth-oubli").onclick = async () => {
   const id = lireIdentifiant($("a-email").value);
   if (id.tel) {
-    const lien = "https://wa.me/237674477415?text=" + encodeURIComponent(t("Bonjour, j'ai oublié mon mot de passe sur Tresseuses du Cameroun. Mon numéro : {n}", { n: telLisible(id.tel) }));
+    const lien = "https://wa.me/237686851701?text=" + encodeURIComponent(t("Bonjour, j'ai oublié mon mot de passe sur Tresseuses du Cameroun. Mon numéro : {n}", { n: telLisible(id.tel) }));
     return $("auth-msg").replaceChildren(el("div", { class: "notice ok" },
       t("Compte créé avec un numéro : écrivez-nous sur WhatsApp, nous vous donnons un nouveau mot de passe.") + " ",
       el("a", { href: lien, target: "_blank", rel: "noopener", text: t("Écrire au support") })));
@@ -886,7 +886,7 @@ window.addEventListener("hashchange", route);
 
 /* ---------- Support WhatsApp (message déjà rempli) ---------- */
 document.querySelectorAll("[data-support]").forEach(l => {
-  l.href = "https://wa.me/237674477415?text=" + encodeURIComponent(t("Bonjour, j'ai besoin d'aide sur Tresseuses du Cameroun : "));
+  l.href = "https://wa.me/237686851701?text=" + encodeURIComponent(t("Bonjour, j'ai besoin d'aide sur Tresseuses du Cameroun : "));
 });
 
 /* ---------- Installation comme une application ---------- */
