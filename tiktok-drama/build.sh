@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Montage « drama » : scènes IA (vidIQ) + vrais écrans du site (dessin animé) + fin.
+set -euo pipefail
+cd "$(dirname "$0")"
+CART=../out/tiktok-dessin-anime/video_9x16.mp4
+FD=fonts/display.ttf; FU=fonts/ui.ttf
+V="scale=1080:1920:flags=lanczos,fps=30,format=yuv420p,setsar=1"
+ENC="-c:v libx264 -crf 17 -preset medium -c:a aac -b:a 192k -ar 48000 -ac 2"
+ia() { # $1 clip  $2 sous-titre  $3 out  $4 début (s)
+  ffmpeg -v error -y -ss "${4:-0}" -i "clips/$1" -vf "$V,\
+drawtext=fontfile=$FU:textfile=txt/ia.txt:fontsize=30:fontcolor=white@0.9:x=(w-tw)/2:y=150:box=1:boxcolor=black@0.35:boxborderw=12,\
+drawtext=fontfile=$FD:textfile=txt/$2:fontsize=66:fontcolor=white:line_spacing=10:x=(w-tw)/2:y=h-560:box=1:boxcolor=0x13281d@0.85:boxborderw=26:text_align=center" \
+  -af "aresample=48000" $ENC "seg/$3"
+}
+cart() { # $1 début  $2 durée  $3 out
+  ffmpeg -v error -y -ss "$1" -t "$2" -i "$CART" -f lavfi -t "$2" -i anullsrc=r=48000:cl=stereo -vf "$V" -map 0:v -map 1:a $ENC -shortest "seg/$3"
+}
+ia s1-miroir.mp4 s1.txt 1.mp4
+ia s2-idee.mp4 s2.txt 2.mp4
+cart 10 14 3.mp4          # vrais écrans : Douala, fiche, profil, WhatsApp
+ia s3-aicha.mp4 s3.txt 4.mp4
+cart 29 8 5.mp4           # discussion WhatsApp
+cart 42 8 6.mp4           # séance de tresses
+ia s7-merci.mp4 s7.txt 7.mp4 0.6
+cart 55 5 8.mp4           # fin : tresseuses237.com
+printf "file '%s.mp4'\n" 1 2 3 4 5 6 7 8 > seg/list.txt
+ffmpeg -v error -y -f concat -safe 0 -i seg/list.txt -c copy seg/voix.mp4
+D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 seg/voix.mp4)
+# offsets des scènes parlées pour baisser la musique
+read -r -a L <<<"$(for i in 1 2 3 4 5 6 7 8; do ffprobe -v error -show_entries format=duration -of csv=p=0 seg/$i.mp4; done | tr '\n' ' ')"
+o=0; EXPR=""; for i in 0 1 2 3 4 5 6 7; do e=$(echo "$o+${L[$i]}" | bc -l); if [[ $i == 0 || $i == 1 || $i == 3 || $i == 6 ]]; then EXPR="$EXPR+between(t,$o,$e)"; fi; o=$e; done
+# Version A : musique makossa (baissée pendant les dialogues) + voix
+ffmpeg -v error -y -i seg/voix.mp4 -i ../tiktok-dessin-anime/audio/music.wav -filter_complex \
+ "[1:a]atrim=0:$D,volume='if(0$EXPR,0.28,0.9)':eval=frame,afade=t=out:st=$(echo "$D-1.5"|bc -l):d=1.5[m];[0:a]volume=1.6[v];[v][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]" \
+ -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k livrable/drama-avec-musique.mp4
+# Version B : voix seules, pour ajouter « O si tapa lambo » dans TikTok
+ffmpeg -v error -y -i seg/voix.mp4 -af "loudnorm=I=-16:TP=-1.5" -c:v copy -c:a aac -b:a 192k livrable/drama-sans-musique-pour-tiktok.mp4
+ffmpeg -v error -y -ss 51 -i livrable/drama-avec-musique.mp4 -frames:v 1 livrable/couverture.png
+echo "durée: $D"
