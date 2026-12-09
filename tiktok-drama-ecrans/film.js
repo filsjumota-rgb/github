@@ -581,6 +581,7 @@ function s9(ctx, u, IMG) {
     text(ctx, 'Gratuit pour les clientes', W / 2, uy + 180, font(fitSize(ctx, 'Gratuit pour les clientes', 800, DISPLAY, S.w, 72) * ck, 800, DISPLAY), C.white, 'center');
     text(ctx, 'Tresseuses : inscription gratuite', W / 2, uy + 260, font(48 * ck, 600, UI), C.mute, 'center');
   }
+  text(ctx, 'Personnages fictifs', W / 2, H - 170, font(28, 500, UI), 'rgba(207,227,214,.7)', 'center');
   // petits portraits des deux héroïnes
   const pk = springU(u, 85.6, SPRING.bouncy);
   if (false && pk > 0) for (const [fn, x, P] of [[drawMireille, W / 2 - 150, { hair: 'knotless', happy: 1, mouth: 'grin' }], [drawAicha, W / 2 + 150, { happy: 1, mouth: 'grin' }]]) {
@@ -589,7 +590,7 @@ function s9(ctx, u, IMG) {
     person(ctx, fn, x, cy + 40, 0.42, { ...P, blink: blinkAt(u, 29) }); ctx.restore();
     ctx.save(); ctx.lineWidth = 7; ctx.strokeStyle = C.gold; ctx.beginPath(); ctx.arc(x, cy, r, 0, M.TAU); ctx.stroke(); ctx.restore();
   }
-  text(ctx, 'Personnages fictifs · vidéo générée par IA', W / 2, 140, font(30, 500, UI), C.mute, 'center');
+  
   ctx.restore();
 }
 

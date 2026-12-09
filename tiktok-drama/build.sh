@@ -8,13 +8,11 @@ V="scale=1080:1920:flags=lanczos,fps=30,format=yuv420p,setsar=1"
 ENC="-c:v libx264 -crf 17 -preset medium -c:a aac -b:a 192k -ar 48000 -ac 2"
 ia() { # $1 clip  $2 sous-titre  $3 out  $4 début (s)
   ffmpeg -v error -y -ss "${4:-0}" -i "clips/$1" -vf "$V,\
-drawtext=fontfile=$FU:textfile=txt/ia.txt:fontsize=30:fontcolor=white@0.9:x=(w-tw)/2:y=150:box=1:boxcolor=black@0.35:boxborderw=12,\
 drawtext=fontfile=$FD:textfile=txt/$2:fontsize=66:fontcolor=white:line_spacing=10:x=(w-tw)/2:y=h-560:box=1:boxcolor=0x13281d@0.85:boxborderw=26:text_align=center" \
   -af "aresample=48000" $ENC "seg/$3"
 }
 iaw() { # clip paysage : $1 clip $2 sous-titre $3 out $4 expression du centre x (fraction)
   ffmpeg -v error -y -i "clips/$1" -vf "crop=ih*9/16:ih:x='clip(($4)*iw-ih*9/32,0,iw-ih*9/16)':y=0,$V,\
-drawtext=fontfile=$FU:textfile=txt/ia.txt:fontsize=30:fontcolor=white@0.9:x=(w-tw)/2:y=150:box=1:boxcolor=black@0.35:boxborderw=12,\
 drawtext=fontfile=$FD:textfile=txt/$2:fontsize=66:fontcolor=white:line_spacing=10:x=(w-tw)/2:y=h-560:box=1:boxcolor=0x13281d@0.85:boxborderw=26:text_align=center" \
   -af "aresample=48000" $ENC "seg/$3"
 }
