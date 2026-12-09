@@ -4,7 +4,7 @@
 // sur le téléphone ne sert que si la connexion est coupée.
 // Seules les pages et fichiers du site sont gardés : jamais les données (Supabase).
 // Il affiche aussi les notifications envoyées aux tresseuses (vues, WhatsApp, appels, bilan).
-const CACHE = "tresseuses-v7";
+const CACHE = "tresseuses-v8";
 const ESSENTIELS = ["./", "index.html", "style.css", "app.js", "i18n.js", "faq.js", "config.js", "logo.svg", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
