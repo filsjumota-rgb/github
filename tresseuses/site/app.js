@@ -729,18 +729,34 @@ async function loadPremium(profile) {
   // Rappel bien visible en haut de l'espace tresseuse, en plus de l'encadré Premium
   const old = $("rappel-premium"); if (old) old.remove();
   if (rappel) $("me-status").append(el("div", { id: "rappel-premium", class: "notice " + (rappel.urgent ? "err" : ""), text: rappel.texte + " " + t("Voir l'encadré ★ Premium ci-dessous.") }));
+  const avantages = (avecPrix) => el("ul", { class: "perks" },
+    el("li", { text: t("Votre profil apparaît en tête des résultats dans votre ville.") }),
+    el("li", { text: t("Un badge « ★ Premium » sur votre fiche et dans la liste.") }),
+    avecPrix ? el("li", { text: t("{prix} pour {n} jours, sans engagement ni renouvellement automatique.", { prix, n: info.jours }) }) : null);
+  // Premium en cours avec plus de 7 jours devant lui : aucun bouton de paiement ni prix.
+  // La prolongation n'est proposée qu'à la fin, chiffres à l'appui.
+  if (active && !rappel) {
+    body.replaceChildren(
+      el("div", { class: "notice ok", text: t("Premium actif jusqu'au {date}.", { date: dateFr(info.premium_until) }) }),
+      avantages(false),
+      el("p", { class: "hint", text: t("Quelques jours avant la fin, vous verrez ce que le site vous a apporté et vous pourrez choisir de le prolonger.") }));
+    return;
+  }
+  let bilan = null;
+  if (rappel) {
+    try {
+      const st = await api.stats(me.id);
+      bilan = el("p", { text: t("Ces 30 derniers jours : {v} vues du profil, {w} clics WhatsApp, {a} appels.", { v: st.vue, w: st.whatsapp, a: st.appel }) });
+    } catch {}
+  }
   const tel = el("input", { id: "pm-tel", inputmode: "tel", maxlength: "20", value: profile.tel });
   const msg = el("div");
   const btn = el("button", { class: "btn primary", type: "button", text: (active ? t("Prolonger de {n} jours", { n: info.jours }) : t("Passer Premium")) + " · " + prix });
   btn.onclick = () => payPremium(tel.value, msg, btn);
   body.replaceChildren(...[
     rappel ? el("div", { class: "notice " + (rappel.urgent ? "err" : ""), text: rappel.texte }) : null,
-    active && !rappel
-      ? el("div", { class: "notice ok", text: t("Premium actif jusqu'au {date}.", { date: dateFr(info.premium_until) }) })
-      : active ? null : el("ul", { class: "perks" },
-          el("li", { text: t("Votre profil apparaît en tête des résultats dans votre ville.") }),
-          el("li", { text: t("Un badge « ★ Premium » sur votre fiche et dans la liste.") }),
-          el("li", { text: t("{prix} pour {n} jours, sans engagement ni renouvellement automatique.", { prix, n: info.jours }) })),
+    bilan,
+    active ? null : avantages(true),
     el("label", {}, t("Numéro MTN MoMo ou Orange Money qui paie"), tel),
     msg, btn].filter(Boolean));  // replaceChildren afficherait « null » en texte
 }
