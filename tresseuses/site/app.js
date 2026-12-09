@@ -568,7 +568,7 @@ const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Noti
 const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const INSTALLEE = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 let notifProposee = false;
-const plusTardRecent = () => { try { return Date.now() - Number(localStorage.getItem("notif-plus-tard") || 0) < 3 * 24 * 3600 * 1000; } catch { return false; } };
+const plusTardRecent = () => { try { return Date.now() - Number(localStorage.getItem("notif-plus-tard") || 0) < 12 * 3600 * 1000; } catch { return false; } };  // la fenêtre revient 2 fois par jour au plus
 
 function cleOctets(b64) {
   const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
