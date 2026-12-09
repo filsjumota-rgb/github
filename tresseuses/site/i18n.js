@@ -122,6 +122,7 @@ const I18N_EN = {
   "L'essai a échoué. Réessayez.": "The test failed. Try again.",
   "Impossible d'activer les notifications pour le moment. Réessayez plus tard.": "Notifications can't be turned on right now. Try again later.",
   "Réessayer": "Try again",
+  "Activation des notifications en cours…": "Turning on notifications…",
   "Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.": "Get notified on this phone when a client views your profile, taps “WhatsApp” or calls you.",
   "🔔 Activer les notifications": "🔔 Turn on notifications",
   "30 derniers jours. Partagez votre lien sur votre statut WhatsApp pour faire monter ces chiffres.":

@@ -574,12 +574,23 @@ function cleOctets(b64) {
   const s = atob(b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4));
   return Uint8Array.from(s, (c) => c.charCodeAt(0));
 }
+// Chaque étape a un délai : si le téléphone ne répond pas, on affiche un message (avec le nom
+// de l'étape) au lieu de rester bloqué sans rien dire.
+const delai = (p, ms, etape) => Promise.race([p, new Promise((_, ko) => setTimeout(() => ko(new Error(etape)), ms))]);
+const etapeDe = (e) => (e && /^(sw|lecture|cle|abonnement|enregistrement)$/.test(e.message) ? e.message : (e && e.name) || "inconnu");
+// La clé est demandée à l'avance : sur iPhone, l'abonnement doit suivre de près le geste de la tresseuse.
+let cleEnCours = null;
+const prendreCle = () => (cleEnCours ||= api.pushCle().catch((e) => { cleEnCours = null; throw e; }));
 async function abonnement(creer) {
-  const reg = await navigator.serviceWorker.ready;
-  let s = await reg.pushManager.getSubscription();
-  if (!s && creer) s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleOctets(await api.pushCle()) });
+  const reg = await delai(navigator.serviceWorker.ready, 10000, "sw");
+  let s = await delai(reg.pushManager.getSubscription(), 10000, "lecture");
+  if (!s && creer) {
+    const cle = await delai(prendreCle(), 20000, "cle");
+    s = await delai(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cleOctets(cle) }), 20000, "abonnement");
+  }
   return s;
 }
+const enregistrer = async (s) => { if (!s) throw new Error("abonnement"); await delai(api.pushSave(s), 15000, "enregistrement"); };
 
 function ouvrirModal(iphone) {
   const m = $("notif-modal");
@@ -607,12 +618,13 @@ $("notif-oui").onclick = () => { fermerModal(false); activerNotifs($("notif-oui"
 async function activerNotifs(btn) {
   if (btn) btn.disabled = true;
   try {
+    prendreCle().catch(() => {});
     const perm = await Notification.requestPermission();  // la fenêtre du téléphone
     if (perm !== "granted") { toast("Notifications non activées"); return; }
-    await api.pushSave(await abonnement(true));
+    await enregistrer(await abonnement(true));
     try { await api.pushEssai(); } catch {}
     toast("Notifications activées");
-  } catch { toast("L'activation a échoué. Réessayez."); }
+  } catch (e) { toast(t("L'activation a échoué. Réessayez.") + " (" + etapeDe(e) + ")"); }
   finally { if (btn) btn.disabled = false; renderNotif(false); }
 }
 
@@ -644,8 +656,9 @@ async function renderNotif(proposer) {
     return;
   }
   if (perm === "granted") {
+    body.replaceChildren(hint("Activation des notifications en cours…"));
     try {
-      await api.pushSave(await abonnement(true));  // garde le téléphone à jour (nouvelle connexion, téléphone partagé…)
+      await enregistrer(await abonnement(true));  // garde le téléphone à jour (nouvelle connexion, téléphone partagé…)
       body.replaceChildren(el("div", { class: "notice ok", text: t("Notifications activées sur ce téléphone ✅ Vous êtes prévenue à chaque nouvelle vue (toutes les 3 vues), à chaque clic WhatsApp ou appel, et le dimanche à 17 h pour votre bilan.") }),
         bouton("Recevoir une notification d'essai", async (b) => {
           b.disabled = true;
@@ -653,12 +666,13 @@ async function renderNotif(proposer) {
           catch { toast("L'essai a échoué. Réessayez."); }
           finally { b.disabled = false; }
         }, "ghost"));
-    } catch {
-      body.replaceChildren(el("div", { class: "notice err", text: t("Impossible d'activer les notifications pour le moment. Réessayez plus tard.") }),
+    } catch (e) {
+      body.replaceChildren(el("div", { class: "notice err", text: t("Impossible d'activer les notifications pour le moment. Réessayez plus tard.") + " (" + etapeDe(e) + ")" }),
         bouton("Réessayer", () => renderNotif(false), "ghost"));
     }
     return;
   }
+  prendreCle().catch(() => {});
   body.replaceChildren(el("p", { text: t("Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.") }),
     bouton("🔔 Activer les notifications", (b) => activerNotifs(b)));
   if (proposer) ouvrirModal(false);
