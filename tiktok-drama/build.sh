@@ -31,14 +31,15 @@ ffmpeg -v error -y -i seg/8a.mp4 -vf "tpad=stop_mode=clone:stop_duration=3" -af 
 printf "file '%s.mp4'\n" 1 2 3 4 5 6 7 8 > seg/list.txt
 ffmpeg -v error -y -f concat -safe 0 -i seg/list.txt -c copy seg/voix.mp4
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 seg/voix.mp4)
+./sfx.sh                  # bruitages téléphone (audio/sfx.wav)
 # offsets des scènes parlées pour baisser la musique
 read -r -a L <<<"$(for i in 1 2 3 4 5 6 7 8; do ffprobe -v error -show_entries format=duration -of csv=p=0 seg/$i.mp4; done | tr '\n' ' ')"
 o=0; EXPR=""; for i in 0 1 2 3 4 5 6 7; do e=$(echo "$o+${L[$i]}" | bc -l); if [[ $i == 0 || $i == 1 || $i == 3 || $i == 4 || $i == 6 ]]; then EXPR="$EXPR+between(t,$o,$e)"; fi; o=$e; done
 # Version A : musique makossa (baissée pendant les dialogues) + voix
-ffmpeg -v error -y -i seg/voix.mp4 -i ../tiktok-dessin-anime/audio/music.wav -filter_complex \
- "[1:a]atrim=0:$D,volume='if(0$EXPR,0.28,0.9)':eval=frame,afade=t=out:st=$(echo "$D-1.5"|bc -l):d=1.5[m];[0:a]volume=1.6[v];[v][m]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5[a]" \
+ffmpeg -v error -y -i seg/voix.mp4 -i ../tiktok-dessin-anime/audio/music.wav -i audio/sfx.wav -filter_complex \
+ "[1:a]atrim=0:$D,volume='if(0$EXPR,0.28,0.9)':eval=frame,afade=t=out:st=$(echo "$D-1.5"|bc -l):d=1.5[m];[0:a]volume=1.6[v];[2:a]volume=1.4[s];[v][m][s]amix=inputs=3:normalize=0,loudnorm=I=-14:TP=-1.5[a]" \
  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k livrable/drama-avec-musique.mp4
-# Version B : voix seules, pour ajouter « O si tapa lambo » dans TikTok
-ffmpeg -v error -y -i seg/voix.mp4 -af "loudnorm=I=-16:TP=-1.5" -c:v copy -c:a aac -b:a 192k livrable/drama-sans-musique-pour-tiktok.mp4
+# Version B : voix + bruitages, pour ajouter « O si tapa lambo » dans TikTok
+ffmpeg -v error -y -i seg/voix.mp4 -i audio/sfx.wav -filter_complex "[0:a][1:a]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k livrable/drama-sans-musique-pour-tiktok.mp4
 ffmpeg -v error -y -ss 47 -i livrable/drama-avec-musique.mp4 -frames:v 1 livrable/couverture.png
 echo "durée: $D"
