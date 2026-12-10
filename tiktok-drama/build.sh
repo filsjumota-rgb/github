@@ -21,7 +21,7 @@ cart() { # $1 début  $2 durée  $3 out
 }
 ia s1-miroir.mp4 s1.txt 1.mp4
 ia s2-idee.mp4 s2.txt 2.mp4
-cart 10 14 3.mp4          # vrais écrans : Douala, fiche, profil, WhatsApp
+./telephone.sh             # cliente qui tape (IA) + vrais écrans du site dans un téléphone
 ia s3-aicha.mp4 s3.txt 4.mp4
 iaw s5-vocal.mp4 s5.txt 5.mp4 0.5
 iaw s6-tresses.mp4 s6.txt 6.mp4 "if(lt(t,2),0.66,if(lt(t,3.6),0.55,0.5))"
