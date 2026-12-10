@@ -41,5 +41,9 @@ ffmpeg -v error -y -i seg/voix.mp4 -i ../tiktok-dessin-anime/audio/music.wav -i 
  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k livrable/drama-avec-musique.mp4
 # Version B : voix + bruitages, pour ajouter « O si tapa lambo » dans TikTok
 ffmpeg -v error -y -i seg/voix.mp4 -i audio/sfx.wav -filter_complex "[0:a][1:a]amix=inputs=2:normalize=0,loudnorm=I=-16:TP=-1.5[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k livrable/drama-sans-musique-pour-tiktok.mp4
-ffmpeg -v error -y -ss 47 -i livrable/drama-avec-musique.mp4 -frames:v 1 livrable/couverture.png
+printf "Regardez ce qu'elle a trouvé" > txt/couv3.txt   # couverture : cliente + vrais écrans
+ffmpeg -v error -y -ss 13 -i seg/3-fond.mp4 -ss 13 -i seg/3.mp4 -filter_complex "[1:v]crop=560:830:20:1070[p];[0:v][p]overlay=20:1070,\
+drawtext=fontfile=$FD:text='Elle cherchait une':fontsize=96:fontcolor=white:x=(w-tw)/2:y=150:borderw=7:bordercolor=0x0e2a1c,\
+drawtext=fontfile=$FD:text='bonne tresseuse...':fontsize=96:fontcolor=0xF2B632:x=(w-tw)/2:y=265:borderw=7:bordercolor=0x0e2a1c,\
+drawtext=fontfile=$FD:textfile=txt/couv3.txt:fontsize=60:fontcolor=white:x=(w-tw)/2:y=405:box=1:boxcolor=0x13281d@0.9:boxborderw=22" -frames:v 1 -q:v 2 livrable/couverture.png
 echo "durée: $D"
