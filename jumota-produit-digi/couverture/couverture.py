@@ -3,8 +3,10 @@
 import math, random
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
 
-S = 2                      # 2160x3840
-W, H = 1080 * S, 1920 * S
+import sys
+FMT = sys.argv[1] if len(sys.argv) > 1 else "9x16"
+S = 2
+W, H = (1080 * S, 1920 * S) if FMT == "9x16" else (1280 * S, 720 * S)
 FD = "../fonts/display.ttf"
 
 
@@ -13,14 +15,15 @@ def F(sz):
 
 
 # --- fond : dégradé radial + rayons
-cx, cy = W * 0.5, H * 0.62
+cx, cy = (W * 0.5, H * 0.62) if FMT == "9x16" else (W * 0.28, H * 0.5)
 bg = Image.new("RGB", (W, H))
 px = bg.load()
-small = Image.new("RGB", (270, 480))
+sw_, sh_ = W // (4 * S) * 1, H // (4 * S)
+small = Image.new("RGB", (sw_, sh_))
 sp = small.load()
-for y in range(480):
-    for x in range(270):
-        d = math.hypot(x - 135, y - 298) / 300
+for y in range(sh_):
+    for x in range(sw_):
+        d = math.hypot(x - cx / W * sw_, y - cy / H * sh_) / (max(sw_, sh_) * 0.65)
         t = min(1, d)
         r = int(255 * (1 - t) + 150 * t)
         g = int(150 * (1 - t) + 20 * t)
@@ -49,10 +52,16 @@ bg = bg.convert("RGBA")
 # --- personne détourée, avec contour blanc et halo
 p = Image.open("personne.png").convert("RGBA")
 p = p.crop(p.getbbox())
-sc = W * 1.12 / p.width
-p = p.resize((int(p.width * sc), int(p.height * sc)), Image.LANCZOS)
-px0 = (W - p.width) // 2
-py0 = H - p.height + int(40 * S)
+if FMT == "9x16":
+    sc = W * 1.12 / p.width
+    p = p.resize((int(p.width * sc), int(p.height * sc)), Image.LANCZOS)
+    px0 = (W - p.width) // 2
+    py0 = int(1090 * S)
+else:
+    sc = H * 0.98 / p.height
+    p = p.resize((int(p.width * sc), int(p.height * sc)), Image.LANCZOS)
+    px0 = int(-70 * S)
+    py0 = H - p.height + int(40 * S)
 a = p.getchannel("A")
 halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 m = Image.new("L", (W, H), 0)
@@ -66,7 +75,7 @@ bg.alpha_composite(p, (px0, py0))
 
 
 # --- textes
-def texte(im, txt, size, y, fill, stroke=(25, 10, 5), sw=10, ombre=True, x=None, angle=0):
+def texte(im, txt, size, y, fill, stroke=(25, 10, 5), sw=10, ombre=True, x=None, angle=0, cx=None):
     ft = F(size)
     d = ImageDraw.Draw(im)
     w = d.textlength(txt, font=ft)
@@ -92,12 +101,12 @@ def texte(im, txt, size, y, fill, stroke=(25, 10, 5), sw=10, ombre=True, x=None,
         ld.text((40 * S, 40 * S), txt, font=ft, fill=fill, stroke_width=sw * S, stroke_fill=stroke)
     if angle:
         lay = lay.rotate(angle, expand=True, resample=Image.BICUBIC)
-    xx = (W - lay.width) // 2 if x is None else x
+    xx = ((W - lay.width) // 2 if cx is None else cx * S - lay.width // 2) if x is None else x
     im.alpha_composite(lay, (int(xx), int(y * S)))
     return lay
 
 
-def bandeau(im, txt, size, y, fond, coul, angle=-3):
+def bandeau(im, txt, size, y, fond, coul, angle=-3, cx=None):
     ft = F(size)
     d = ImageDraw.Draw(im)
     w = d.textlength(txt, font=ft)
@@ -119,16 +128,25 @@ def bandeau(im, txt, size, y, fond, coul, angle=-3):
     ld.polygon(pts, fill=fond)
     ld.text((x0 + pad, y0 + (hgt - size * S * 1.05) / 2), txt, font=ft, fill=coul)
     lay = lay.rotate(angle, expand=True, resample=Image.BICUBIC)
-    im.alpha_composite(lay, ((W - lay.width) // 2, int(y * S)))
+    im.alpha_composite(lay, (((W - lay.width) // 2 if cx is None else int(cx * S - lay.width // 2)), int(y * S)))
 
 
-bandeau(bg, "AVEC CLAUDE", 64, 150, (220, 30, 35), (255, 255, 255), angle=3)
-texte(bg, "COMMENT", 150, 300, (255, 255, 255), sw=12)
-texte(bg, "VENDRE", 190, 455, ((255, 232, 90), (255, 160, 20)), sw=14)
-texte(bg, "LES PRODUITS", 112, 680, (255, 255, 255), sw=11)
-texte(bg, "DIGITAUX", 150, 810, ((255, 232, 90), (255, 160, 20)), sw=13)
-bandeau(bg, "3 ÉTAPES SIMPLES", 54, 1010, (255, 210, 40), (25, 15, 5), angle=-3)
+if FMT == "9x16":
+    bandeau(bg, "AVEC CLAUDE", 64, 150, (220, 30, 35), (255, 255, 255), angle=3)
+    texte(bg, "COMMENT", 150, 300, (255, 255, 255), sw=12)
+    texte(bg, "VENDRE", 190, 455, ((255, 232, 90), (255, 160, 20)), sw=14)
+    texte(bg, "LES PRODUITS", 112, 680, (255, 255, 255), sw=11)
+    texte(bg, "DIGITAUX", 150, 810, ((255, 232, 90), (255, 160, 20)), sw=13)
+    bandeau(bg, "3 ÉTAPES SIMPLES", 54, 1010, (255, 210, 40), (25, 15, 5), angle=-3)
+else:
+    X = 870
+    bandeau(bg, "AVEC CLAUDE", 50, 40, (220, 30, 35), (255, 255, 255), angle=2, cx=X)
+    texte(bg, "COMMENT VENDRE", 76, 155, ((255, 232, 90), (255, 160, 20)), sw=10, cx=X)
+    texte(bg, "LES PRODUITS", 104, 275, (255, 255, 255), sw=11, cx=X)
+    texte(bg, "DIGITAUX !", 136, 405, (255, 255, 255), sw=12, cx=X)
+    bandeau(bg, "3 ÉTAPES SIMPLES", 46, 600, (255, 210, 40), (25, 15, 5), angle=-2, cx=X)
 
-bg.convert("RGB").save("couverture-9x16.png", optimize=True)
-bg.convert("RGB").resize((1080, 1920), Image.LANCZOS).save("couverture-9x16-1080.jpg", quality=92)
-print("ok")
+nom = "couverture-" + FMT
+bg.convert("RGB").save(nom + ".png", optimize=True)
+bg.convert("RGB").resize((W // S, H // S), Image.LANCZOS).save(nom + ".jpg", quality=92)
+print("ok", nom)
