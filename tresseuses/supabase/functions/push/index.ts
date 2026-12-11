@@ -6,6 +6,8 @@
 //   - 💬 une cliente a touché « WhatsApp » sur son profil
 //   - 📞 une cliente a touché « Appeler » sur son profil
 //   - 📊 son bilan de la semaine, le dimanche à 17 h (en plus de l'e-mail)
+//   - 📣 une seule fois : « Partagez votre profil sur votre statut WhatsApp »   { type: "partage" }
+//     (lancé à la main depuis le SQL Editor ; chaque tresseuse ne la reçoit qu'une fois)
 //
 // Qui l'appelle :
 //   - la base de données (script 10-notifications-site.sql) après chaque vue ou clic
@@ -122,14 +124,14 @@ async function reserver(cle: string): Promise<boolean> {
 }
 async function liberer(cle: string) { await db.from("notifications").delete().eq("cle", cle); }
 
-type Notif = { titre: string; texte: string; tag: string };
+type Notif = { titre: string; texte: string; tag: string; url?: string };
 
 // Envoie la notification sur tous les téléphones de la tresseuse. Renvoie le nombre de réussites.
 async function notifier(tresseuseId: string, n: Notif): Promise<number> {
   const { data: abos } = await db.from("push_abonnements").select("endpoint, p256dh, auth").eq("tresseuse_id", tresseuseId);
   if (!abos?.length) return 0;
   const k = await cles();
-  const message = enc.encode(JSON.stringify({ title: n.titre, body: n.texte, tag: n.tag, url: "/#espace" }));
+  const message = enc.encode(JSON.stringify({ title: n.titre, body: n.texte, tag: n.tag, url: n.url ?? "/#espace" }));
   let ok = 0;
   for (const a of abos) {
     try {
@@ -250,6 +252,22 @@ async function matin() {
   console.log(`Résumé du matin ${jour} : ${envoyes} notification(s) envoyée(s)`);
 }
 
+// Annonce unique : partager son profil sur son statut WhatsApp. Le lien ouvre son propre profil,
+// où se trouve le bouton « Partager ce profil ». Une seule fois par tresseuse (clé « push-partage-<id> »).
+async function partage() {
+  const { data: abos } = await db.from("push_abonnements").select("tresseuse_id");
+  let envoyes = 0;
+  for (const t of new Set((abos ?? []).map((a) => a.tresseuse_id as string))) {
+    const cle = `push-partage-${t}`;
+    if (!(await reserver(cle))) continue;  // déjà reçue
+    const n: Notif = { titre: "📣 Plus de clientes avec votre statut WhatsApp", tag: "partage",
+      texte: "Partagez votre profil sur votre statut WhatsApp : vos clientes verront vos coiffures et vos prix. Touchez ici, puis « Partager ce profil ».",
+      url: "/#t/" + encodeURIComponent(t) };
+    if (await notifier(t, n)) envoyes++; else await liberer(cle);
+  }
+  console.log(`Annonce « partage » : ${envoyes} notification(s) envoyée(s)`);
+}
+
 // Notification d'essai, demandée par la tresseuse connectée juste après l'activation.
 async function essai(req: Request): Promise<Response> {
   const asUser = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
@@ -272,6 +290,7 @@ Deno.serve(async (req) => {
     if (body.type === "essai") return await essai(req);
     if (body.type === "evenement" && /^\d+$/.test(id)) await evenement(id);
     else if (body.type === "bilan" && new Date().getUTCDay() === 0) await bilan();  // seulement le dimanche
+    else if (body.type === "partage") await partage();
     else if (body.type === "matin" && [6, 7, 8].includes(new Date().getUTCHours())) await matin();  // vers 8 h au Cameroun
     return json({ ok: true });
   } catch (e) {
