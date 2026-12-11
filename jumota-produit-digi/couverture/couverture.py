@@ -131,20 +131,69 @@ def bandeau(im, txt, size, y, fond, coul, angle=-3, cx=None):
     im.alpha_composite(lay, (((W - lay.width) // 2 if cx is None else int(cx * S - lay.width // 2)), int(y * S)))
 
 
+
+
+def texte3d(im, txt, size, y, cx=None, prof=22):
+    """Gros texte blanc avec relief 3D (extrusion grise) et contour sombre, comme la référence."""
+    ft = F(size)
+    d = ImageDraw.Draw(im)
+    w = d.textlength(txt, font=ft)
+    hgt = ft.getbbox(txt)[3]
+    pad = 40 * S
+    lay = Image.new("RGBA", (int(w + pad * 2 + prof * S), int(hgt + pad * 2 + prof * S)), (0, 0, 0, 0))
+    sh = Image.new("RGBA", lay.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).text((pad + prof * S * 0.6 + 10 * S, pad + prof * S + 14 * S), txt, font=ft, fill=(0, 0, 0, 190), stroke_width=12 * S, stroke_fill=(0, 0, 0, 190))
+    lay.alpha_composite(sh.filter(ImageFilter.GaussianBlur(10 * S)))
+    ld = ImageDraw.Draw(lay)
+    for i in range(prof * S, 0, -2):
+        t = i / (prof * S)
+        c = int(120 + 60 * (1 - t))
+        ld.text((pad + i * 0.6, pad + i), txt, font=ft, fill=(c, c, c + 8), stroke_width=10 * S, stroke_fill=(40, 30, 30))
+    mask = Image.new("L", lay.size, 0)
+    ImageDraw.Draw(mask).text((pad, pad), txt, font=ft, fill=255)
+    ld.text((pad, pad), txt, font=ft, fill=(40, 30, 30), stroke_width=10 * S, stroke_fill=(40, 30, 30))
+    grad = Image.new("RGBA", lay.size)
+    gd = ImageDraw.Draw(grad)
+    for yy in range(lay.height):
+        t = max(0, min(1, (yy - pad) / max(1, hgt)))
+        c = int(255 - 40 * t)
+        gd.line((0, yy, lay.width, yy), fill=(c, c, c + 4 if c + 4 < 256 else 255, 255))
+    lay = Image.composite(grad, lay, mask)
+    xx = (W - lay.width) // 2 if cx is None else int(cx * S - lay.width // 2)
+    im.alpha_composite(lay, (xx, int(y * S)))
+
+
+def icone(im, x, y, r):
+    """Pastille verte avec coche (à la place du panneau d'alerte)."""
+    x, y, r = x * S, y * S, r * S
+    lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.ellipse((x - r + 10 * S, y - r + 14 * S, x + r + 10 * S, y + r + 14 * S), fill=(0, 0, 0, 150))
+    lay = lay.filter(ImageFilter.GaussianBlur(8 * S))
+    d = ImageDraw.Draw(lay)
+    d.ellipse((x - r, y - r, x + r, y + r), fill=(255, 255, 255, 255))
+    d.ellipse((x - r * 0.84, y - r * 0.84, x + r * 0.84, y + r * 0.84), fill=(40, 170, 80, 255))
+    d.line((x - r * 0.42, y + r * 0.02, x - r * 0.1, y + r * 0.34, x + r * 0.46, y - r * 0.3), fill=(255, 255, 255, 255), width=int(r * 0.2), joint="curve")
+    im.alpha_composite(lay)
+
+
+OR = ((255, 232, 90), (255, 160, 20))
 if FMT == "9x16":
-    bandeau(bg, "AVEC CLAUDE", 64, 150, (220, 30, 35), (255, 255, 255), angle=3)
-    texte(bg, "COMMENT", 150, 300, (255, 255, 255), sw=12)
-    texte(bg, "VENDRE", 190, 455, ((255, 232, 90), (255, 160, 20)), sw=14)
-    texte(bg, "LES PRODUITS", 112, 680, (255, 255, 255), sw=11)
-    texte(bg, "DIGITAUX", 150, 810, ((255, 232, 90), (255, 160, 20)), sw=13)
-    bandeau(bg, "3 ÉTAPES SIMPLES", 54, 1010, (255, 210, 40), (25, 15, 5), angle=-3)
+    bandeau(bg, "AVEC CLAUDE + CANVA", 46, 120, (250, 248, 240), (200, 30, 35), angle=2)
+    bandeau(bg, "ZÉRO EXPÉRIENCE", 66, 230, (220, 30, 35), (255, 255, 255), angle=-1)
+    texte(bg, "CRÉE TON", 120, 380, OR, sw=12)
+    texte(bg, "PRODUIT", 120, 520, OR, sw=12)
+    texte3d(bg, "DIGITAL !", 170, 660)
+    bandeau(bg, "SANS ÊTRE EXPERT", 64, 930, (255, 215, 40), (25, 15, 5), angle=-2)
+    icone(bg, 960, 1060, 70)
 else:
-    X = 870
-    bandeau(bg, "AVEC CLAUDE", 50, 40, (220, 30, 35), (255, 255, 255), angle=2, cx=X)
-    texte(bg, "COMMENT VENDRE", 76, 155, ((255, 232, 90), (255, 160, 20)), sw=10, cx=X)
-    texte(bg, "LES PRODUITS", 104, 275, (255, 255, 255), sw=11, cx=X)
-    texte(bg, "DIGITAUX !", 136, 405, (255, 255, 255), sw=12, cx=X)
-    bandeau(bg, "3 ÉTAPES SIMPLES", 46, 600, (255, 210, 40), (25, 15, 5), angle=-2, cx=X)
+    X = 860
+    bandeau(bg, "AVEC CLAUDE + CANVA", 34, 18, (250, 248, 240), (200, 30, 35), angle=2, cx=1010)
+    bandeau(bg, "ZÉRO EXPÉRIENCE", 50, 100, (220, 30, 35), (255, 255, 255), angle=-1, cx=X - 20)
+    texte(bg, "CRÉE TON PRODUIT", 80, 205, OR, sw=10, cx=X)
+    texte3d(bg, "DIGITAL !", 150, 320, cx=X)
+    bandeau(bg, "SANS ÊTRE EXPERT", 52, 560, (255, 215, 40), (25, 15, 5), angle=-1, cx=X - 30)
+    icone(bg, 1185, 610, 52)
 
 nom = "couverture-" + FMT
 bg.convert("RGB").save(nom + ".png", optimize=True)
