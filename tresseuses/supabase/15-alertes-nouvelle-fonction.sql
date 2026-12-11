@@ -1,7 +1,7 @@
 -- Passe les notifications du site sur la nouvelle fonction « alertes » (même code que « push »,
--- version du 12/12 : alerte dès la 1re vue de la journée + annonce unique « partagez votre profil »).
+-- version du 12/12 : alerte dès la 1re vue de la journée, résumé du site à 10 h 30, annonce unique « partagez votre profil »).
 -- À exécuter APRÈS avoir créé la fonction « alertes » (Via Editor, une seule ligne :
---   import "https://raw.githubusercontent.com/filsjumota-rgb/github/b715058d9fc9178cd07a4380d4a4f7d53b566be3/tresseuses/supabase/functions/push/index.ts";
+--   import "https://raw.githubusercontent.com/filsjumota-rgb/github/9286f3995b17e52dbde1e7f985872b8fd3c8b80d/tresseuses/supabase/functions/push/index.ts";
 -- puis Settings > Verify JWT désactivé).
 -- Retour en arrière : relancer ce script en remplaçant « alertes » par « smart-service ».
 -- (Le site appelle toujours « smart-service » pour la clé publique et l'essai : rien ne change pour lui.)
@@ -22,3 +22,6 @@ revoke all on function public.envoyer_push(text, text) from public, anon, authen
 
 -- Annonce unique aux tresseuses qui ont activé l'alerte (chacune ne la reçoit qu'une fois) :
 select public.envoyer_push('partage', null);
+
+-- Résumé du site chaque jour à 10 h 30 (heure du Cameroun = 9 h 30 UTC) :
+select cron.schedule('resume-site-push', '30 9 * * *', $$ select public.envoyer_push('site', null) $$);
