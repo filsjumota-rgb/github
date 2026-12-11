@@ -6,6 +6,8 @@
 //   - 💬 une cliente a touché « WhatsApp » sur son profil
 //   - 📞 une cliente a touché « Appeler » sur son profil
 //   - 📊 son bilan de la semaine, le dimanche à 17 h (en plus de l'e-mail)
+//   - 🔥 chaque jour à 10 h 30 : le nombre de vues de profils de la veille sur tout le site   { type: "site" }
+//     (à toutes les tresseuses qui ont activé l'alerte ; rien les jours sans vue)
 //   - 📣 une seule fois : « Partagez votre profil sur votre statut WhatsApp »   { type: "partage" }
 //     (lancé à la main depuis le SQL Editor ; chaque tresseuse ne la reçoit qu'une fois)
 //
@@ -256,6 +258,28 @@ async function matin() {
   console.log(`Résumé du matin ${jour} : ${envoyes} notification(s) envoyée(s)`);
 }
 
+// Résumé du site (10 h 30, heure du Cameroun) : les vues de profils de la veille, toutes tresseuses
+// confondues, pour rappeler chaque jour que des clientes cherchent sur le site. 1 par jour au plus.
+async function site() {
+  const jour = jourCameroun();
+  const finVeille = new Date(Date.parse(jour + "T00:00:00Z") - UNE_HEURE);  // minuit au Cameroun (UTC+1)
+  const debutVeille = new Date(finVeille.getTime() - UN_JOUR);
+  const { count } = await db.from("evenements").select("id", { count: "exact", head: true })
+    .eq("type", "vue").gte("created_at", debutVeille.toISOString()).lt("created_at", finVeille.toISOString());
+  const vues = count ?? 0;
+  if (vues === 0) return console.log("Résumé du site : aucune vue hier, rien envoyé");
+  const { data: abos } = await db.from("push_abonnements").select("tresseuse_id");
+  let envoyes = 0;
+  for (const t of new Set((abos ?? []).map((a) => a.tresseuse_id as string))) {
+    const cle = `push-site-${t}-${jour}`;
+    if (!(await reserver(cle))) continue;
+    const n: Notif = { titre: "🔥 Hier sur Tresseuses du Cameroun", tag: "site",
+      texte: `${pluriel(vues, "vue")} de profils de tresseuses. Les clientes cherchent : ajoutez une nouvelle photo pour être choisie !` };
+    if (await notifier(t, n)) envoyes++; else await liberer(cle);
+  }
+  console.log(`Résumé du site ${jour} (${vues} vues hier) : ${envoyes} notification(s) envoyée(s)`);
+}
+
 // Annonce unique : partager son profil sur son statut WhatsApp. Le lien ouvre son propre profil,
 // où se trouve le bouton « Partager ce profil ». Une seule fois par tresseuse (clé « push-partage-<id> »).
 async function partage() {
@@ -295,6 +319,7 @@ Deno.serve(async (req) => {
     if (body.type === "evenement" && /^\d+$/.test(id)) await evenement(id);
     else if (body.type === "bilan" && new Date().getUTCDay() === 0) await bilan();  // seulement le dimanche
     else if (body.type === "partage") await partage();
+    else if (body.type === "site" && [9, 10].includes(new Date().getUTCHours())) await site();  // vers 10 h 30 au Cameroun
     else if (body.type === "matin" && [6, 7, 8].includes(new Date().getUTCHours())) await matin();  // vers 8 h au Cameroun
     return json({ ok: true });
   } catch (e) {
