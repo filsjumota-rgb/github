@@ -521,11 +521,8 @@ class Scenes:
     def f_fin(self):
         im = Image.new("RGBA", (W * K, PH * K), CREME)
         d = Dw(im)
-        ft = F(FD, 84)
-        for i, (t, c) in enumerate([("Abonne-toi à", NOIR), ("Jumota Agency", ORANGE)]):
-            d.text(((W - d.tl(t, ft)) / 2, 300 + i * 116), t, ft, c)
-        for i, l in enumerate(wrap(d, "pour lancer ton business digital pas à pas", F(FU, 44), 820)):
-            d.text(((W - d.tl(l, F(FU, 44))) / 2, 580 + i * 60), l, F(FU, 44), GRIS)
+        ft = F(FD, 120)
+        d.text(((W - d.tl("Abonne-toi", ft)) / 2, 540), "Abonne-toi", ft, ORANGE)
         return im
 
     def fin(self, t):
