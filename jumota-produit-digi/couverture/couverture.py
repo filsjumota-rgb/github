@@ -50,18 +50,19 @@ for _ in range(160):
 bg = bg.convert("RGBA")
 
 # --- personne détourée, avec contour blanc et halo
-p = Image.open("personne.png").convert("RGBA")
-p = p.crop(p.getbbox())
+p = Image.open("personne3d.png").convert("RGBA")
 if FMT == "9x16":
-    sc = W * 1.12 / p.width
+    p = p.crop((60, 0, 540, 630))
+    sc = W / p.width
     p = p.resize((int(p.width * sc), int(p.height * sc)), Image.LANCZOS)
-    px0 = (W - p.width) // 2
-    py0 = int(1090 * S)
+    px0 = 0
+    py0 = int(1010 * S)
 else:
-    sc = H * 0.98 / p.height
+    p = p.crop(p.getbbox())
+    sc = H * 0.97 / p.height
     p = p.resize((int(p.width * sc), int(p.height * sc)), Image.LANCZOS)
-    px0 = int(-70 * S)
-    py0 = H - p.height + int(40 * S)
+    px0 = int(-10 * S)
+    py0 = H - p.height
 a = p.getchannel("A")
 halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 m = Image.new("L", (W, H), 0)
