@@ -410,8 +410,12 @@ class Scenes:
     def f_e3a(self):
         im = panneau("Étape 3.", "Le PDF sur Canva")
         if self.canva:
-            c, r = capture_img(self.canva, maxw=900, maxh=780)
+            c, r = capture_img(self.canva, maxw=900, maxh=740)
             place_capture(im, c, r, 200)
+            d = Dw(im)
+            txt = "Choisis un modèle PDF sur Canva"
+            w = d.tl(txt, F(FU, 38)) + 60
+            pilule(d, (W - w) / 2, 972, txt, fond=ORANGE, coul=BLANC, size=38)
             return im
         d = Dw(im)
         for i, (x, y, rot) in enumerate([(150, 260, -6), (390, 230, 0), (630, 260, 6)]):
