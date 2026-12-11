@@ -2,7 +2,7 @@
 //
 // Envoie des notifications sur le téléphone des tresseuses (notifications du site, comme
 // TikTok ou Facebook), quand elles les ont autorisées dans leur espace « Je suis tresseuse » :
-//   - 👀 3 nouvelles vues de son profil (au plus 1 alerte de vues par jour)
+//   - 👀 une cliente a regardé son profil (dès la 1re vue, au plus 1 alerte de vues par jour)
 //   - 💬 une cliente a touché « WhatsApp » sur son profil
 //   - 📞 une cliente a touché « Appeler » sur son profil
 //   - 📊 son bilan de la semaine, le dimanche à 17 h (en plus de l'e-mail)
@@ -21,7 +21,7 @@
 //
 // Sécurité : la fonction ne fait jamais confiance au contenu de la requête. Elle relit
 // l'événement dans la base, ignore ceux de plus d'une heure, et la table « notifications »
-// garantit qu'une même alerte n'est envoyée qu'une fois (vues : 1 par jour + le résumé du matin ; WhatsApp et appel :
+// garantit qu'une même alerte n'est envoyée qu'une fois (vues : 1 alerte par jour au plus, résumé du matin compris ; WhatsApp et appel :
 // 1 par type toutes les 15 minutes ; bilan : 1 par semaine ; essai : 1 par minute).
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
@@ -30,7 +30,7 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 const CONTACT = "mailto:contact@tresseuses237.com";
 const UNE_HEURE = 3600 * 1000, UN_JOUR = 24 * UNE_HEURE;
-const SEUIL_VUES = 3;
+const SEUIL_VUES = 1;  // dès la 1re vue de la journée (au plus 1 alerte de vues par jour)
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -185,8 +185,9 @@ async function evenement(id: string) {
 
   // Vues : alerte dès 3 nouvelles vues depuis la dernière alerte (ou depuis l'activation), 1 par jour.
   const jour = `push-vues-${t}-${jourCameroun()}`;
-  const { data: deja } = await db.from("notifications").select("cle").eq("cle", jour).maybeSingle();
-  if (deja) return;
+  const { data: deja } = await db.from("notifications").select("cle")
+    .in("cle", [jour, `push-vues-${t}-matin-${jourCameroun()}`]).limit(1).maybeSingle();
+  if (deja) return;  // déjà une alerte de vues aujourd'hui (celle de la journée ou le résumé du matin)
   const { data: derniere } = await db.from("notifications").select("envoyee_le").like("cle", `push-vues-${t}-%`)
     .order("envoyee_le", { ascending: false }).limit(1).maybeSingle();
   const { data: premier } = await db.from("push_abonnements").select("created_at").eq("tresseuse_id", t)
@@ -196,8 +197,11 @@ async function evenement(id: string) {
   if (nouvelles < SEUIL_VUES) return;
   if (!(await reserver(jour))) return;
   const total = await compter(t, "vue");
-  const n: Notif = { titre: `👀 ${pluriel(nouvelles, "nouvelle vue")} sur votre profil`, tag: "vues",
-    texte: `Des clientes regardent votre travail (${pluriel(total, "vue")} au total). Ajoutez une nouvelle photo pour les convaincre !` };
+  const n: Notif = nouvelles === 1
+    ? { titre: "👀 Une cliente vient de regarder votre profil", tag: "vues",
+        texte: `Elle a vu vos coiffures et vos prix (${pluriel(total, "vue")} au total). Ajoutez une nouvelle photo pour la convaincre !` }
+    : { titre: `👀 ${pluriel(nouvelles, "nouvelle vue")} sur votre profil`, tag: "vues",
+        texte: `Des clientes regardent votre travail (${pluriel(total, "vue")} au total). Ajoutez une nouvelle photo pour les convaincre !` };
   if (!(await notifier(t, n))) await liberer(jour);
 }
 
