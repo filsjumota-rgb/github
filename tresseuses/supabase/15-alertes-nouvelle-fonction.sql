@@ -1,16 +1,16 @@
--- Passe les notifications du site sur la nouvelle fonction « alertes » (même code que « push »,
+-- Passe les notifications du site sur la nouvelle fonction « alertes- » (adresse : /functions/v1/alertes-) (même code que « push »,
 -- version du 12/12 : alerte dès la 1re vue de la journée, résumé du site à 10 h 30, annonce unique « partagez votre profil »).
 -- À exécuter APRÈS avoir créé la fonction « alertes » (Via Editor, une seule ligne :
 --   import "https://raw.githubusercontent.com/filsjumota-rgb/github/9286f3995b17e52dbde1e7f985872b8fd3c8b80d/tresseuses/supabase/functions/push/index.ts";
 -- puis Settings > Verify JWT désactivé).
--- Retour en arrière : relancer ce script en remplaçant « alertes » par « smart-service ».
+-- Retour en arrière : relancer ce script en remplaçant « alertes- » par « smart-service ».
 -- (Le site appelle toujours « smart-service » pour la clé publique et l'essai : rien ne change pour lui.)
 
 create or replace function public.envoyer_push(p_type text, p_id text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   perform net.http_post(
-    url     := 'https://exvlootzyvolkkeoxdaz.supabase.co/functions/v1/alertes',
+    url     := 'https://exvlootzyvolkkeoxdaz.supabase.co/functions/v1/alertes-',
     body    := jsonb_build_object('type', p_type, 'id', p_id),
     headers := '{"Content-Type": "application/json"}'::jsonb,
     timeout_milliseconds := 60000
