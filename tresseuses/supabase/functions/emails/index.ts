@@ -9,6 +9,8 @@
 //   - un rappel quand une cliente regarde le profil d'une tresseuse qui n'a pas encore activé
 //     les notifications (1 par semaine au plus, 3 en tout)   { type: "rappel-notifs", id: <n° de visite> }
 //     (et son essai, envoyé à VOTRE adresse : { type: "essai-rappel" })
+//   - les vœux de Noël, une fois par an le 25 décembre   { type: "noel" }
+//     (et son essai, envoyé à VOTRE adresse : { type: "essai-noel" })
 // Elle est appelée par la base de données (script 09-emails.sql), jamais par le site.
 // Le lien « Ne plus recevoir ces e-mails » (en bas de chaque e-mail) ouvre aussi cette fonction.
 //
@@ -277,6 +279,50 @@ async function essaiRappel(): Promise<string> {
   console.log(r); return r;
 }
 
+// Vœux de Noël : un e-mail par tresseuse et par an (le 25 décembre, voir 16-email-noel.sql).
+function messageNoel(nom: string, profil: string, stop: string) {
+  const n = esc(nom);
+  const html = page(`<p>Bonjour ${n} 🎄</p>
+<p>Toute l'équipe de <b>Tresseuses du Cameroun</b> vous souhaite un <b>joyeux Noël</b> et de très belles fêtes de fin d'année, à vous et à vos proches.</p>
+<p>Merci de faire partie des premières tresseuses du site. C'est grâce à vous que les clientes de Douala, Yaoundé et des autres villes peuvent trouver une tresseuse près de chez elles.</p>
+<p><b>Petit conseil pour les fêtes :</b> c'est la période où beaucoup de femmes cherchent une coiffure. Partagez le lien de votre profil sur votre <b>statut WhatsApp</b> (bouton « Partager ce profil ») et ajoutez vos plus belles photos récentes.</p>
+${bouton(profil, "Voir mon profil")}
+<p>Joyeuses fêtes ✨<br>L'équipe Tresseuses du Cameroun</p>`, stop);
+  const texte = `Bonjour ${nom},\n\nToute l'équipe de Tresseuses du Cameroun vous souhaite un joyeux Noël et de très belles fêtes de fin d'année, à vous et à vos proches.\n\n` +
+    `Merci de faire partie des premières tresseuses du site.\n\n` +
+    `Petit conseil pour les fêtes : partagez le lien de votre profil sur votre statut WhatsApp et ajoutez vos plus belles photos récentes : ${profil}\n\n` +
+    `Joyeuses fêtes,\nL'équipe Tresseuses du Cameroun\n\nSupport WhatsApp : ${SUPPORT}\nNe plus recevoir ces e-mails : ${stop}`;
+  return { html, texte, sujet: "🎄 Joyeux Noël de la part de Tresseuses du Cameroun" };
+}
+
+async function noel() {
+  const an = new Date().getFullYear();
+  const { data: liste } = await db.from("tresseuses").select("id, nom");
+  const { data: stops } = await db.from("emails_stop").select("tresseuse_id");
+  const exclues = new Set((stops ?? []).map((s) => s.tresseuse_id));
+  let envoyes = 0;
+  for (const t of liste ?? []) {
+    if (exclues.has(t.id)) continue;
+    const email = await emailDe(t.id);
+    if (!email) continue;                                  // inscrite avec un numéro : pas d'e-mail
+    const cle = `mail-noel-${an}-${t.id}`;
+    if (!(await reserver(cle))) continue;                  // déjà reçu cette année
+    const stop = await lienStop(t.id);
+    const m = messageNoel(t.nom, `${SITE}/#t/${encodeURIComponent(t.id)}`, stop);
+    if (await envoyer(email, t.nom, m.sujet, m.html, m.texte, stop)) envoyes++;
+    else await liberer(cle);
+  }
+  console.log(`Vœux de Noël ${an} : ${envoyes} e-mail(s) envoyé(s)`);
+}
+
+async function essaiNoel(): Promise<string> {
+  if (!(await reserver(`mail-essai-noel-${Math.floor(Date.now() / 600000)}`))) return "essai deja fait il y a moins de 10 min, ou reservation impossible";
+  const m = messageNoel("Raphaël", SITE, "#");
+  const ok = await envoyer(env("EMAIL_EXPEDITEUR").trim(), "Essai", "[ESSAI] " + m.sujet, m.html, m.texte, "#");
+  const r = ok ? "Essai de Noel envoye a EMAIL_EXPEDITEUR" : "Essai de Noel : echec Brevo (voir les logs)";
+  console.log(r); return r;
+}
+
 const reponseHtml = (msg: string, status = 200) => new Response(
   `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tresseuses du Cameroun</title>` +
   `<body style="font-family:Arial,sans-serif;max-width:480px;margin:40px auto;padding:0 16px;color:#18231c"><h2 style="color:#0f5a3a">Tresseuses du Cameroun</h2><p>${msg}</p>` +
@@ -301,6 +347,8 @@ Deno.serve(async (req) => {
     else if (body.type === "essai-activation") return new Response(await essaiActivation());
     else if (body.type === "rappel-notifs" && /^[0-9]+$/.test(id)) await rappelNotifs(id);
     else if (body.type === "essai-rappel") return new Response(await essaiRappel());
+    else if (body.type === "noel") await noel();
+    else if (body.type === "essai-noel") return new Response(await essaiNoel());
     return new Response("ok (" + String(body.type ?? "?") + ")");  // le type reçu, pour vérifier la version installée
   } catch (e) {
     console.error(e);
