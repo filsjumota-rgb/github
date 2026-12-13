@@ -296,6 +296,27 @@ async function partage() {
   console.log(`Annonce « partage » : ${envoyes} notification(s) envoyée(s)`);
 }
 
+// Vœux de Noël par notification, une fois par an, pour les tresseuses inscrites avec leur
+// numéro (sans adresse e-mail) qui ont activé les alertes. Celles qui ont un e-mail reçoivent
+// les vœux par e-mail (fonction e-mails, type « noel ») : pas de double message.
+async function noel() {
+  const an = new Date().getFullYear();
+  const { data: abos } = await db.from("push_abonnements").select("tresseuse_id");
+  let envoyes = 0;
+  for (const t of new Set((abos ?? []).map((a) => a.tresseuse_id as string))) {
+    const { data } = await db.auth.admin.getUserById(t);
+    const email = (data?.user?.email ?? "").toLowerCase();
+    if (email && !email.endsWith("@tel.tresseuses237.com")) continue;  // a un vrai e-mail : vœux par e-mail
+    const cle = `push-noel-${an}-${t}`;
+    if (!(await reserver(cle))) continue;  // déjà reçue cette année
+    const n: Notif = { titre: "🎄 Joyeux Noël !", tag: "noel",
+      texte: "Toute l'équipe Tresseuses du Cameroun vous souhaite de joyeuses fêtes. C'est la saison des coiffures : partagez votre profil sur votre statut WhatsApp !",
+      url: "/#t/" + encodeURIComponent(t) };
+    if (await notifier(t, n)) envoyes++; else await liberer(cle);
+  }
+  console.log(`Vœux de Noël ${an} (notifications) : ${envoyes} envoyée(s)`);
+}
+
 // Notification d'essai, demandée par la tresseuse connectée juste après l'activation.
 async function essai(req: Request): Promise<Response> {
   const asUser = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
@@ -319,6 +340,7 @@ Deno.serve(async (req) => {
     if (body.type === "evenement" && /^\d+$/.test(id)) await evenement(id);
     else if (body.type === "bilan" && new Date().getUTCDay() === 0) await bilan();  // seulement le dimanche
     else if (body.type === "partage") await partage();
+    else if (body.type === "noel" && new Date().getUTCMonth() === 11 && [24, 25].includes(new Date().getUTCDate())) await noel();  // seulement à Noël
     else if (body.type === "site" && [9, 10].includes(new Date().getUTCHours())) await site();  // vers 10 h 30 au Cameroun
     else if (body.type === "matin" && [6, 7, 8].includes(new Date().getUTCHours())) await matin();  // vers 8 h au Cameroun
     return json({ ok: true });
