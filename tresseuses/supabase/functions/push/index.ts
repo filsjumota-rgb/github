@@ -2,10 +2,14 @@
 //
 // Envoie des notifications sur le téléphone des tresseuses (notifications du site, comme
 // TikTok ou Facebook), quand elles les ont autorisées dans leur espace « Je suis tresseuse » :
-//   - 👀 3 nouvelles vues de son profil (au plus 1 alerte de vues par jour)
+//   - 👀 une cliente a regardé son profil (dès la 1re vue, au plus 1 alerte de vues par jour)
 //   - 💬 une cliente a touché « WhatsApp » sur son profil
 //   - 📞 une cliente a touché « Appeler » sur son profil
 //   - 📊 son bilan de la semaine, le dimanche à 17 h (en plus de l'e-mail)
+//   - 🔥 chaque jour à 10 h 30 : le nombre de vues de profils de la veille sur tout le site   { type: "site" }
+//     (à toutes les tresseuses qui ont activé l'alerte ; rien les jours sans vue)
+//   - 📣 une seule fois : « Partagez votre profil sur votre statut WhatsApp »   { type: "partage" }
+//     (lancé à la main depuis le SQL Editor ; chaque tresseuse ne la reçoit qu'une fois)
 //
 // Qui l'appelle :
 //   - la base de données (script 10-notifications-site.sql) après chaque vue ou clic
@@ -19,7 +23,7 @@
 //
 // Sécurité : la fonction ne fait jamais confiance au contenu de la requête. Elle relit
 // l'événement dans la base, ignore ceux de plus d'une heure, et la table « notifications »
-// garantit qu'une même alerte n'est envoyée qu'une fois (vues : 1 par jour + le résumé du matin ; WhatsApp et appel :
+// garantit qu'une même alerte n'est envoyée qu'une fois (vues : 1 alerte par jour au plus, résumé du matin compris ; WhatsApp et appel :
 // 1 par type toutes les 15 minutes ; bilan : 1 par semaine ; essai : 1 par minute).
 
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
@@ -28,7 +32,7 @@ const env = (k: string) => Deno.env.get(k) ?? "";
 const db = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 const CONTACT = "mailto:contact@tresseuses237.com";
 const UNE_HEURE = 3600 * 1000, UN_JOUR = 24 * UNE_HEURE;
-const SEUIL_VUES = 3;
+const SEUIL_VUES = 1;  // dès la 1re vue de la journée (au plus 1 alerte de vues par jour)
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -122,14 +126,14 @@ async function reserver(cle: string): Promise<boolean> {
 }
 async function liberer(cle: string) { await db.from("notifications").delete().eq("cle", cle); }
 
-type Notif = { titre: string; texte: string; tag: string };
+type Notif = { titre: string; texte: string; tag: string; url?: string };
 
 // Envoie la notification sur tous les téléphones de la tresseuse. Renvoie le nombre de réussites.
 async function notifier(tresseuseId: string, n: Notif): Promise<number> {
   const { data: abos } = await db.from("push_abonnements").select("endpoint, p256dh, auth").eq("tresseuse_id", tresseuseId);
   if (!abos?.length) return 0;
   const k = await cles();
-  const message = enc.encode(JSON.stringify({ title: n.titre, body: n.texte, tag: n.tag, url: "/#espace" }));
+  const message = enc.encode(JSON.stringify({ title: n.titre, body: n.texte, tag: n.tag, url: n.url ?? "/#espace" }));
   let ok = 0;
   for (const a of abos) {
     try {
@@ -183,8 +187,9 @@ async function evenement(id: string) {
 
   // Vues : alerte dès 3 nouvelles vues depuis la dernière alerte (ou depuis l'activation), 1 par jour.
   const jour = `push-vues-${t}-${jourCameroun()}`;
-  const { data: deja } = await db.from("notifications").select("cle").eq("cle", jour).maybeSingle();
-  if (deja) return;
+  const { data: deja } = await db.from("notifications").select("cle")
+    .in("cle", [jour, `push-vues-${t}-matin-${jourCameroun()}`]).limit(1).maybeSingle();
+  if (deja) return;  // déjà une alerte de vues aujourd'hui (celle de la journée ou le résumé du matin)
   const { data: derniere } = await db.from("notifications").select("envoyee_le").like("cle", `push-vues-${t}-%`)
     .order("envoyee_le", { ascending: false }).limit(1).maybeSingle();
   const { data: premier } = await db.from("push_abonnements").select("created_at").eq("tresseuse_id", t)
@@ -194,8 +199,11 @@ async function evenement(id: string) {
   if (nouvelles < SEUIL_VUES) return;
   if (!(await reserver(jour))) return;
   const total = await compter(t, "vue");
-  const n: Notif = { titre: `👀 ${pluriel(nouvelles, "nouvelle vue")} sur votre profil`, tag: "vues",
-    texte: `Des clientes regardent votre travail (${pluriel(total, "vue")} au total). Ajoutez une nouvelle photo pour les convaincre !` };
+  const n: Notif = nouvelles === 1
+    ? { titre: "👀 Une cliente vient de regarder votre profil", tag: "vues",
+        texte: `Elle a vu vos coiffures et vos prix (${pluriel(total, "vue")} au total). Ajoutez une nouvelle photo pour la convaincre !` }
+    : { titre: `👀 ${pluriel(nouvelles, "nouvelle vue")} sur votre profil`, tag: "vues",
+        texte: `Des clientes regardent votre travail (${pluriel(total, "vue")} au total). Ajoutez une nouvelle photo pour les convaincre !` };
   if (!(await notifier(t, n))) await liberer(jour);
 }
 
@@ -250,6 +258,44 @@ async function matin() {
   console.log(`Résumé du matin ${jour} : ${envoyes} notification(s) envoyée(s)`);
 }
 
+// Résumé du site (10 h 30, heure du Cameroun) : les vues de profils de la veille, toutes tresseuses
+// confondues, pour rappeler chaque jour que des clientes cherchent sur le site. 1 par jour au plus.
+async function site() {
+  const jour = jourCameroun();
+  const finVeille = new Date(Date.parse(jour + "T00:00:00Z") - UNE_HEURE);  // minuit au Cameroun (UTC+1)
+  const debutVeille = new Date(finVeille.getTime() - UN_JOUR);
+  const { count } = await db.from("evenements").select("id", { count: "exact", head: true })
+    .eq("type", "vue").gte("created_at", debutVeille.toISOString()).lt("created_at", finVeille.toISOString());
+  const vues = count ?? 0;
+  if (vues === 0) return console.log("Résumé du site : aucune vue hier, rien envoyé");
+  const { data: abos } = await db.from("push_abonnements").select("tresseuse_id");
+  let envoyes = 0;
+  for (const t of new Set((abos ?? []).map((a) => a.tresseuse_id as string))) {
+    const cle = `push-site-${t}-${jour}`;
+    if (!(await reserver(cle))) continue;
+    const n: Notif = { titre: "🔥 Hier sur Tresseuses du Cameroun", tag: "site",
+      texte: `${pluriel(vues, "vue")} de profils de tresseuses. Les clientes cherchent : ajoutez une nouvelle photo pour être choisie !` };
+    if (await notifier(t, n)) envoyes++; else await liberer(cle);
+  }
+  console.log(`Résumé du site ${jour} (${vues} vues hier) : ${envoyes} notification(s) envoyée(s)`);
+}
+
+// Annonce unique : partager son profil sur son statut WhatsApp. Le lien ouvre son propre profil,
+// où se trouve le bouton « Partager ce profil ». Une seule fois par tresseuse (clé « push-partage-<id> »).
+async function partage() {
+  const { data: abos } = await db.from("push_abonnements").select("tresseuse_id");
+  let envoyes = 0;
+  for (const t of new Set((abos ?? []).map((a) => a.tresseuse_id as string))) {
+    const cle = `push-partage-${t}`;
+    if (!(await reserver(cle))) continue;  // déjà reçue
+    const n: Notif = { titre: "📣 Plus de clientes avec votre statut WhatsApp", tag: "partage",
+      texte: "Partagez votre profil sur votre statut WhatsApp : vos clientes verront vos coiffures et vos prix. Touchez ici, puis « Partager ce profil ».",
+      url: "/#t/" + encodeURIComponent(t) };
+    if (await notifier(t, n)) envoyes++; else await liberer(cle);
+  }
+  console.log(`Annonce « partage » : ${envoyes} notification(s) envoyée(s)`);
+}
+
 // Notification d'essai, demandée par la tresseuse connectée juste après l'activation.
 async function essai(req: Request): Promise<Response> {
   const asUser = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
@@ -272,6 +318,8 @@ Deno.serve(async (req) => {
     if (body.type === "essai") return await essai(req);
     if (body.type === "evenement" && /^\d+$/.test(id)) await evenement(id);
     else if (body.type === "bilan" && new Date().getUTCDay() === 0) await bilan();  // seulement le dimanche
+    else if (body.type === "partage") await partage();
+    else if (body.type === "site" && [9, 10].includes(new Date().getUTCHours())) await site();  // vers 10 h 30 au Cameroun
     else if (body.type === "matin" && [6, 7, 8].includes(new Date().getUTCHours())) await matin();  // vers 8 h au Cameroun
     return json({ ok: true });
   } catch (e) {

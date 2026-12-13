@@ -1,0 +1,27 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Display;src:url(fonts/display.woff2)}@font-face{font-family:UI;src:url(fonts/ui.woff2)}
+body{margin:0;background:#f6f7f2}canvas{display:block}</style></head><body><canvas id="c" width="2400" height="1500"></canvas>
+<script type="module">
+import {drawMireille,drawAicha} from './chars.js';
+await document.fonts.load('800 40px Display');await document.fonts.load('600 30px UI');
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#f6f7f2';x.fillRect(0,0,2400,1500);
+x.fillStyle='#0f5a3a';x.fillRect(0,0,2400,120);
+x.font='800 64px Display';x.fillStyle='#fff';x.fillText('Personnages · Tresseuses du Cameroun',60,82);
+const cells=[
+ ['Mireille · avant (stressée)',drawMireille,{hair:'defait',brow:-1,mouth:'worry',lookX:-0.6}],
+ ['Mireille · découvre le site',drawMireille,{hair:'defait',brow:1,mouth:'o',arm:'phone',lookY:0.6}],
+ ['Mireille · après (ravie)',drawMireille,{hair:'knotless',happy:1,mouth:'grin',blush:1}],
+ ['Aïcha · tresseuse',drawAicha,{mouth:'smile'}],
+ ['Aïcha · reçoit le message',drawAicha,{brow:1,mouth:'o',arm:'phone',lookY:0.6}],
+ ['Aïcha · au travail',drawAicha,{happy:1,mouth:'grin',arm:'braid',armT:0.1}],
+];
+cells.forEach(([lab,fn,P],i)=>{const cx=220+(i%3)*400+(i>=3?1200:0)-(i>=3?0:0);});
+cells.forEach(([lab,fn,P],i)=>{
+ const col=i%3,row=Math.floor(i/3);const cx=420+col*780,cy=420+row*640;
+ x.save();x.beginPath();x.roundRect(cx-220,cy-260,440,560,30);x.fillStyle=row?'#e7efe9':'#fcefd0';x.fill();x.clip();
+ x.translate(cx,cy+20);x.scale(0.62,0.62);fn(x,P);x.restore();
+ x.font='600 34px UI';x.fillStyle='#13281d';x.textAlign='center';x.fillText(lab,cx,cy+345);x.textAlign='left';
+});
+document.title='done';
+</script></body></html>

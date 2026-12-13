@@ -1,0 +1,267 @@
+[
+ {
+  "beat": 0,
+  "t": 0.0018,
+  "label": "ouverture",
+  "sfx": "impact"
+ },
+ {
+  "beat": 1.5,
+  "t": 0.7517,
+  "label": "calendrier",
+  "sfx": "thud"
+ },
+ {
+  "beat": 3,
+  "t": 1.5017,
+  "label": "pas de tresseuse",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "E5"
+  }
+ },
+ {
+  "beat": 5.5,
+  "t": 2.7517,
+  "label": "transition",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.4,
+   "from": 500,
+   "to": 2600
+  }
+ },
+ {
+  "beat": 6,
+  "t": 3.0017,
+  "label": "téléphone",
+  "sfx": "blip",
+  "opts": {
+   "pitch": "A6"
+  }
+ },
+ {
+  "beat": 8,
+  "t": 4.0017,
+  "label": "découvre",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 12,
+  "t": 6.0017,
+  "label": "DROP site",
+  "sfx": "impact"
+ },
+ {
+  "beat": 15,
+  "t": 7.5017,
+  "label": "Douala tapé",
+  "sfx": "type",
+  "opts": {
+   "len": 0.6,
+   "n": 6
+  }
+ },
+ {
+  "beat": 17,
+  "t": 8.5017,
+  "label": "Douala ok",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "A6"
+  }
+ },
+ {
+  "beat": 20,
+  "t": 10.0017,
+  "label": "fiche",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.3,
+   "from": 2600,
+   "to": 700
+  }
+ },
+ {
+  "beat": 26,
+  "t": 13.0017,
+  "label": "profil Aïcha",
+  "sfx": "thud"
+ },
+ {
+  "beat": 30,
+  "t": 15.0017,
+  "label": "prix",
+  "sfx": "tick"
+ },
+ {
+  "beat": 36,
+  "t": 18.0017,
+  "label": "coupe",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.3,
+   "from": 700,
+   "to": 2600
+  }
+ },
+ {
+  "beat": 39,
+  "t": 19.5017,
+  "label": "touche WhatsApp",
+  "sfx": "blip",
+  "opts": {
+   "pitch": "A6"
+  }
+ },
+ {
+  "beat": 40,
+  "t": 20.0017,
+  "label": "message prêt",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "C#7"
+  }
+ },
+ {
+  "beat": 44,
+  "t": 22.0017,
+  "label": "notification",
+  "sfx": "impact"
+ },
+ {
+  "beat": 44.25,
+  "t": 22.1267,
+  "label": "vibre",
+  "sfx": "tick"
+ },
+ {
+  "beat": 44.75,
+  "t": 22.3767,
+  "label": "vibre 2",
+  "sfx": "tick"
+ },
+ {
+  "beat": 47,
+  "t": 23.5017,
+  "label": "Aïcha surprise",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 50,
+  "t": 25.0017,
+  "label": "chat 1",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 53,
+  "t": 26.5017,
+  "label": "chat 2",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "A5"
+  }
+ },
+ {
+  "beat": 56,
+  "t": 28.0017,
+  "label": "chat 3",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "E6"
+  }
+ },
+ {
+  "beat": 59,
+  "t": 29.5017,
+  "label": "chat 4",
+  "sfx": "pop",
+  "opts": {
+   "pitch": "A5"
+  }
+ },
+ {
+  "beat": 61.6,
+  "t": 30.8017,
+  "label": "transition",
+  "sfx": "whoosh",
+  "opts": {
+   "len": 0.4,
+   "from": 600,
+   "to": 3000
+  }
+ },
+ {
+  "beat": 62,
+  "t": 31.0017,
+  "label": "samedi",
+  "sfx": "impact"
+ },
+ {
+  "beat": 66,
+  "t": 33.0017,
+  "label": "tic",
+  "sfx": "tick"
+ },
+ {
+  "beat": 68,
+  "t": 34.0017,
+  "label": "tac",
+  "sfx": "tick"
+ },
+ {
+  "beat": 70,
+  "t": 35.0017,
+  "label": "tic",
+  "sfx": "tick"
+ },
+ {
+  "beat": 74,
+  "t": 37.0017,
+  "label": "résultat",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "A6"
+  }
+ },
+ {
+  "beat": 78,
+  "t": 39.0017,
+  "label": "paiement",
+  "sfx": "coins"
+ },
+ {
+  "beat": 82,
+  "t": 41.0017,
+  "label": "fin logo",
+  "sfx": "impact"
+ },
+ {
+  "beat": 82.25,
+  "t": 41.1267,
+  "label": "adresse",
+  "sfx": "type",
+  "opts": {
+   "len": 0.8,
+   "n": 9
+  }
+ },
+ {
+  "beat": 85,
+  "t": 42.5017,
+  "label": "gratuit",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "E6"
+  }
+ }
+]
