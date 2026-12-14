@@ -1,4 +1,4 @@
-# Vidéo verticale « Trouver sa tresseuse en 4 étapes » (clientes) : vraies captures du site en mode
+# Vidéo verticale « Trouver sa tresseuse en 6 étapes » (clientes) : vraies captures du site en mode
 # démonstration (profil « Exemple – Aïcha Tresses »), chaque étape défile jusqu'au cadre rouge.
 # Captures : node capt.cjs (site servi en local sur le port 8766).
 import os, subprocess, wave
@@ -14,7 +14,7 @@ FR = "/mnt/skills/examples/canvas-design/canvas-fonts/BricolageGrotesque-Regular
 F = lambda s: ImageFont.truetype(FB, s)
 K = 1080 / 390                     # pixels par px CSS des captures
 
-INTRO, ETAPE, GLISSE, OUTRO = 2.8, 3.6, 0.35, 3.4
+INTRO, ETAPE, GLISSE, OUTRO = 3.4, 4.6, 0.35, 4.0
 
 def ease(x): x = max(0.0, min(1.0, x)); return 1 - (1 - x) ** 3
 def douce(x): x = max(0.0, min(1.0, x)); return x * x * (3 - 2 * x)
@@ -43,7 +43,9 @@ DEF = [
     ("1-accueil", (10, 596, 380, 750), 1, "Choisissez votre ville", "et le style de coiffure que vous voulez."),
     ("2-liste", (10, 993, 380, 1528), 2, "Touchez une tresseuse", "Ses photos, ses styles, son quartier et ses avis."),
     ("3-profil", (14, 702, 376, 848), 3, "Comparez les styles et les prix", "Les prix sont donnés par la tresseuse elle-même."),
-    ("4-whatsapp", (26, 532, 222, 588), 4, "Touchez « Écrire sur WhatsApp »", "Le message est déjà écrit : il ne reste qu'à l'envoyer !"),
+    ("5-avis", (10, 1105, 380, 1266), 4, "Lisez les avis des clientes", "Elles disent si c'est propre, pas serré, et si la tresseuse est à l'heure."),
+    ("4-whatsapp", (26, 532, 222, 588), 5, "Touchez « Écrire sur WhatsApp »", "Le message est déjà écrit : il ne reste qu'à l'envoyer pour réserver."),
+    ("5-avis", (10, 1272, 380, 1646), 6, "Après la coiffure, laissez un avis", "Quelques étoiles et votre prénom : ça aide les autres clientes."),
 ]
 ETAPES = []
 for nom, (x0, y0, x1, y1), n, titre, sous in DEF:
@@ -100,7 +102,7 @@ def intro(t):
     texte_centre(im, "Besoin d'une", 600, 96, BLANC, back(t / .4), 1)
     texte_centre(im, "tresseuse ?", 740, 140, OR, back((t - .25) / .45), 1, contour=6)
     texte_centre(im, "Trouvez-la en", 930, 70, BLANC, 1, ease((t - .7) / .35))
-    texte_centre(im, "4 étapes", 1060, 120, BLANC, back((t - 1.0) / .45), 1, contour=4)
+    texte_centre(im, "6 étapes", 1060, 120, BLANC, back((t - 1.0) / .45), 1, contour=4)
     pastille(im, "Gratuit, sans compte", 1280, 56, CREME, VERT, back((t - 1.5) / .4))
     return im
 
@@ -119,7 +121,7 @@ def fin(t):
 
 def etape(k, u):
     tete, corps, hy, fin_def = ETAPES[k]
-    y = int(fin_def * douce((u - 0.55) / 1.5))
+    y = int(fin_def * douce((u - 0.6) / 1.9))
     im = Image.new("RGB", (W, H), (245, 243, 236)); im.paste(corps.crop((0, y, W, y + H - hy)), (0, hy)); im.paste(tete, (0, 0))
     return im
 
