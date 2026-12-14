@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 390, height: 700 }, deviceScaleFactor: 1080 / 390, locale: 'fr-FR', serviceWorkers: 'block' });
+  await ctx.route('**/config.js', r => r.fulfill({ contentType: 'application/javascript', body: 'window.TRESSES_CONFIG={supabaseUrl:"",supabaseAnonKey:"",contact:""};' }));
+  await ctx.route(/jsdelivr|supabase|neige\.js/, r => r.abort());
+  const p = await ctx.newPage();
+  await p.goto('http://localhost:8766/index.html'); await p.waitForTimeout(1500);
+  await p.addStyleTag({ content: '#demo-banner,#offre,#install,#install-aide{display:none!important}' });
+  const box = async sel => { const e = p.locator(sel).first(); await e.scrollIntoViewIfNeeded(); return await e.boundingBox(); };
+  const out = {};
+  const shot = async (name, sel) => { await p.waitForTimeout(400); const bb = sel ? await p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height }; }) : null; await p.screenshot({ path: `captures/${name}.png`, fullPage: true }); out[name] = bb; };
+  await shot('1-accueil', '#f-ville');
+  await p.selectOption('#f-ville', 'Douala'); await shot('2-liste', '#list > *:first-child');
+  await p.locator('#list > *:first-child').click(); await p.waitForTimeout(800);
+  await shot('3-profil', '#view-detail .prices');
+  const wa = p.locator('#view-detail .btn.wa').first();
+  out.wa = await wa.evaluate(e => { const r = e.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height }; });
+  await p.screenshot({ path: 'captures/4-whatsapp.png', fullPage: true });
+  console.log(JSON.stringify(out));
+  await b.close();
+})();
