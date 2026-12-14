@@ -9,8 +9,8 @@
 //   - un rappel quand une cliente regarde le profil d'une tresseuse qui n'a pas encore activé
 //     les notifications (1 par semaine au plus, 3 en tout)   { type: "rappel-notifs", id: <n° de visite> }
 //     (et son essai, envoyé à VOTRE adresse : { type: "essai-rappel" })
-//   - les vœux de Noël, une fois par an le 25 décembre   { type: "noel" }
-//     (et son essai, envoyé à VOTRE adresse : { type: "essai-noel" })
+//   - les vœux de Noël, le 24 et le 25 décembre, matin et soir   { type: "noel", id: "24-matin" | "24-soir" | "25-matin" | "25-soir" }
+//     (et son essai : les 4 e-mails envoyés à VOTRE adresse : { type: "essai-noel" })
 // Elle est appelée par la base de données (script 09-emails.sql), jamais par le site.
 // Le lien « Ne plus recevoir ces e-mails » (en bas de chaque e-mail) ouvre aussi cette fonction.
 //
@@ -279,23 +279,67 @@ async function essaiRappel(): Promise<string> {
   console.log(r); return r;
 }
 
-// Vœux de Noël : un e-mail par tresseuse et par an (le 25 décembre, voir 16-email-noel.sql).
-function messageNoel(nom: string, profil: string, stop: string) {
+// Vœux de Noël : 4 e-mails, le 24 et le 25 décembre, matin et soir (voir 16-email-noel.sql).
+// Chaque moment n'est envoyé qu'une fois par tresseuse et par an.
+const MOMENTS_NOEL = ["24-matin", "24-soir", "25-matin", "25-soir"] as const;
+type MomentNoel = typeof MOMENTS_NOEL[number];
+
+function messageNoel(moment: MomentNoel, nom: string, profil: string, stop: string) {
   const n = esc(nom);
-  const html = page(`<p>Bonjour ${n} 🎄</p>
+  const M: Record<MomentNoel, { sujet: string; html: string; texte: string; fin: string }> = {
+    "24-matin": {
+      sujet: "🎄 C'est la veille de Noël : vos clientes vous cherchent",
+      html: `<p>Bonjour ${n} 🎄</p>
+<p>C'est la <b>veille de Noël</b> ! Aujourd'hui, beaucoup de femmes cherchent encore une tresseuse pour être belles ce soir et demain.</p>
+<p><b>Deux gestes simples pour aujourd'hui :</b></p>
+<ul><li>partagez le lien de votre profil sur votre <b>statut WhatsApp</b> (bouton « Partager ce profil ») ;</li>
+<li>répondez vite aux messages : une cliente pressée choisit la tresseuse qui répond en premier.</li></ul>`,
+      texte: `C'est la veille de Noël ! Aujourd'hui, beaucoup de femmes cherchent encore une tresseuse pour être belles ce soir et demain.\n\n` +
+        `Deux gestes simples : partagez le lien de votre profil sur votre statut WhatsApp, et répondez vite aux messages.`,
+      fin: "Bonne journée et bon courage",
+    },
+    "24-soir": {
+      sujet: "✨ Joyeux réveillon de Noël",
+      html: `<p>Bonsoir ${n} ✨</p>
+<p>Après une journée bien remplie, toute l'équipe de <b>Tresseuses du Cameroun</b> vous souhaite un <b>joyeux réveillon de Noël</b>, en famille et avec vos proches.</p>
+<p>Reposez vos mains : vous l'avez bien mérité ! Merci pour tout le travail que vous faites pour rendre les femmes belles pendant les fêtes.</p>`,
+      texte: `Après une journée bien remplie, toute l'équipe de Tresseuses du Cameroun vous souhaite un joyeux réveillon de Noël, en famille et avec vos proches.\n\n` +
+        `Reposez vos mains : vous l'avez bien mérité ! Merci pour tout le travail que vous faites pendant les fêtes.`,
+      fin: "Joyeux réveillon",
+    },
+    "25-matin": {
+      sujet: "🎄 Joyeux Noël de la part de Tresseuses du Cameroun",
+      html: `<p>Bonjour ${n} 🎄</p>
 <p>Toute l'équipe de <b>Tresseuses du Cameroun</b> vous souhaite un <b>joyeux Noël</b> et de très belles fêtes de fin d'année, à vous et à vos proches.</p>
 <p>Merci de faire partie des premières tresseuses du site. C'est grâce à vous que les clientes de Douala, Yaoundé et des autres villes peuvent trouver une tresseuse près de chez elles.</p>
-<p><b>Petit conseil pour les fêtes :</b> c'est la période où beaucoup de femmes cherchent une coiffure. Partagez le lien de votre profil sur votre <b>statut WhatsApp</b> (bouton « Partager ce profil ») et ajoutez vos plus belles photos récentes.</p>
+<p><b>Petit conseil pour les fêtes :</b> c'est la période où beaucoup de femmes cherchent une coiffure. Partagez le lien de votre profil sur votre <b>statut WhatsApp</b> (bouton « Partager ce profil ») et ajoutez vos plus belles photos récentes.</p>`,
+      texte: `Toute l'équipe de Tresseuses du Cameroun vous souhaite un joyeux Noël et de très belles fêtes de fin d'année, à vous et à vos proches.\n\n` +
+        `Merci de faire partie des premières tresseuses du site.\n\n` +
+        `Petit conseil pour les fêtes : partagez le lien de votre profil sur votre statut WhatsApp et ajoutez vos plus belles photos récentes.`,
+      fin: "Joyeuses fêtes",
+    },
+    "25-soir": {
+      sujet: "🙏 Merci, et préparez-vous pour le Nouvel An",
+      html: `<p>Bonsoir ${n} 🙏</p>
+<p>Nous espérons que vous avez passé une très belle journée de Noël.</p>
+<p>Le <b>Nouvel An</b> arrive vite, et les clientes vont de nouveau chercher une coiffure. Prenez 2 minutes pour préparer votre profil :</p>
+<ul><li>ajoutez les photos de vos <b>plus belles coiffures des fêtes</b> (avec l'accord de vos clientes) ;</li>
+<li>vérifiez que vos <b>prix</b> et vos <b>disponibilités</b> sont à jour.</li></ul>`,
+      texte: `Nous espérons que vous avez passé une très belle journée de Noël.\n\n` +
+        `Le Nouvel An arrive vite : ajoutez les photos de vos plus belles coiffures des fêtes (avec l'accord de vos clientes) et vérifiez que vos prix et vos disponibilités sont à jour.`,
+      fin: "Bonne soirée",
+    },
+  };
+  const m = M[moment];
+  const salut = moment.endsWith("soir") ? "Bonsoir" : "Bonjour";
+  const html = page(`${m.html}
 ${bouton(profil, "Voir mon profil")}
-<p>Joyeuses fêtes ✨<br>L'équipe Tresseuses du Cameroun</p>`, stop);
-  const texte = `Bonjour ${nom},\n\nToute l'équipe de Tresseuses du Cameroun vous souhaite un joyeux Noël et de très belles fêtes de fin d'année, à vous et à vos proches.\n\n` +
-    `Merci de faire partie des premières tresseuses du site.\n\n` +
-    `Petit conseil pour les fêtes : partagez le lien de votre profil sur votre statut WhatsApp et ajoutez vos plus belles photos récentes : ${profil}\n\n` +
-    `Joyeuses fêtes,\nL'équipe Tresseuses du Cameroun\n\nSupport WhatsApp : ${SUPPORT}\nNe plus recevoir ces e-mails : ${stop}`;
-  return { html, texte, sujet: "🎄 Joyeux Noël de la part de Tresseuses du Cameroun" };
+<p>${m.fin} ✨<br>L'équipe Tresseuses du Cameroun</p>`, stop);
+  const texte = `${salut} ${nom},\n\n${m.texte}\n\nVotre profil : ${profil}\n\n${m.fin},\nL'équipe Tresseuses du Cameroun\n\nSupport WhatsApp : ${SUPPORT}\nNe plus recevoir ces e-mails : ${stop}`;
+  return { html, texte, sujet: m.sujet };
 }
 
-async function noel() {
+async function noel(moment: MomentNoel) {
   const an = new Date().getFullYear();
   const { data: liste } = await db.from("tresseuses").select("id, nom");
   const { data: stops } = await db.from("emails_stop").select("tresseuse_id");
@@ -305,21 +349,25 @@ async function noel() {
     if (exclues.has(t.id)) continue;
     const email = await emailDe(t.id);
     if (!email) continue;                                  // inscrite avec un numéro : pas d'e-mail
-    const cle = `mail-noel-${an}-${t.id}`;
+    const cle = `mail-noel-${an}-${moment}-${t.id}`;
     if (!(await reserver(cle))) continue;                  // déjà reçu cette année
     const stop = await lienStop(t.id);
-    const m = messageNoel(t.nom, `${SITE}/#t/${encodeURIComponent(t.id)}`, stop);
+    const m = messageNoel(moment, t.nom, `${SITE}/#t/${encodeURIComponent(t.id)}`, stop);
     if (await envoyer(email, t.nom, m.sujet, m.html, m.texte, stop)) envoyes++;
     else await liberer(cle);
   }
-  console.log(`Vœux de Noël ${an} : ${envoyes} e-mail(s) envoyé(s)`);
+  console.log(`Vœux de Noël ${an} (${moment}) : ${envoyes} e-mail(s) envoyé(s)`);
 }
 
+// Essai : les 4 e-mails de Noël envoyés à VOTRE adresse (EMAIL_EXPEDITEUR), pour les relire.
 async function essaiNoel(): Promise<string> {
   if (!(await reserver(`mail-essai-noel-${Math.floor(Date.now() / 600000)}`))) return "essai deja fait il y a moins de 10 min, ou reservation impossible";
-  const m = messageNoel("Raphaël", SITE, "#");
-  const ok = await envoyer(env("EMAIL_EXPEDITEUR").trim(), "Essai", "[ESSAI] " + m.sujet, m.html, m.texte, "#");
-  const r = ok ? "Essai de Noel envoye a EMAIL_EXPEDITEUR" : "Essai de Noel : echec Brevo (voir les logs)";
+  let ok = 0;
+  for (const mo of MOMENTS_NOEL) {
+    const m = messageNoel(mo, "Raphaël", SITE, "#");
+    if (await envoyer(env("EMAIL_EXPEDITEUR").trim(), "Essai", `[ESSAI ${mo}] ` + m.sujet, m.html, m.texte, "#")) ok++;
+  }
+  const r = `Essai de Noel : ${ok} e-mail(s) sur 4 envoye(s) a EMAIL_EXPEDITEUR`;
   console.log(r); return r;
 }
 
@@ -347,7 +395,7 @@ Deno.serve(async (req) => {
     else if (body.type === "essai-activation") return new Response(await essaiActivation());
     else if (body.type === "rappel-notifs" && /^[0-9]+$/.test(id)) await rappelNotifs(id);
     else if (body.type === "essai-rappel") return new Response(await essaiRappel());
-    else if (body.type === "noel") await noel();
+    else if (body.type === "noel" && (MOMENTS_NOEL as readonly string[]).includes(id)) await noel(id as MomentNoel);
     else if (body.type === "essai-noel") return new Response(await essaiNoel());
     return new Response("ok (" + String(body.type ?? "?") + ")");  // le type reçu, pour vérifier la version installée
   } catch (e) {
