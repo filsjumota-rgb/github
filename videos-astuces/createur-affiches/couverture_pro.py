@@ -44,7 +44,7 @@ def entoure(txt, s):
     """texte en italique entouré d'un trait orange façon stylo."""
     t = texte(txt, F(IT, s), BLANC); w, h = t.width + 2 * s, t.height + int(1.2 * s)
     c = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(c)
-    d.ellipse((4, 4, w - 4, h - 4), outline=ORANGE, width=6); d.arc((10, 0, w - 2, h - 10), 200, 330, fill=ORANGE, width=5)
+    d.ellipse((4, 4, w - 4, h - 4), outline=ORANGE, width=6, fill=(18, 12, 10, 220)); d.arc((10, 0, w - 2, h - 10), 200, 330, fill=ORANGE, width=5)
     c.alpha_composite(t, ((w - t.width) // 2, (h - t.height) // 2)); return c
 
 def mini_affiche(titre, coul, w=130, h=170):
@@ -92,3 +92,20 @@ e = entoure("avec ton téléphone", 52); im.alpha_composite(e, ((W - e.width) //
 personne(im, 1040, W // 2, H + 40)
 im.convert("RGB").save(f"{OUT}/couverture-verticale-pro.png")
 print("ok")
+
+# ---------- Facebook : 1080 x 1350 (4:5, le format qui prend le plus de place dans le fil)
+W, H = 1080, 1350; im = fond(W, H, 150, 120, 700); d = ImageDraw.Draw(im)
+d.arc((-200, -120, 900, 760), 200, 300, fill=(255, 255, 255, 90), width=3)
+flotter(im, mini_affiche("PROMO", (230, 57, 70), 160, 210), 90, 620, 12, 2)
+flotter(im, mini_affiche("MENU", (255, 140, 0), 160, 210), 520, 160, -10, 3)
+personne(im, 1060, 250, H + 80)
+x0 = 560
+im.alpha_composite(pilule("Épisode 2", 34), (x0 + 30, 300))
+t = texte("1 affiche", F(BI, 118), JAUNE); lueur(im, t, x0 - 20, 400)
+t = texte("= 15 min", F(BI, 118), BLANC); lueur(im, t, x0 - 20, 545)
+lueur(im, texte("Créateur", F(B, 64), BLANC), x0, 715)
+lueur(im, texte("d'affiches", F(B, 64), BLANC), x0, 790)
+e = entoure("avec ton téléphone", 36); im.alpha_composite(e, (W - e.width - 20, 900))
+im.alpha_composite(pilule("Jumota Agency", 28), (x0 + 30, 1210))
+im.convert("RGB").save(f"{OUT}/couverture-facebook-pro.png")
+print("ok fb")
