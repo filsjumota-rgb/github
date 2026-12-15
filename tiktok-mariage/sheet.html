@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Display;src:url(fonts/display.woff2)}@font-face{font-family:UI;src:url(fonts/ui.woff2)}
+body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="2400" height="1560"></canvas>
+<script type="module">
+import {drawFull,POSE} from './body.js';
+await document.fonts.load('800 40px Display');await document.fonts.load('600 30px UI');
+const c=document.getElementById('c'),x=c.getContext('2d');
+x.fillStyle='#f6f7f2';x.fillRect(0,0,2400,1560);
+x.font='800 56px Display';x.fillStyle='#0f5a3a';x.textAlign='left';x.fillText('« Le mariage de demain » : les personnages',60,90);
+const big=[
+ ['Clarisse (à la maison, bonnet)','clarisse',{hair:'bonnet',outfit:'maison',brow:-1,mouth:'worry',...POSE.hair}],
+ ['Clarisse (cheveux défaits)','clarisse',{hair:'defait',outfit:'maison',brow:1,mouth:'o',...POSE.phoneUp,holdR:'phone'}],
+ ['Clarisse au mariage','clarisse',{hair:'chignon',outfit:'mariage',happy:1,mouth:'grin',...POSE.joy}],
+ ['Tata Odile (fâchée)','tata',{brow:-1,mouth:'talk',talk:0.8,...POSE.hips}],
+ ['Tata Odile au mariage','tata',{outfit:'mariage',happy:1,mouth:'grin',...POSE.welcome}],
+ ['Mireille (l\'amie)','mireille',{hair:'knotless',mouth:'smile',...POSE.phone,holdR:'phone'}],
+ ['Aïcha (tresseuse d\'exemple)','aicha',{mouth:'grin',...POSE.braid(0.3)}],
+];
+big.forEach(([lab,who,P],i)=>{const cx=180+i*335, cy=560;
+ x.save();x.translate(cx,cy);x.scale(0.62,0.62);drawFull(x,who,P);x.restore();
+ x.font='600 26px UI';x.fillStyle='#13281d';x.textAlign='center';
+ lab.split(' (').forEach((l,k)=>x.fillText(k?'('+l:l,cx,1330+k*34));});
+document.title='done';
+</script></body></html>

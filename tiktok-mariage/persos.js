@@ -1,0 +1,118 @@
+// Nouveaux personnages du film « Le mariage de demain » (têtes ; le corps vient de body.js).
+//   Clarisse : l'héroïne. hair: 'bonnet' (bonnet de satin rose, à la maison) | 'defait' (cheveux défaits)
+//              | 'chignon' (tresses relevées en chignon, perles dorées : le jour du mariage).
+//   Tata Odile : la tante. Grand foulard violet et or, lunettes, kaba.
+// Mêmes unités et mêmes paramètres P que chars.js (ligne des yeux y = 0).
+import { PAL, face, ell, circ, rr } from './chars.js';
+
+const TAU = Math.PI * 2;
+export const SKIN2 = {
+  clarisse: { base: '#5c3621', shade: '#472816', light: '#70442b', blush: '#8f4a30' },
+  tata: { base: '#7a4a2e', shade: '#613a22', light: '#8e5a3a', blush: '#a8563a' },
+};
+export const COL = {
+  rose: '#e2558f', roseD: '#b83a6f', roseL: '#f59ac0',
+  violet: '#6b2d8f', violetD: '#4e1f6a', violetL: '#9255b5',
+};
+
+function neck(ctx, sk) {
+  rr(ctx, -34, 100, 68, 110, 30); ctx.fillStyle = sk.shade; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-50, 192); ctx.quadraticCurveTo(0, 232, 50, 192); ctx.lineTo(34, 170); ctx.lineTo(-34, 170); ctx.closePath(); ctx.fillStyle = sk.base; ctx.fill();
+}
+
+// ---------------------------------------------------------------- CLARISSE
+export function drawClarisse(ctx, P = {}) {
+  const sk = SKIN2.clarisse, { tilt = 0, sway = 0, breathe = 0, hair = 'bonnet' } = P;
+  ctx.save();
+  ctx.translate(0, 4 * breathe);
+  neck(ctx, sk);
+  ctx.save(); ctx.rotate(tilt);
+
+  if (hair === 'chignon') {
+    // tresses fines qui remontent vers un chignon haut, bagues dorées
+    ctx.beginPath(); ctx.ellipse(0, -96, 110, 86, 0, Math.PI, TAU); ctx.fillStyle = PAL.hair; ctx.fill();
+    // chignon
+    circ(ctx, 0, -236, 78, PAL.hair);
+    ctx.save(); ctx.strokeStyle = PAL.hairHi; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(0, -236, 18 + k * 13, k * 1.1, k * 1.1 + 4.2); ctx.stroke(); }
+    ctx.restore();
+    // bijou or sur le chignon
+    ctx.save(); ctx.strokeStyle = PAL.gold; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, -236, 80, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); ctx.restore();
+    circ(ctx, 0, -318, 12, PAL.goldL);
+    // deux tresses fines le long du visage
+    for (const s of [-1, 1]) {
+      ctx.save(); ctx.strokeStyle = PAL.hair; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      const sw = 10 * Math.sin(sway * 3 + s);
+      ctx.beginPath(); ctx.moveTo(s * 98, -50); ctx.quadraticCurveTo(s * 118, 60, s * 108 + sw, 170); ctx.stroke(); ctx.restore();
+      rr(ctx, s * 108 + sw - 9, 160, 18, 24, 6); ctx.fillStyle = PAL.gold; ctx.fill();
+    }
+  } else if (hair === 'defait') {
+    // cheveux défaits : touffes irrégulières, quelques vieilles tresses défaites qui pendent
+    const puffs = [[-104, -96, 64], [-46, -150, 70], [26, -160, 72], [94, -112, 66], [124, -30, 52], [-128, -24, 54], [50, -196, 44], [-20, -196, 46]];
+    puffs.forEach(([x, y, r], i) => circ(ctx, x + 5 * Math.sin(sway * 3 + i), y, r, i % 3 ? PAL.hair : PAL.hairHi));
+    ctx.save(); ctx.strokeStyle = PAL.hair; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    [[-140, -60, -176, 40], [150, -70, 182, 30], [-60, -220, -86, -262], [70, -214, 96, -250]].forEach(([a, b, c, d], i) => {
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.quadraticCurveTo((a + c) / 2 + 14 * Math.sin(sway * 4 + i), (b + d) / 2, c, d); ctx.stroke();
+    });
+    ctx.restore();
+  } else {
+    // bonnet de satin rose (derrière)
+    ctx.beginPath(); ctx.ellipse(0, -120, 150, 132, 0, 0, TAU); ctx.fillStyle = COL.rose; ctx.fill();
+    ctx.save(); ctx.globalAlpha = 0.35; ell(ctx, -50, -190, 60, 26, COL.roseL, -0.4); ctx.restore();
+  }
+
+  face(ctx, sk, P, 'clarisse');
+
+  if (hair === 'bonnet') {
+    // bord froncé du bonnet sur le front
+    ctx.beginPath(); ctx.moveTo(-122, -40);
+    for (let i = 0; i <= 12; i++) { const a = Math.PI + (i / 12) * Math.PI, x = Math.cos(a) * 124, y = -40 + Math.sin(a) * 96; ctx.lineTo(x, y + (i % 2 ? -10 : 0)); }
+    ctx.quadraticCurveTo(0, -108, -122, -40); ctx.closePath(); ctx.fillStyle = COL.roseD; ctx.fill();
+  } else if (hair === 'defait') {
+    [[-66, -126, 42], [-14, -138, 46], [40, -134, 44], [82, -110, 36]].forEach(([x, y, r]) => circ(ctx, x, y, r, PAL.hair));
+  } else {
+    // lisière nette, raies tirées vers l'arrière
+    ctx.beginPath(); ctx.moveTo(-100, -70); ctx.quadraticCurveTo(-90, -150, 0, -156); ctx.quadraticCurveTo(90, -150, 100, -70); ctx.quadraticCurveTo(60, -118, 0, -122); ctx.quadraticCurveTo(-60, -118, -100, -70); ctx.fillStyle = PAL.hair; ctx.fill();
+    ctx.save(); ctx.strokeStyle = PAL.hairHi; ctx.lineWidth = 3;
+    for (const x of [-60, -20, 20, 60]) { ctx.beginPath(); ctx.moveTo(x, -120); ctx.lineTo(x * 0.3, -180); ctx.stroke(); }
+    ctx.restore();
+  }
+  // boucles : petites perles, grandes créoles le jour du mariage
+  if (hair === 'chignon') {
+    ctx.save(); ctx.strokeStyle = PAL.gold; ctx.lineWidth = 6; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 100, 80, 26, 0, TAU); ctx.stroke(); } ctx.restore();
+  } else { circ(ctx, -98, 50, 6, PAL.white); circ(ctx, 98, 50, 6, PAL.white); }
+  ctx.restore();
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- TATA ODILE
+export function drawTata(ctx, P = {}) {
+  const sk = SKIN2.tata, { tilt = 0, breathe = 0 } = P;
+  ctx.save();
+  ctx.translate(0, 4 * breathe);
+  neck(ctx, sk);
+  ctx.save(); ctx.rotate(tilt);
+  // grand foulard (attaché haut, plis en éventail)
+  const pleats = [[-150, -150, -0.7], [-90, -250, -0.35], [0, -280, 0], [90, -250, 0.35], [150, -150, 0.7]];
+  pleats.forEach(([x, y, r], i) => {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(r);
+    ctx.beginPath(); ctx.ellipse(0, 0, 70, 120, 0, 0, TAU); ctx.fillStyle = i % 2 ? COL.violetD : COL.violet; ctx.fill();
+    ctx.strokeStyle = PAL.gold; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(0, 0, 50, 100, 0, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+    ctx.restore();
+  });
+  ctx.beginPath(); ctx.ellipse(0, -100, 130, 100, 0, Math.PI, TAU); ctx.fillStyle = COL.violet; ctx.fill();
+  face(ctx, sk, P, 'tata');
+  // bandeau du foulard sur le front
+  ctx.beginPath(); ctx.moveTo(-118, -50); ctx.quadraticCurveTo(0, -150, 118, -50); ctx.quadraticCurveTo(0, -112, -118, -50); ctx.fillStyle = COL.violetD; ctx.fill();
+  ctx.save(); ctx.strokeStyle = PAL.gold; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-100, -64); ctx.quadraticCurveTo(0, -128, 100, -64); ctx.stroke(); ctx.restore();
+  // lunettes
+  ctx.save(); ctx.strokeStyle = PAL.goldD; ctx.lineWidth = 6;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * 40, 2, 30, 26, 0, 0, TAU); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(-10, -2); ctx.quadraticCurveTo(0, -8, 10, -2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-70, -4); ctx.lineTo(-98, -10); ctx.moveTo(70, -4); ctx.lineTo(98, -10); ctx.stroke();
+  ctx.restore();
+  // grosses boucles d'oreilles
+  for (const s of [-1, 1]) { circ(ctx, s * 100, 56, 10, PAL.gold); rr(ctx, s * 100 - 12, 62, 24, 40, 10); ctx.fillStyle = PAL.goldL; ctx.fill(); }
+  ctx.restore();
+  ctx.restore();
+}
