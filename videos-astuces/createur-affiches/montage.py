@@ -1,5 +1,5 @@
 # Montage « Épisode 2 : Créateur d'affiches » (série « 1 idée de business », Jumota Agency).
-# Vidéo face caméra 9:16, voix accélérée x1,15 et débruitée, musique en fond abaissée sous la voix.
+# Vidéo face caméra 9:16, voix accélérée x1,2 et débruitée (bruit de fond enlevé), sortie 4K, musique en fond abaissée sous la voix.
 # Textes à l'écran calés sur les mots de la voix (minutage mesuré par reconnaissance vocale).
 # Même style que l'épisode 1 (videos-astuces/pdf-mobile-money) : cartes blanches, Instrument Sans/Serif, orange.
 # Usage : python3 montage.py <video_source.mp4> [aperçu : t1 t2 ...]
@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ICI = os.path.dirname(os.path.abspath(__file__))
 SRC = sys.argv[1]
 OUT = f"{ICI}/livrable"; os.makedirs(OUT, exist_ok=True)
-W, H, FPS, VIT = 1080, 1920, 30, 1.15
+W, H, FPS, VIT = 1080, 1920, 30, 1.2
+W4, H4 = 2160, 3840                       # sortie 4K (les images sont composées en 1080 puis agrandies)
 FD = "/mnt/skills/examples/canvas-design/canvas-fonts/"
 def F(n, s): return ImageFont.truetype(FD + n, s)
 SANS, SANSB, SERIF = "InstrumentSans-Regular.ttf", "InstrumentSans-Bold.ttf", "InstrumentSerif-Italic.ttf"
@@ -196,7 +197,7 @@ def image(frame, t):
     return im.convert("RGB")
 
 def lecteur():
-    """Images de la vidéo source, accélérées x1,15, en 1080x1920, lues en flux (pas de fichiers)."""
+    """Images de la vidéo source, accélérées x1,2, en 1080x1920, lues en flux (pas de fichiers)."""
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-i", SRC, "-vf", f"setpts=PTS/{VIT},fps={FPS},scale={W}:{H}:flags=lanczos",
                           "-t", f"{DUREE}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
     n = W * H * 3
@@ -215,7 +216,7 @@ if __name__ == "__main__":
         sys.exit()
     tmpv = f"{ICI}/tmp_video.mp4"
     enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-                            "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p", tmpv], stdin=subprocess.PIPE)
+                            "-vf", f"scale={W4}:{H4}:flags=lanczos", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", tmpv], stdin=subprocess.PIPE)
     for i, fr in enumerate(lecteur()):
         enc.stdin.write(image(fr, i / FPS).tobytes())
         if i % 600 == 0: print(i, flush=True)
@@ -223,10 +224,10 @@ if __name__ == "__main__":
     # Son : voix accélérée (sans changer la hauteur) et débruitée + musique en fond, abaissée sous la voix
     mus = "/home/user/github/tiktok-minute/audio/music.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmpv, "-i", SRC, "-stream_loop", "-1", "-i", mus, "-filter_complex",
-        f"[1:a]atempo={VIT},highpass=f=80,afftdn=nf=-25,aformat=channel_layouts=stereo,volume=2dB[v];[v]asplit=2[v1][vs];"
+        f"[1:a]atempo={VIT},highpass=f=90,lowpass=f=12000,afftdn=nr=20:nf=-30:tn=1,anlmdn=s=0.0008,aformat=channel_layouts=stereo,volume=2dB[v];[v]asplit=2[v1][vs];"
         f"[2:a]atrim=0:{DUREE},volume=-19dB,afade=t=in:d=0.4,afade=t=out:st={DUREE - 1.5}:d=1.5[m];"
         f"[m][vs]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=300[md];"
         f"[v1][md]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]",
         "-map", "0:v", "-map", "[a]", "-t", f"{DUREE}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-        f"{OUT}/episode-2-createur-affiches.mp4"], check=True)
+        f"{OUT}/episode-2-createur-affiches-4k.mp4"], check=True)
     os.remove(tmpv); print("ok", DUREE)
