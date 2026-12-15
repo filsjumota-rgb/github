@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Display;src:url(fonts/display.woff2)}@font-face{font-family:UI;src:url(fonts/ui.woff2)}
+body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {drawFull,POSE} from './body.js';
+await document.fonts.load('800 40px Display');await document.fonts.load('600 30px UI');
+const c=document.getElementById('c'),x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#0f5a3a');g.addColorStop(1,'#0a3f28');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+// bandeau tressé
+for(const y of [0,1830]){x.fillStyle='#0f5a3a';x.fillRect(0,y,1080,90);x.fillStyle='#f2b230';for(let i=-1;i<14;i++){x.beginPath();x.moveTo(i*90,y);x.lineTo(i*90+45,y+45);x.lineTo(i*90,y+90);x.fill();x.beginPath();x.moveTo(i*90+45,y+45);x.lineTo(i*90+90,y);x.lineTo(i*90+90,y+90);x.fill();}}
+x.textAlign='center';
+x.font='800 64px Display';x.fillStyle='#ffffff';x.fillText('Le mariage, c\'est DEMAIN…',540,250);
+x.font='800 118px Display';x.fillStyle='#f2b230';x.fillText('ET MA',540,400);x.fillText('TRESSEUSE',540,520);x.fillText('M\'A ANNULÉ !',540,640);
+// avant / après
+x.fillStyle='#fcefd0';x.beginPath();x.roundRect(40,720,1000,1100,60);x.fill();
+x.save();x.translate(290,930);x.scale(0.7,0.7);drawFull(x,'clarisse',{hair:'defait',outfit:'maison',brow:-1,mouth:'o',...POSE.hair});x.restore();
+x.save();x.translate(790,930);x.scale(0.7,0.7);drawFull(x,'clarisse',{hair:'chignon',outfit:'mariage',happy:1,mouth:'grin',...POSE.joy});x.restore();
+x.fillStyle='#c0392b';x.beginPath();x.roundRect(160,1730,260,70,35);x.fill();x.fillStyle='#fff';x.font='800 44px Display';x.fillText('AVANT',290,1780);
+x.fillStyle='#f2b230';x.beginPath();x.roundRect(660,1730,260,70,35);x.fill();x.fillStyle='#13281d';x.fillText('APRÈS',790,1780);
+x.font='500 30px UI';x.fillStyle='rgba(255,255,255,.6)';x.fillText('Histoire illustrée',540,150);
+document.title='done';
+</script></body></html>

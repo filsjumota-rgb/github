@@ -8,12 +8,12 @@ const c=document.getElementById('c'),x=c.getContext('2d');
 x.fillStyle='#f6f7f2';x.fillRect(0,0,2400,1560);
 x.font='800 56px Display';x.fillStyle='#0f5a3a';x.textAlign='left';x.fillText('« Le mariage de demain » : les personnages',60,90);
 const big=[
- ['Clarisse (à la maison, bonnet)','clarisse',{hair:'bonnet',outfit:'maison',brow:-1,mouth:'worry',...POSE.hair}],
- ['Clarisse (cheveux défaits)','clarisse',{hair:'defait',outfit:'maison',brow:1,mouth:'o',...POSE.phoneUp,holdR:'phone'}],
- ['Clarisse au mariage','clarisse',{hair:'chignon',outfit:'mariage',happy:1,mouth:'grin',...POSE.joy}],
- ['Tata Odile (fâchée)','tata',{brow:-1,mouth:'talk',talk:0.8,...POSE.hips}],
- ['Tata Odile au mariage','tata',{outfit:'mariage',happy:1,mouth:'grin',...POSE.welcome}],
- ['Mireille (l\'amie)','mireille',{hair:'knotless',mouth:'smile',...POSE.phone,holdR:'phone'}],
+ ['Ngono (à la maison, bonnet)','clarisse',{hair:'bonnet',outfit:'maison',brow:-1,mouth:'worry',...POSE.hair}],
+ ['Ngono (cheveux défaits)','clarisse',{hair:'defait',outfit:'maison',brow:1,mouth:'o',...POSE.phoneUp,holdR:'phone'}],
+ ['Ngono au mariage','clarisse',{hair:'chignon',outfit:'mariage',happy:1,mouth:'grin',...POSE.joy}],
+ ['Tata Kengne (fâchée)','tata',{brow:-1,mouth:'talk',talk:0.8,...POSE.hips}],
+ ['Tata Kengne au mariage','tata',{outfit:'mariage',happy:1,mouth:'grin',...POSE.welcome}],
+ ['Abessolo (l\'amie)','mireille',{hair:'knotless',mouth:'smile',...POSE.phone,holdR:'phone'}],
  ['Aïcha (tresseuse d\'exemple)','aicha',{mouth:'grin',...POSE.braid(0.3)}],
 ];
 big.forEach(([lab,who,P],i)=>{const cx=180+i*335, cy=560;

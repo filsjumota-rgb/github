@@ -1,7 +1,7 @@
 // Nouveaux personnages du film « Le mariage de demain » (têtes ; le corps vient de body.js).
-//   Clarisse : l'héroïne. hair: 'bonnet' (bonnet de satin rose, à la maison) | 'defait' (cheveux défaits)
+//   Ngono : l'héroïne. hair: 'bonnet' (bonnet de satin rose, à la maison) | 'defait' (cheveux défaits)
 //              | 'chignon' (tresses relevées en chignon, perles dorées : le jour du mariage).
-//   Tata Odile : la tante. Grand foulard violet et or, lunettes, kaba.
+//   Tata Kengne : la tante. Grand foulard violet et or, lunettes, kaba.
 // Mêmes unités et mêmes paramètres P que chars.js (ligne des yeux y = 0).
 import { PAL, face, ell, circ, rr } from './chars.js';
 
