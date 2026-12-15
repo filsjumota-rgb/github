@@ -175,7 +175,7 @@ function phoneObj(ctx, x, y, rot = 0) {
   rrect(ctx, -27, -50, 54, 98, 8); ctx.fillStyle = C.green; ctx.fill();
   ctx.restore();
 }
-function tag(ctx, u) { text(ctx, 'Histoire illustrée', W - 40, H - 120, font(28, 500, UI), 'rgba(19,40,29,.55)', 'right'); }
+function tag(ctx, u) {}
 
 // ---- décors
 function bedroom(ctx, u) {
@@ -323,7 +323,6 @@ function s9(ctx, u, IMG) {
     person(ctx, fn, x, cy + 40, 0.42, { ...P, blink: blinkAt(u, 29) }); ctx.restore();
     ctx.save(); ctx.lineWidth = 7; ctx.strokeStyle = C.gold; ctx.beginPath(); ctx.arc(x, cy, r, 0, M.TAU); ctx.stroke(); ctx.restore();
   }
-  text(ctx, 'Histoire illustrée', W / 2, 140, font(30, 500, UI), C.mute, 'center');
   ctx.restore();
 }
 
