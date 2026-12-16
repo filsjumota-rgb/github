@@ -32,3 +32,4 @@ out/tiktok-mariage/video_*.mp4
 out/tiktok-mariage/hits.json
 out/tiktok-mariage/final*.mp4
 out/tiktok-noel/
+tiktok-noel/audio/*.wav
