@@ -46,6 +46,18 @@ const fmtNote = (n) => n.toFixed(1).replace(".", LANG === "en" ? "." : ",");
 const minPrix = (p) => { const v = p.styles.map(s => s.prix).filter(x => x > 0); return v.length ? Math.min(...v) : null; };
 function toast(msg) { const box = $("toast"); box.textContent = t(msg); box.hidden = false; clearTimeout(toast.timer); toast.timer = setTimeout(() => (box.hidden = true), 2800); }
 function notice(box, text, kind) { box.replaceChildren(text ? el("div", { class: "notice" + (kind ? " " + kind : ""), text }) : ""); }
+
+// Mode administrateur : sur le téléphone de l'administrateur, ses visites et clics ne sont pas comptés
+// dans les statistiques des tresseuses. On l'active une fois par navigateur avec ?admin=oui (?admin=non pour l'enlever).
+const ADMIN = (() => {
+  try {
+    const q = new URLSearchParams(location.search).get("admin");
+    if (q === "oui") localStorage.setItem("admin-sans-stats", "1");
+    if (q === "non") localStorage.removeItem("admin-sans-stats");
+    if (q) history.replaceState(null, "", location.pathname + location.hash);
+    return localStorage.getItem("admin-sans-stats") === "1";
+  } catch { return false; }
+})();
 async function copy(text, fallbackNode) {
   try { await navigator.clipboard.writeText(text); toast("Copié"); }
   catch { if (fallbackNode) { const r = document.createRange(); r.selectNodeContents(fallbackNode); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } toast("Sélectionné, copiez-le"); }
@@ -340,13 +352,15 @@ async function renderDetail(id) {
     }
   });
   const ownProfile = !!(me && me.id === p.id);
-  // Une visite comptée par profil et par session ; jamais sur son propre profil
-  if (!ownProfile) {
+  const sansStats = ownProfile || ADMIN;
+  // Une visite comptée par profil et par session ; jamais sur son propre profil ni en mode administrateur
+  if (!sansStats) {
     let seen = false;
     try { seen = !!sessionStorage.getItem("vu-" + p.id); sessionStorage.setItem("vu-" + p.id, "1"); } catch {}
     if (!seen) api.track(p.id, "vue");
   }
-  const trackClick = (type) => () => { if (!ownProfile) api.track(p.id, type); };
+  const trackClick = (type) => () => { if (!sansStats) api.track(p.id, type); };
+  if (ADMIN && !ownProfile) toast("Mode administrateur : visite non comptée");
 
   box.replaceChildren(el("div", { class: "detail" },
     el("a", { class: "back", href: "#", text: t("← Toutes les tresseuses") }),
