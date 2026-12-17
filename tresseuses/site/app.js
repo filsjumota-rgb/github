@@ -304,8 +304,38 @@ $("hero-find").onclick = (e) => {
   $("cats").scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
+/* ---------- Photos qui défilent dans la grande couverture verte ----------
+// Les vraies réalisations des tresseuses inscrites (une photo par tresseuse, Premium d'abord),
+// en fondu toutes les 4,5 s, sous un voile vert pour que le texte reste lisible.
+// Un petit lien en bas indique à qui est la coiffure et ouvre son profil. */
+let carrouselMinuterie = null;
+function heroCarrousel(liste) {
+  const box = $("hero-bg"), leg = $("hero-legende");
+  const choix = liste.filter(p => p.photos.length).sort((a, b) => b.premium - a.premium).slice(0, 10);
+  clearInterval(carrouselMinuterie);
+  if (!choix.length) { box.replaceChildren(); leg.hidden = true; return; }
+  const imgs = choix.map((p, i) => el("img", { src: api.photoUrl(p.photos[0]), alt: "", loading: i ? "lazy" : "eager", decoding: "async", class: i ? "" : "on" }));
+  box.replaceChildren(...imgs);
+  let i = 0;
+  const montrer = () => {
+    const p = choix[i];
+    leg.hidden = false;
+    leg.href = "#t/" + encodeURIComponent(p.id);
+    leg.replaceChildren(t("Réalisation de {nom}", { nom: p.nom }) + (p.ville ? " · " + tCity(p.ville) : "") + " →");
+  };
+  montrer();
+  if (choix.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  carrouselMinuterie = setInterval(() => {
+    if (document.hidden) return;
+    imgs[i].classList.remove("on");
+    i = (i + 1) % imgs.length;
+    imgs[i].classList.add("on");
+    montrer();
+  }, 4500);
+}
+
 async function loadList() {
-  try { all = (await api.list()).map(clean).filter(Boolean); renderList(); }
+  try { all = (await api.list()).map(clean).filter(Boolean); renderList(); heroCarrousel(all); }
   catch { $("list").replaceChildren(el("div", { class: "empty" }, el("strong", { text: t("Impossible de charger l'annuaire") }), el("span", { text: t("Vérifiez votre connexion internet puis rechargez la page.") }))); }
 }
 
