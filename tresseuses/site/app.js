@@ -267,11 +267,12 @@ function card(p) {
 }
 
 // Styles populaires en raccourcis (un toucher = filtre sur ce style ; re-toucher = tous les styles)
-const RACCOURCIS = [["💇🏾‍♀️", "Knotless braids"], ["🧶", "Tresses collées (nattes)"], ["📦", "Box braids"], ["👧🏾", "Tresses enfants"], ["✨", "Lace frontale"], ["🌀", "Vanille (twist)"], ["👑", "Fulani braids"], ["🔒", "Locks (pose / entretien)"]];
+// Styles populaires en raccourcis (un toucher = filtre sur ce style ; re-toucher = tous les styles)
+const RACCOURCIS = ["Knotless braids", "Tresses collées (nattes)", "Box braids", "Tresses enfants", "Lace frontale", "Vanille (twist)", "Fulani braids", "Locks (pose / entretien)"];
 function renderCats() {
   const s = $("f-style").value;
-  $("cats").replaceChildren(...RACCOURCIS.map(([ic, nom]) => el("button", { type: "button", class: "cat" + (s === nom ? " on" : ""), "aria-pressed": String(s === nom),
-    onclick: () => { $("f-style").value = s === nom ? "" : nom; renderList(); } }, el("i", { "aria-hidden": "true", text: ic }), el("span", { text: tStyle(nom) }))));
+  $("cats").replaceChildren(...RACCOURCIS.map((nom) => el("button", { type: "button", class: "cat" + (s === nom ? " on" : ""), "aria-pressed": String(s === nom),
+    onclick: () => { $("f-style").value = s === nom ? "" : nom; renderList(); }, text: tStyle(nom) })));
 }
 function renderList() {
   renderCats();

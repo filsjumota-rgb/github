@@ -303,3 +303,25 @@ body:has(.hero3) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .hero3 .lang-btn { color: #fff; }
   .duo-cl { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.4); }
 }
+
+/* Jaune adouci (demande de Raphaël : le jaune vif était trop agressif) */
+.duo-tr { background: #fdf1d3; color: #0f5a3a; box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+.offre { background: var(--gold-soft); color: var(--ink); border: 1px solid rgba(232,163,23,.45); border-left: 5px solid var(--gold); }
+.install { border: 1.5px solid rgba(232,163,23,.55); }
+.tab-tr i, .tab-tr[aria-current="page"] i { background: var(--gold-soft); }
+.tab-tr[aria-current="page"] i { box-shadow: 0 0 0 2px var(--gold); }
+@media (prefers-color-scheme: dark) {
+  .duo-tr { background: #fdf1d3; color: #0f5a3a; }
+  .offre { color: var(--ink); }
+  .offre .btn.primary { background: var(--green); color: var(--green-ink); }
+}
+
+/* Raccourcis de styles : pastilles texte sobres (sans dessins) */
+.cats { padding: 16px 0 2px; gap: 8px; }
+.cat { width: auto; display: inline-flex; align-items: center; padding: 9px 15px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); font: 600 13.5px/1 var(--body); color: var(--ink); white-space: nowrap; box-shadow: none; }
+.cat.on { background: var(--green); border-color: var(--green); color: var(--green-ink); }
+/* Icônes au trait (menu, boutons du haut) */
+.tab i, .duo a i { display: grid; place-items: center; }
+.tab i { height: 30px; }
+.duo a i svg { width: 24px; height: 24px; }
+.install .btn svg { margin-right: 2px; }
