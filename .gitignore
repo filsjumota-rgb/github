@@ -27,3 +27,11 @@ out/tiktok-minute/
 tiktok-minute/audio/*.wav
 actu-ia/gemini4/livrable/*-4k.mp4
 actu-ia/traduit/livrable/*-4k.mp4
+out/tiktok-mariage/*/
+out/tiktok-mariage/video_*.mp4
+out/tiktok-mariage/hits.json
+out/tiktok-mariage/final*.mp4
+out/tiktok-noel/
+tiktok-noel/audio/*.wav
+out/tiktok-pub-site/
+tiktok-pub-site/audio/*.wav
