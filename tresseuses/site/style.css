@@ -297,3 +297,9 @@ body:has(.hero3) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .offre { flex-wrap: wrap; }
 .offre > span { flex: 1 1 210px; }
 @media (max-width: 640px) { .offre .btn.primary { flex: 1 1 100%; } }
+/* Mode sombre : l'en-tête garde le vert profond et le texte blanc */
+@media (prefers-color-scheme: dark) {
+  .hero3 { background: #0f5a3a; color: #fff; }
+  .hero3 .lang-btn { color: #fff; }
+  .duo-cl { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.4); }
+}
