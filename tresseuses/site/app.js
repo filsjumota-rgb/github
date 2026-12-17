@@ -674,7 +674,7 @@ async function renderNotif(proposer) {
   }
   prendreCle().catch(() => {});
   body.replaceChildren(el("p", { text: t("Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.") }),
-    bouton("🔔 Activer les notifications", (b) => activerNotifs(b)));
+    (() => { const b = bouton("Activer les notifications", (x) => activerNotifs(x)); b.prepend(el("span", { class: "cloche", "aria-hidden": "true", text: "🔔" })); return b; })());
   if (proposer) ouvrirModal(false);
 }
 
