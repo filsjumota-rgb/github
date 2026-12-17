@@ -315,3 +315,13 @@ body:has(.hero3) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .offre { color: var(--ink); }
   .offre .btn.primary { background: var(--green); color: var(--green-ink); }
 }
+
+/* Raccourcis de styles : pastilles texte sobres (sans dessins) */
+.cats { padding: 16px 0 2px; gap: 8px; }
+.cat { width: auto; display: inline-flex; align-items: center; padding: 9px 15px; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface); font: 600 13.5px/1 var(--body); color: var(--ink); white-space: nowrap; box-shadow: none; }
+.cat.on { background: var(--green); border-color: var(--green); color: var(--green-ink); }
+/* Icônes au trait (menu, boutons du haut) */
+.tab i, .duo a i { display: grid; place-items: center; }
+.tab i { height: 30px; }
+.duo a i svg { width: 24px; height: 24px; }
+.install .btn svg { margin-right: 2px; }
