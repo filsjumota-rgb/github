@@ -128,6 +128,7 @@ const I18N_EN = {
   "Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.": "Get notified on this phone when a client views your profile, taps “WhatsApp” or calls you.",
   "🔔 Activer les notifications": "🔔 Turn on notifications",
   "Activer les notifications": "Turn on notifications",
+  "Mode administrateur : vos visites ne sont pas comptées": "Admin mode: your visits are not counted",
   "30 derniers jours. Partagez votre lien sur votre statut WhatsApp pour faire monter ces chiffres.":
     "Last 30 days. Share your link on your WhatsApp status to grow these numbers.",
   "Votre profil": "Your profile",

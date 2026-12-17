@@ -58,6 +58,12 @@ const ADMIN = (() => {
     return localStorage.getItem("admin-sans-stats") === "1";
   } catch { return false; }
 })();
+// Badge permanent « 👁️ Admin » en haut de l'écran, seulement dans le navigateur où le mode est activé
+if (ADMIN) {
+  const badge = () => document.body.append(el("button", { class: "admin-badge", type: "button", "aria-label": t("Mode administrateur : vos visites ne sont pas comptées"),
+    text: "👁️ Admin", onclick: () => toast("Mode administrateur : vos visites ne sont pas comptées") }));
+  document.body ? badge() : addEventListener("DOMContentLoaded", badge);
+}
 async function copy(text, fallbackNode) {
   try { await navigator.clipboard.writeText(text); toast("Copié"); }
   catch { if (fallbackNode) { const r = document.createRange(); r.selectNodeContents(fallbackNode); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } toast("Sélectionné, copiez-le"); }
