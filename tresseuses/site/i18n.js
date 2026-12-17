@@ -4,6 +4,22 @@
 // Les textes saisis par les tresseuses (présentation, disponibilités…) ne sont pas traduits.
 
 const I18N_EN = {
+  "Trouvez votre tresseuse pro près de chez vous": "Find your pro braider near you",
+  "Photos, prix et avis. Puis écrivez-lui directement sur WhatsApp.": "Photos, prices and reviews. Then message her directly on WhatsApp.",
+  "Je cherche": "I'm looking",
+  "une tresseuse": "for a braider",
+  "Inscription gratuite": "Free sign-up",
+  "Chercher une tresseuse": "Find a braider",
+  "Styles populaires": "Popular styles",
+  "Menu": "Menu",
+  "📲 Installer": "📲 Install",
+  "Installez l'application": "Install the app",
+  "Votre profil et vos notifications en un clic": "Your profile and notifications in one tap",
+  "Trouvez une tresseuse en un clic": "Find a braider in one tap",
+  "Vous êtes tresseuse pro\u00a0?": "Are you a pro braider?",
+  "Inscription gratuite.": "Free sign-up.",
+  "Inscription gratuite. Les clientes vous écrivent directement sur WhatsApp.": "Free sign-up. Clients message you directly on WhatsApp.",
+  "Voir et contacter": "View & contact",
   // Page (textes fixes du HTML)
   "Trouvez une tresseuse près de chez vous, voyez ses réalisations, ses prix et ses avis, puis écrivez-lui sur WhatsApp.":
     "Find a braider near you, see her work, prices and reviews, then message her on WhatsApp.",

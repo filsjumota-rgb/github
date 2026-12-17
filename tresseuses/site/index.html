@@ -29,44 +29,43 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero">
+<header class="hero hero3">
   <div class="wrap">
-    <button class="lang-btn" id="lang-btn" type="button" aria-label="English version">EN</button>
-    <a class="brand" href="#"><img class="logo" src="logo.svg" alt="" width="52" height="52"><span>Tresseuses du Cameroun</span></a>
-    <p>Trouvez une tresseuse près de chez vous, voyez ses réalisations, ses prix et ses avis, puis écrivez-lui sur WhatsApp.</p>
+    <div class="h3-top">
+      <a class="brand" href="#"><img class="logo" src="logo.svg" alt="" width="52" height="52"><span>Tresseuses du Cameroun</span></a>
+      <button class="lang-btn" id="lang-btn" type="button" aria-label="English version">EN</button>
+    </div>
+    <h1 class="h3-titre">Trouvez votre tresseuse pro près de chez vous</h1>
+    <p>Photos, prix et avis. Puis écrivez-lui directement sur WhatsApp.</p>
+    <div class="duo">
+      <a class="duo-cl" href="#" id="hero-find"><i aria-hidden="true">🔍</i><span>Je cherche<small>une tresseuse</small></span></a>
+      <a class="duo-tr" href="#espace"><i aria-hidden="true">✂️</i><span>Je suis tresseuse<small>Inscription gratuite</small></span></a>
+    </div>
   </div>
 </header>
-<div class="braid" aria-hidden="true"></div>
 
 <div class="wrap">
   <div id="demo-banner" class="notice" hidden>Mode démonstration : les profils affichés sont des exemples et rien n'est enregistré. Renseignez <code>config.js</code> pour passer en ligne.</div>
-  <div id="offre" class="offre" hidden></div>
   <div id="install" class="install" hidden>
-    <img src="icon-192.png" alt="" width="40" height="40">
+    <img src="icon-192.png" alt="" width="44" height="44">
     <span id="install-txt">Installez l'application : c'est gratuit.</span>
-    <button type="button" class="btn primary" id="install-btn">Installer</button>
+    <button type="button" class="btn primary" id="install-btn">📲 Installer</button>
     <button type="button" class="install-x" id="install-x" aria-label="Fermer">×</button>
   </div>
   <div id="install-aide" class="install-aide" hidden></div>
-  <nav class="tabs">
-    <a class="tab" id="nav-find" href="#">Trouver une tresseuse</a>
-    <a class="tab" id="nav-me" href="#espace">Je suis tresseuse</a>
-    <a class="tab" id="nav-aide" href="#aide">Aide</a>
+  <div id="offre" class="offre" hidden></div>
+  <nav class="tabs" aria-label="Menu">
+    <a class="tab" id="nav-find" href="#"><i aria-hidden="true">🏠</i><span>Trouver une tresseuse</span></a>
+    <a class="tab tab-tr" id="nav-me" href="#espace"><i aria-hidden="true">✂️</i><span>Je suis tresseuse</span></a>
+    <a class="tab" id="nav-aide" href="#aide"><i aria-hidden="true">❓</i><span>Aide</span></a>
   </nav>
 </div>
 
 <main class="wrap">
   <!-- Liste -->
   <section id="view-list">
-    <div class="etapes" aria-label="Comment ça marche">
-      <h2>Comment ça marche ?</h2>
-      <ol>
-        <li><strong>Cherchez</strong> <span>Choisissez votre ville et le style voulu.</span></li>
-        <li><strong>Comparez</strong> <span>Photos, prix et avis de chaque tresseuse.</span></li>
-        <li><strong>Écrivez-lui</strong> <span>Directement sur WhatsApp, sans intermédiaire ni commission.</span></li>
-      </ol>
-      <p class="etapes-pied">C'est gratuit, sans compte. <a href="#aide">Une question ? Voir l'aide</a></p>
-    </div>
+    <div class="cats" id="cats" aria-label="Styles populaires"></div>
+    <h2 class="liste-titre">Chercher une tresseuse</h2>
     <div class="filters">
       <label>Ville <select id="f-ville"><option value="">Toutes les villes</option></select></label>
       <label>Style <select id="f-style"><option value="">Tous les styles</option></select></label>
@@ -82,6 +81,15 @@
     </div>
     <div class="count" id="count" aria-live="polite"></div>
     <div class="grid" id="list"><div class="empty"><strong>Chargement des tresseuses…</strong></div></div>
+    <div class="etapes" aria-label="Comment ça marche">
+      <h2>Comment ça marche ?</h2>
+      <ol>
+        <li><strong>Cherchez</strong> <span>Choisissez votre ville et le style voulu.</span></li>
+        <li><strong>Comparez</strong> <span>Photos, prix et avis de chaque tresseuse.</span></li>
+        <li><strong>Écrivez-lui</strong> <span>Directement sur WhatsApp, sans intermédiaire ni commission.</span></li>
+      </ol>
+      <p class="etapes-pied">C'est gratuit, sans compte. <a href="#aide">Une question ? Voir l'aide</a></p>
+    </div>
   </section>
 
   <!-- Fiche détaillée -->

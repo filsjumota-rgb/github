@@ -221,3 +221,79 @@ legend { font: 700 16px var(--display); padding: 0 6px; }
 
 /* Badge « 👁️ Admin » : visible seulement dans le navigateur de l'administrateur (?admin=oui) */
 .admin-badge { position: fixed; top: calc(2px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 30; background: var(--red); color: #fff; border: 2px solid #fff; border-radius: 999px; padding: 2px 10px; font: 700 12px/1.2 var(--body); box-shadow: 0 2px 8px rgba(0,0,0,.25); cursor: pointer; }
+
+/* ===== Style 3 « Application » (accueil) ===== */
+body:has(.hero3) { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.hero3 { border-radius: 0 0 28px 28px; padding-top: calc(env(safe-area-inset-top) + 16px); }
+.hero3 .wrap { padding-block: 0 20px; gap: 10px; }
+.h3-top { display: flex; align-items: center; gap: 10px; }
+.hero3 .brand { padding-right: 0; font-size: 20px; gap: 10px; min-width: 0; }
+.hero3 .brand .logo { width: 40px; box-shadow: 0 0 0 2px var(--gold); }
+.hero3 .lang-btn { position: static; margin-left: auto; flex: none; }
+.h3-titre { font: 800 clamp(27px, 7.4vw, 44px) / 1.08 var(--display); margin: 6px 0 0; letter-spacing: -0.01em; text-wrap: balance; }
+.hero3 p { font-size: 14.5px; opacity: .88; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; max-width: 560px; }
+.duo a { border-radius: 16px; padding: 12px 10px; font: 700 14.5px/1.2 var(--body); display: flex; align-items: center; gap: 8px; text-decoration: none; min-width: 0; }
+.duo a i { font-style: normal; font-size: 22px; flex: none; }
+.duo small { display: block; font-weight: 500; font-size: 12px; opacity: .85; margin-top: 2px; }
+.duo-cl { background: rgba(255,255,255,.12); color: var(--green-ink); border: 1.5px solid rgba(255,255,255,.4); }
+.duo-tr { background: #f2b230; color: #18231c; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+@media (prefers-color-scheme: dark) { .duo-cl { background: rgba(0,0,0,.12); border-color: rgba(0,0,0,.25); } }
+
+/* Bandeau « Installez l'application » : carte blanche bord or */
+.install { margin-top: 14px; padding: 12px 12px; border: 2px solid var(--gold); border-radius: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
+.install img { border-radius: 12px; }
+.install span { display: grid; gap: 1px; line-height: 1.25; }
+.install span b { font: 700 16px var(--display); }
+.install span small { font-size: 12.5px; color: var(--muted); }
+.install .btn.primary { background: var(--green); color: var(--green-ink); border-radius: 12px; font-weight: 700; }
+
+/* Bandeau tresseuses (jaune) */
+.offre { background: linear-gradient(120deg, #f2b230, #f7cd6a); border: 0; border-radius: 18px; padding: 14px 16px; color: #18231c; flex-wrap: nowrap; }
+.offre strong { display: block; font-size: 17px; margin-bottom: 2px; }
+.offre .btn.primary { background: var(--green); color: #fff; border-radius: 12px; white-space: nowrap; flex: none; }
+@media (prefers-color-scheme: dark) { .offre .btn.primary { background: #0f5a3a; } }
+
+/* Menu fixe en bas de l'écran */
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; margin: 0; padding: 8px max(8px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.06); display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; flex-wrap: nowrap; }
+.tab { border: 0; background: none; border-radius: 12px; padding: 4px 2px; display: grid; justify-items: center; gap: 2px; font: 600 11.5px/1.2 var(--body); color: var(--muted); text-align: center; }
+.tab i { font-style: normal; font-size: 21px; line-height: 30px; width: 48px; border-radius: 12px; }
+.tab[aria-current="page"] { background: none; color: var(--green); border: 0; }
+.tab[aria-current="page"] i { background: var(--gold-soft); }
+.tab-tr i { background: #f2b230; }
+.tab-tr, .tab-tr[aria-current="page"] { color: var(--ink); }
+.tab-tr[aria-current="page"] i { background: #f2b230; box-shadow: 0 0 0 2px var(--green); }
+.toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+
+/* Styles populaires */
+.cats { display: flex; gap: 8px; overflow-x: auto; padding: 16px 0 4px; scroll-margin-top: 10px; scrollbar-width: none; }
+.cats::-webkit-scrollbar { display: none; }
+.cat { flex: none; width: 82px; display: grid; justify-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer; font: 600 11.5px/1.2 var(--body); color: var(--ink); text-align: center; }
+.cat i { font-style: normal; font-size: 26px; display: grid; place-items: center; width: 64px; height: 60px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 18px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.cat.on i { border-color: var(--green); background: var(--gold-soft); box-shadow: 0 0 0 2px var(--green); }
+.cat.on { color: var(--green); }
+.liste-titre { font: 800 20px var(--display); margin: 14px 0 0; }
+.filters { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 14px; margin-top: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.04); }
+
+/* Cartes : photo carrée, badge Premium sur la photo */
+.card { border-radius: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+.cover-box { position: relative; }
+.tag.sur-photo { position: absolute; top: 8px; left: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.etapes { margin: 4px 0 28px; }
+@media (max-width: 640px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card .cover { aspect-ratio: 1; }
+  .card .body { padding: 10px 11px 12px; gap: 5px; }
+  .card .name { font-size: 15.5px; }
+  .card .where, .card .rating { font-size: 12px; }
+  .card .stars { font-size: 12px; letter-spacing: 0; }
+  .card .tags .tag:not(.home) { display: none; }
+  .card .tags:not(:has(.home)) { display: none; }
+  .card .from { font-size: 13px; color: var(--green); }
+  .card .card-cta { padding: 8px 6px; font-size: 13px; border-radius: 10px; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .full, .filters .check { grid-column: 1 / -1; }
+}
+.offre { flex-wrap: wrap; }
+.offre > span { flex: 1 1 210px; }
+@media (max-width: 640px) { .offre .btn.primary { flex: 1 1 100%; } }
