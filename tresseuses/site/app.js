@@ -248,24 +248,33 @@ function card(p) {
   const initials = p.nom.replace(/^Exemple – /, "").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const min = minPrix(p);
   return el("a", { class: "card", href: "#t/" + encodeURIComponent(p.id) },
-    p.photos[0] ? el("img", { class: "cover", src: api.photoUrl(p.photos[0]), alt: t("Réalisation de {nom}", { nom: p.nom }), loading: "lazy" })
-                : el("div", { class: "cover none", "aria-hidden": "true", text: initials }),
+    el("div", { class: "cover-box" },
+      p.photos[0] ? el("img", { class: "cover", src: api.photoUrl(p.photos[0]), alt: t("Réalisation de {nom}", { nom: p.nom }), loading: "lazy" })
+                  : el("div", { class: "cover none", "aria-hidden": "true", text: initials }),
+      p.premium ? el("span", { class: "tag premium sur-photo", text: "★ Premium" }) : null),
     el("div", { class: "body" },
       el("h2", { class: "name", text: p.nom }),
       el("div", { class: "where", text: [p.quartier, tCity(p.ville)].filter(Boolean).join(", ") }),
       p.nbAvis ? el("div", { class: "rating" }, el("span", { class: "stars", text: stars(p.note) }), el("span", { text: fmtNote(p.note) + " · " + pl(p.nbAvis, "{n} avis", "{n} avis", "{n} review", "{n} reviews") }))
                : el("div", { class: "rating", text: t("Pas encore d'avis") }),
       el("div", { class: "tags" },
-        p.premium ? el("span", { class: "tag premium", text: "★ Premium" }) : null,
         p.domicile ? el("span", { class: "tag home", text: t("À domicile") }) : null,
         ...p.styles.slice(0, 3).map(s => el("span", { class: "tag", text: tStyle(s.nom) })),
         p.styles.length > 3 ? el("span", { class: "tag", text: "+" + (p.styles.length - 3) }) : null),
       min ? el("div", { class: "from", text: t("À partir de {prix}", { prix: fcfa(min) }) }) : null,
       // indique clairement que la fiche s'ouvre (toute la carte reste cliquable)
-      el("span", { class: "btn wa card-cta", "aria-hidden": "true", text: t("Voir le profil et contacter") + " →" })));
+      el("span", { class: "btn wa card-cta", "aria-hidden": "true", text: t("Voir et contacter") + " →" })));
 }
 
+// Styles populaires en raccourcis (un toucher = filtre sur ce style ; re-toucher = tous les styles)
+const RACCOURCIS = [["💇🏾‍♀️", "Knotless braids"], ["🧶", "Tresses collées (nattes)"], ["📦", "Box braids"], ["👧🏾", "Tresses enfants"], ["✨", "Lace frontale"], ["🌀", "Vanille (twist)"], ["👑", "Fulani braids"], ["🔒", "Locks (pose / entretien)"]];
+function renderCats() {
+  const s = $("f-style").value;
+  $("cats").replaceChildren(...RACCOURCIS.map(([ic, nom]) => el("button", { type: "button", class: "cat" + (s === nom ? " on" : ""), "aria-pressed": String(s === nom),
+    onclick: () => { $("f-style").value = s === nom ? "" : nom; renderList(); } }, el("i", { "aria-hidden": "true", text: ic }), el("span", { text: tStyle(nom) }))));
+}
 function renderList() {
+  renderCats();
   const v = $("f-ville").value, s = $("f-style").value, q = $("f-q").value.trim().toLowerCase(), home = $("f-home").checked, sort = $("f-sort").value;
   let list = all.filter(p => (!v || p.ville === v) && (!s || p.styles.some(x => x.nom === s)) && (!home || p.domicile) &&
     (!q || (p.nom + " " + p.quartier).toLowerCase().includes(q)));
@@ -287,6 +296,12 @@ function renderList() {
 }
 ["f-ville", "f-style", "f-home", "f-sort"].forEach(id => $(id).addEventListener("change", renderList));
 $("f-q").addEventListener("input", renderList);
+
+$("hero-find").onclick = (e) => {
+  e.preventDefault();
+  if (location.hash.length > 1) history.pushState(null, "", location.pathname + location.search), route();
+  $("cats").scrollIntoView({ behavior: "smooth", block: "start" });
+};
 
 async function loadList() {
   try { all = (await api.list()).map(clean).filter(Boolean); renderList(); }
@@ -713,10 +728,14 @@ async function loadOffre() {
   const box = $("offre");
   let n = 0;
   try { n = Number(await api.placesOffertes()) || 0; } catch { n = 0; }  // offre pas installée ou terminée
-  box.hidden = n <= 0;
-  if (n <= 0) return;
+  box.hidden = false;
+  if (n <= 0) {
+    box.replaceChildren(el("span", {}, el("strong", { text: t("Vous êtes tresseuse pro\u00a0?") }), t("Inscription gratuite. Les clientes vous écrivent directement sur WhatsApp.")),
+      el("a", { class: "btn primary", href: "#espace", text: t("Je m'inscris") }));
+    return;
+  }
   box.replaceChildren(
-    el("span", {}, el("strong", { text: t("Offre de lancement : ") }),
+    el("span", {}, el("strong", { text: t("Vous êtes tresseuse pro\u00a0?") }), t("Inscription gratuite.") + " ",
       pl(n, "1 mois et 1 semaine de Premium offerts aux premières tresseuses inscrites. Plus que {n} place\u00a0!", "1 mois et 1 semaine de Premium offerts aux premières tresseuses inscrites. Plus que {n} places\u00a0!", "1 month + 1 week of Premium free for the first braiders to sign up. Only {n} place left!", "1 month + 1 week of Premium free for the first braiders to sign up. Only {n} places left!")),
     el("a", { class: "btn primary", href: "#espace", text: t("Je m'inscris") }));
 }
@@ -886,9 +905,8 @@ function route() {
   for (const id of ["nav-find", "nav-me", "nav-aide"]) { if (id === actif) $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current"); }
   if (!detail) document.title = t("Tresseuses du Cameroun");
   // Bandeau « Installer » : un texte pour les clientes, un autre pour les tresseuses.
-  $("install-txt").textContent = meView
-    ? t("Installez l'application : votre profil et vos notifications en un clic.")
-    : t("Installez l'application : trouvez une tresseuse en un clic.");
+  $("install-txt").replaceChildren(el("b", { text: t("Installez l'application") }),
+    el("small", { text: meView ? t("Votre profil et vos notifications en un clic") : t("Trouvez une tresseuse en un clic") }));
   if (aide) { renderAide(); scrollTo(0, 0); }
   if (detail) renderDetail(detail);
   if (meView) renderMe();

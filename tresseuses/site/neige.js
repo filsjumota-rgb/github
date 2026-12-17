@@ -18,7 +18,7 @@
     '<path d="M8 40 C14 20 28 6 44 8 C52 9 57 16 58 26 C55 21 50 19 46 22 C44 30 46 36 48 40 Z" fill="#d62828"/>' +
     '<path d="M44 8 C52 9 57 16 58 26 C55 21 50 19 46 22 C45 16 44 12 44 8 Z" fill="#a4161a"/>' +
     '<rect x="3" y="37" width="50" height="12" rx="6" fill="#fbfbf8"/>' +
-    '<circle cx="58" cy="28" r="6" fill="#fbfbf8"/>' +
+    '<circle class="pompon" cx="58" cy="28" r="6" fill="#fbfbf8"/>' +
     "</svg>";
   function poserBonnet() {
     const brand = document.querySelector(".brand");
@@ -29,7 +29,14 @@
       ".brand{position:relative}" +
       ".bonnet-noel{position:absolute;left:0;top:0;pointer-events:none;" +
       "transform-origin:30% 80%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}" +
-      ".bonnet-noel svg{display:block;width:100%;height:auto}";
+      ".bonnet-noel svg{display:block;width:100%;height:auto;transform-origin:30% 85%;" +
+      "animation:bonnet-danse 2.6s ease-in-out infinite}" +
+      // Le pompon clignote comme une petite guirlande (blanc -> or -> blanc)
+      ".bonnet-noel .pompon{transform-box:fill-box;transform-origin:center;animation:pompon-brille 1.3s ease-in-out infinite}" +
+      "@keyframes bonnet-danse{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}30%{transform:rotate(7deg)}" +
+      "45%{transform:rotate(-4deg)}60%{transform:rotate(2deg)}70%{transform:rotate(0)}}" +
+      "@keyframes pompon-brille{0%,100%{fill:#fbfbf8;transform:scale(1)}50%{fill:#ffd447;transform:scale(1.25)}}" +
+      "@media (prefers-reduced-motion:reduce){.bonnet-noel svg,.bonnet-noel .pompon{animation:none}}";
     document.head.appendChild(style);
     const b = document.createElement("span");
     b.className = "bonnet-noel";
