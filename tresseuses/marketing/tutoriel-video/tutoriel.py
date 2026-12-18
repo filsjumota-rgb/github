@@ -55,22 +55,19 @@ def bandeau_bonus():
             else: cur = t2
         return out + [cur]
     ft, fs = ImageFont.truetype(FB, 54), ImageFont.truetype(FR, 38); y = 62
-    for l in lignes("Bonus : suis tes statistiques", ft, 850): d.text((185, y), l, font=ft, fill=BLANC); y += 66
+    for l in lignes("Bonus : active les notifications", ft, 850): d.text((185, y), l, font=ft, fill=BLANC); y += 66
     y += 14
-    for l in lignes("Vues du profil, clics WhatsApp et appels : tu vois combien de clientes s'intéressent à toi.", fs, 860):
+    for l in lignes("Dans « Je suis tresseuse », appuie sur « Activer les notifications » puis « Autoriser » : tu es prévenue dès qu'une cliente regarde ton profil ou touche WhatsApp.", fs, 860):
         d.text((185, y), l, font=fs, fill=CREME); y += 50
     hb = y + 40; im = im.crop((0, 0, W, hb)); d = ImageDraw.Draw(im)
     d.rectangle((0, hb - 12, W, hb), fill=OR)
     return im
 _tete = bandeau_bonus(); _hb = _tete.height
-_im9 = Image.open(f"{MK}/guide-inscription/inscription-9.jpg").convert("RGB")
-_a9 = np.asarray(_im9).astype(int)
-_corps = Image.new("RGB", (W, H - _hb), tuple(_a9[-5, 5]))
-_debut = 1190                                   # juste au-dessus de « Vos statistiques »
-_haut = (H - _hb - 640) // 3                    # encadré centré dans l'espace libre
-_corps.paste(_im9.crop((0, 1194, W, 1800)), (0, _haut + 6))   # sans l'ancien cadre rouge
-_d = ImageDraw.Draw(_corps)
-_d.rounded_rectangle((26, _haut - 8, W - 26, _haut + 606 + 14), 40, outline=(220, 30, 40), width=12)
+_bx = Image.open(f"{MK}/guide-inscription/bonus-notifications.png").convert("RGB")
+_bx = _bx.resize((W, round(_bx.height * W / _bx.width)), Image.LANCZOS)   # encadré déjà entouré de rouge
+_fond = tuple(np.asarray(_bx)[3, 3])
+_corps = Image.new("RGB", (W, H - _hb), _fond)
+_corps.paste(_bx, (0, max(40, (H - _hb - _bx.height) // 3)))
 ETAPES.append((_tete, _corps, _hb, 0))
 
 def fond():
