@@ -6,6 +6,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ICI = os.path.dirname(os.path.abspath(__file__)); MK = os.path.dirname(ICI)
 TMP = f"{ICI}/tmp"; os.makedirs(f"{TMP}/f", exist_ok=True); os.makedirs(f"{ICI}/livrable", exist_ok=True)
+EN = os.environ.get("TUTO_LANG") == "en"   # TUTO_LANG=en : version anglaise
+GUIDE = f"{MK}/guide-inscription" + ("/en" if EN else "")
+TX = lambda fr, en: en if EN else fr
 W, H, FPS = 1080, 1920, 30
 VERT, OR, ENCRE, CREME, BLANC = (15, 90, 58), (232, 163, 23), (24, 35, 28), (252, 239, 208), (255, 255, 255)
 FD = "/mnt/skills/examples/canvas-design/canvas-fonts/BricolageGrotesque-Bold.ttf"
@@ -24,7 +27,7 @@ def back(x):
 # Analyse des images : hauteur du bandeau (jusqu'à la ligne dorée) et position du cadre rouge
 ETAPES = []
 for i in range(1, N_GUIDE + 1):
-    im = Image.open(f"{MK}/guide-inscription/inscription-{i}.jpg").convert("RGB")
+    im = Image.open(f"{GUIDE}/inscription-{i}.jpg").convert("RGB")
     a = np.asarray(im).astype(int); r, g, b = a[..., 0], a[..., 1], a[..., 2]
     gold = ((abs(r - 232) < 30) & (abs(g - 163) < 35) & (b < 80)).mean(1)
     hy = next(y for y in range(50, len(gold)) if gold[y] > .9)
@@ -55,22 +58,19 @@ def bandeau_bonus():
             else: cur = t2
         return out + [cur]
     ft, fs = ImageFont.truetype(FB, 54), ImageFont.truetype(FR, 38); y = 62
-    for l in lignes("Bonus : suis tes statistiques", ft, 850): d.text((185, y), l, font=ft, fill=BLANC); y += 66
+    for l in lignes(TX("Bonus : active les notifications", "Bonus: turn on notifications"), ft, 850): d.text((185, y), l, font=ft, fill=BLANC); y += 66
     y += 14
-    for l in lignes("Vues du profil, clics WhatsApp et appels : tu vois combien de clientes s'intéressent à toi.", fs, 860):
+    for l in lignes(TX("Dans « Je suis tresseuse », appuie sur « Activer les notifications » puis « Autoriser » : tu es prévenue dès qu'une cliente regarde ton profil ou touche WhatsApp.", "In “I'm a braider”, tap “Turn on notifications”, then “Allow”: you get an alert as soon as a client views your profile or taps WhatsApp."), fs, 860):
         d.text((185, y), l, font=fs, fill=CREME); y += 50
     hb = y + 40; im = im.crop((0, 0, W, hb)); d = ImageDraw.Draw(im)
     d.rectangle((0, hb - 12, W, hb), fill=OR)
     return im
 _tete = bandeau_bonus(); _hb = _tete.height
-_im9 = Image.open(f"{MK}/guide-inscription/inscription-9.jpg").convert("RGB")
-_a9 = np.asarray(_im9).astype(int)
-_corps = Image.new("RGB", (W, H - _hb), tuple(_a9[-5, 5]))
-_debut = 1190                                   # juste au-dessus de « Vos statistiques »
-_haut = (H - _hb - 640) // 3                    # encadré centré dans l'espace libre
-_corps.paste(_im9.crop((0, 1194, W, 1800)), (0, _haut + 6))   # sans l'ancien cadre rouge
-_d = ImageDraw.Draw(_corps)
-_d.rounded_rectangle((26, _haut - 8, W - 26, _haut + 606 + 14), 40, outline=(220, 30, 40), width=12)
+_bx = Image.open(f"{GUIDE}/bonus-notifications.png").convert("RGB")
+_bx = _bx.resize((W, round(_bx.height * W / _bx.width)), Image.LANCZOS)   # encadré déjà entouré de rouge
+_fond = tuple(np.asarray(_bx)[3, 3])
+_corps = Image.new("RGB", (W, H - _hb), _fond)
+_corps.paste(_bx, (0, max(40, (H - _hb - _bx.height) // 3)))
 ETAPES.append((_tete, _corps, _hb, 0))
 
 def fond():
@@ -99,11 +99,11 @@ def pastille(im, txt, cy, taille, bg, fg, s=1.0):
 
 def intro(t):
     im = FOND.copy()
-    texte_centre(im, "Tresseuse ?", 640, 130, OR, back(t / .45), 1, contour=6)
-    texte_centre(im, "Inscris-toi sur le site", 830, 70, BLANC, 1, ease((t - .45) / .35))
-    texte_centre(im, "en 2 minutes", 960, 110, BLANC, back((t - .75) / .45), 1, contour=4)
-    pastille(im, "C'est gratuit", 1170, 58, CREME, VERT, back((t - 1.3) / .4))
-    texte_centre(im, "Suis les 9 étapes", 1420, 50, CREME, 1, ease((t - 1.8) / .4))
+    texte_centre(im, TX("Tresseuse ?", "Braider?"), 640, 130, OR, back(t / .45), 1, contour=6)
+    texte_centre(im, TX("Inscris-toi sur le site", "Sign up on the site"), 830, 70, BLANC, 1, ease((t - .45) / .35))
+    texte_centre(im, TX("en 2 minutes", "in 2 minutes"), 960, 110, BLANC, back((t - .75) / .45), 1, contour=4)
+    pastille(im, TX("C'est gratuit", "It's free"), 1170, 58, CREME, VERT, back((t - 1.3) / .4))
+    texte_centre(im, TX("Suis les 9 étapes", "Follow the 9 steps"), 1420, 50, CREME, 1, ease((t - 1.8) / .4))
     return im
 
 def etape(k, u):
@@ -115,6 +115,11 @@ def etape(k, u):
     return im
 
 fin_img = Image.open(f"{MK}/video-presentation/work/overlays/fin.png").convert("RGB")
+if EN:   # écran de fin en anglais : on remplace les deux lignes du bas
+    _d = ImageDraw.Draw(fin_img); _d.rectangle((0, 1280, W, 1470), fill=VERT)
+    _fr = ImageFont.truetype(FD.replace("Bold", "Regular"), 52)
+    for _t, _y in [("Free sign-up", 1300), ("More visibility, more clients", 1375)]:
+        _d.text(((W - _d.textlength(_t, font=_fr)) / 2, _y), _t, font=_fr, fill=CREME)
 
 def image(t):
     if t < INTRO: return intro(t)
@@ -158,5 +163,5 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", f"{
     "-filter_complex", f"[1:a]atrim=0:{FIN},afade=t=in:d=0.2,afade=t=out:st={FIN - 1.2}:d=1.2,volume=-4dB[m];"
     f"[2:a]aformat=channel_layouts=stereo,volume=-6dB[s];[m][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.89,loudnorm=I=-14:TP=-1.5[a]",
     "-map", "0:v", "-map", "[a]", "-t", f"{FIN}", "-c:v", "libx264", "-crf", "19", "-preset", "medium", "-pix_fmt", "yuv420p",
-    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{ICI}/livrable/tutoriel-inscription.mp4"], check=True)
+    "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", f"{ICI}/livrable/tutoriel-inscription" + ("-anglais" if EN else "") + ".mp4"], check=True)
 print("ok", N, "images", FIN, "s")
