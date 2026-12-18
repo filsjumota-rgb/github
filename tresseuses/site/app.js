@@ -708,7 +708,7 @@ async function renderNotif(proposer) {
   const bouton = (txt, fn, cls = "primary") => { const b = el("button", { type: "button", class: "btn " + cls, text: t(txt) }); b.onclick = () => fn(b); return b; };
   if (IPHONE && !INSTALLEE()) {
     body.replaceChildren(el("p", { text: t("Sur iPhone, ajoutez d'abord le site à votre écran d'accueil pour recevoir les notifications.") }),
-      bouton("Voir comment faire", () => ouvrirModal(true), "ghost"));
+      (() => { const b = bouton("Voir comment faire", () => ouvrirModal(true)); b.prepend(el("span", { class: "cloche", "aria-hidden": "true", text: "🔔" })); return b; })());
     if (proposer) ouvrirModal(true);
     return;
   }
