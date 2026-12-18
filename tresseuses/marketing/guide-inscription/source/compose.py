@@ -3,7 +3,9 @@
 import re, sys, os
 from PIL import Image, ImageDraw, ImageFont
 SRC = sys.argv[1]
-OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EN = len(sys.argv) > 2 and sys.argv[2] == "en"
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + ("/en" if EN else "")
+os.makedirs(OUT, exist_ok=True)
 FB = "/mnt/skills/examples/canvas-design/canvas-fonts/BricolageGrotesque-Bold.ttf"
 FR = "/mnt/skills/examples/canvas-design/canvas-fonts/BricolageGrotesque-Regular.ttf"
 VERT, OR = (15, 90, 58), (232, 163, 23)
@@ -18,6 +20,18 @@ ETAPES = [
  ("8", "Tout en bas, appuie sur « Publier mon profil »", ""),
  ("9", "C'est fini ! Ton profil est en ligne", "Les clientes peuvent maintenant te trouver et t'écrire sur WhatsApp."),
 ]
+ETAPES_EN = [
+ ("1", "Open tresseuses237.com and tap “I'm a braider”", "The light button at the top of the page (or in the menu at the bottom). NOT “I'm looking”: that one is for clients."),
+ ("2", "Enter your WhatsApp number (or your email) and a password, TICK THE BOX, then “Create my account”", "No email? Your number is enough. Password: at least 8 characters, with letters and numbers."),
+ ("3", "Signed up with an email? Open your inbox and tap the confirmation link", "Signed up with your number? Nothing to wait for: go straight to step 5."),
+ ("4", "To come back later: “I'm a braider”, then “I already have an account: log in”", "Enter your number (or your email) and your password, then tap “Log in”."),
+ ("5", "Fill in your name, your city, your area and your WhatsApp number", "The number: 9 digits, without +237."),
+ ("6", "Tap “Add photos” and choose photos of YOUR hairstyles", "Up to 12 photos. Clear photos give clients confidence."),
+ ("7", "Tick the styles you do", "You can add your price next to each one (optional)."),
+ ("8", "At the very bottom, tap “Publish my profile”", ""),
+ ("9", "All done! Your profile is online", "Clients can now find you and message you on WhatsApp."),
+]
+if EN: ETAPES = ETAPES_EN
 W = 1080
 def wrap(d, txt, f, maxw):
     lines, cur = [], ""

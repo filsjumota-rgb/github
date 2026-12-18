@@ -1,11 +1,12 @@
 // Captures du site (nouveau design) pour le guide d'inscription en 9 étapes + bonus notifications.
-// Usage : serveur local du site sur le port 8770, puis  node captures.js <dossier-sortie>
+// Usage : serveur local du site sur le port 8770, puis  node captures.js <dossier-sortie>   (GUIDE_LANG=en pour la version anglaise)
 // Chaque capture fait 1080 px de large ; les éléments à toucher sont entourés de rouge.
 const { chromium } = require("playwright");
 const path = require("path");
 const OUT = process.argv[2];
 const ICI = __dirname;
-const URL = "http://localhost:8770/?lang=fr";
+const EN = process.env.GUIDE_LANG === "en";
+const URL = `http://localhost:8770/?lang=${EN ? "en" : "fr"}`;
 
 const CSS = `
   #demo-banner, #notif-modal, .admin-badge, .bonnet-noel, canvas[aria-hidden="true"], #install, #install-aide, .tabs, .toast { display: none !important; }
@@ -19,7 +20,10 @@ const CSS = `
   const p = await ctx.newPage();
   const prep = async () => { await p.addStyleTag({ content: CSS }); await p.waitForTimeout(300); };
   const rouge = (sels) => p.evaluate((s) => { document.querySelectorAll(".rouge").forEach(e => e.classList.remove("rouge")); s.forEach(q => document.querySelector(q)?.classList.add("rouge")); }, sels);
-  const shot = async (n) => { await p.evaluate(() => { document.activeElement && document.activeElement.blur(); scrollTo(0, 0); }); await p.waitForTimeout(200); await p.screenshot({ path: path.join(OUT, `raw-${n}.png`), fullPage: true }); };
+  const shot = async (n) => { await p.evaluate(() => { document.activeElement && document.activeElement.blur(); scrollTo(0, 0);
+    // retire le faux compteur de la démo (« Plus que N places » / « Only N places left »)
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let x;
+    while ((x = w.nextNode())) x.nodeValue = x.nodeValue.replace(/\s*(Plus que \d+ places?\u00a0?!|Only \d+ places? left!)/g, ""); }); await p.waitForTimeout(200); await p.screenshot({ path: path.join(OUT, `raw-${n}.png`), fullPage: true }); };
 
   // 1. Accueil : bouton « Je suis tresseuse »
   await p.goto(URL); await p.waitForTimeout(1500); await prep();
@@ -32,9 +36,10 @@ const CSS = `
   await rouge(["#a-email", ".pass-wrap", "#a-cgu-row", "#auth-submit"]); await shot(2);
 
   // 3. Inscription avec un e-mail : message de confirmation (texte réel du site)
-  await p.fill("#a-email", "ton.email@gmail.com");
-  await p.evaluate(() => { const m = document.getElementById("auth-msg"); m.innerHTML = ""; const d = document.createElement("div"); d.className = "notice ok";
-    d.textContent = "Compte créé. Ouvrez l'e-mail de confirmation que nous venons d'envoyer à ton.email@gmail.com, puis revenez ici pour vous connecter."; m.append(d); });
+  await p.fill("#a-email", EN ? "your.email@gmail.com" : "ton.email@gmail.com");
+  await p.evaluate((EN) => { const m = document.getElementById("auth-msg"); m.innerHTML = ""; const d = document.createElement("div"); d.className = "notice ok";
+    d.textContent = EN ? "Account created. Open the confirmation email we just sent to your.email@gmail.com, then come back here to log in."
+      : "Compte créé. Ouvrez l'e-mail de confirmation que nous venons d'envoyer à ton.email@gmail.com, puis revenez ici pour vous connecter."; m.append(d); }, EN);
   await rouge(["#auth-msg .notice"]); await shot(3);
 
   // 4. Se reconnecter plus tard
@@ -49,7 +54,7 @@ const CSS = `
   await p.click("#auth-submit"); await p.waitForTimeout(1200); await prep();
 
   // 5. Nom, ville, quartier, numéro
-  await p.fill("#p-nom", "Laure Tresses"); await p.selectOption("#p-ville", "Douala"); await p.fill("#p-quartier", "Bonamoussadi"); await p.fill("#p-tel", "677 12 34 56");
+  await p.fill("#p-nom", EN ? "Laure Braids" : "Laure Tresses"); await p.selectOption("#p-ville", "Douala"); await p.fill("#p-quartier", "Bonamoussadi"); await p.fill("#p-tel", "677 12 34 56");
   await rouge(["#p-nom", "#p-ville", "#p-quartier", "#p-tel"]); await shot(5);
 
   // 6. Photos
@@ -72,12 +77,12 @@ const CSS = `
   await rouge(["#me-status .notice"]); await shot(9);
 
   // Bonus : notifications (le panneau n'apparaît que sur le vrai site en https ; on le montre tel qu'il s'affiche)
-  await p.evaluate(() => { const box = document.getElementById("notif"); box.hidden = false;
+  await p.evaluate((EN) => { const box = document.getElementById("notif"); box.hidden = false;
     const body = document.getElementById("notif-body"); body.innerHTML = "";
-    const pp = document.createElement("p"); pp.textContent = "Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.";
+    const pp = document.createElement("p"); pp.textContent = EN ? "Get notified on this phone when a client views your profile, taps “WhatsApp” or calls you." : "Soyez prévenue sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle.";
     const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn primary"; btn.id = "btn-notif-demo";
-    const c = document.createElement("span"); c.className = "cloche"; c.textContent = "🔔"; btn.append(c, "Activer les notifications");
-    body.append(pp, btn); box.scrollIntoView(); });
+    const c = document.createElement("span"); c.className = "cloche"; c.textContent = "🔔"; btn.append(c, EN ? "Turn on notifications" : "Activer les notifications");
+    body.append(pp, btn); box.scrollIntoView(); }, EN);
   await p.addStyleTag({ content: ".cloche{animation:none!important}" });
   await rouge(["#btn-notif-demo"]);
   const r = await p.evaluate(() => { const e = document.getElementById("notif").getBoundingClientRect(); return { y: e.top + scrollY, h: e.height }; });
