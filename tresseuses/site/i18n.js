@@ -157,8 +157,16 @@ const I18N_EN = {
   "Je me déplace à domicile": "I do home visits",
   "Présentation": "About",
   "Photos de vos réalisations": "Photos of your work",
-  "Jusqu'à 12 photos. Elles sont réduites automatiquement pour économiser les données mobiles.":
-    "Up to 12 photos. They are resized automatically to save mobile data.",
+  "Jusqu'à 12 photos de VOS coiffures, sans logo ni écriture d'une autre page. Elles sont réduites automatiquement pour économiser les données mobiles.":
+    "Up to 12 photos of YOUR hairstyles, with no logo or text from another page. They are resized automatically to save mobile data.",
+  "📱 Sur iPhone : pas d'application à chercher sur l'App Store, inscrivez-vous ici. Ensuite, pour être prévenue quand une cliente regarde votre profil, touchez « Installer l'application » dans votre espace : on vous montre comment faire.":
+    "📱 On iPhone: no app to look for on the App Store, sign up right here. Then, to get notified when a client views your profile, tap “Install the app” in your space: we'll show you how.",
+  "Vous avez indiqué {n} ans d'expérience. C'est bien ça ?": "You entered {n} years of experience. Is that right?",
+  "Sur iPhone, installez d'abord l'application (une icône sur votre écran d'accueil) pour recevoir les notifications.":
+    "On iPhone, first install the app (an icon on your home screen) to receive notifications.",
+  "Sur iPhone, installez d'abord l'application. C'est gratuit, sans App Store :": "On iPhone, first install the app. It's free, no App Store needed:",
+  "Ouvrez le site depuis la nouvelle icône et connectez-vous : vous pourrez activer les notifications.":
+    "Open the site from the new icon and log in: you'll be able to turn on notifications.",
   "Ajouter des photos": "Add photos",
   "Vos styles et prix (FCFA)": "Your styles and prices (FCFA)",
   "Cochez ce que vous savez faire. Le prix est indicatif, à partir de.": "Tick what you can do. The price is a starting price.",
@@ -324,6 +332,7 @@ const STYLE_EN = {
   "Rasta américaine": "American rasta braids",
   "Rasta classique": "Classic rasta braids",
   "Passe mèche classique": "Classic feed-in braids (passe mèche)",
+  "Passe mèche américaine": "American feed-in braids (passe mèche américaine)",
   "Vanille (twist)": "Twists (vanille)",
   "Bantu knots": "Bantu knots",
   "Crochet braids": "Crochet braids",
@@ -337,6 +346,7 @@ const STYLE_EN = {
   "Lace frontale": "Lace frontal",
   "Pose greffe": "Hair extensions (greffe)",
   "Locks (pose / entretien)": "Locs (install / retwist)",
+  "Soft locks": "Soft locs",
   "Chignon": "Bun (chignon)",
   "Coiffure au vent": "Natural blowout (coiffure au vent)",
   "Curly": "Curly",
