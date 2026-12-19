@@ -4,17 +4,18 @@
 const VILLES = ["Douala","Yaoundé","Bafoussam","Bamenda","Garoua","Maroua","Ngaoundéré","Bertoua","Ebolowa","Kribi","Limbé","Buea","Kumba","Dschang","Nkongsamba","Edéa","Autre ville"];
 const STYLES = [
   // Tresses
-  "Tresses collées (nattes)", "Natte américaine", "Rasta américaine", "Rasta classique", "Passe mèche classique",
+  "Tresses collées (nattes)", "Natte américaine", "Rasta américaine", "Rasta classique", "Passe mèche classique", "Passe mèche américaine",
   "Vanille (twist)", "Bantu knots", "Crochet braids", "Box braids", "Knotless braids", "Fulani braids",
   "Tresses au fil", "Tresses enfants", "Cornrows homme",
   // Pose et coiffure
-  "Tissage", "Lace frontale", "Pose greffe", "Locks (pose / entretien)", "Chignon", "Coiffure au vent", "Curly",
+  "Tissage", "Lace frontale", "Pose greffe", "Locks (pose / entretien)", "Soft locks", "Chignon", "Coiffure au vent", "Curly",
   // Soins et coupe
   "Coupe", "Brushing", "Shampoing",
 ];
 // Anciens noms -> nouveaux noms : les profils déjà enregistrés suivent automatiquement
 const STYLE_ALIAS = { "Nattes collées": "Tresses collées (nattes)", "Vanilles (twists)": "Vanille (twist)" };
 const MAX_PHOTOS = 12;
+const SUR_IPHONE = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 /* ---------- Petits outils ---------- */
 // Œil du mot de passe : afficher / masquer ce qui est tapé
@@ -478,9 +479,15 @@ function setAuthMode(signup) {
   $("a-pass").autocomplete = signup ? "new-password" : "current-password";
   setPassVisible(false);
   $("a-cgu-row").hidden = !signup;
+  montrerPhraseIphone();
   $("auth-oubli").hidden = signup;
   notice($("auth-msg"), "");
 }
+// Sur iPhone (pas encore installé), à l'inscription : pas d'App Store, et comment avoir les notifications ensuite.
+function montrerPhraseIphone() {
+  $("a-iphone").hidden = !(signupMode && SUR_IPHONE && !(matchMedia("(display-mode: standalone)").matches || navigator.standalone === true));
+}
+montrerPhraseIphone();
 $("auth-switch").onclick = () => setAuthMode(!signupMode);
 $("a-pass-eye").onclick = () => setPassVisible($("a-pass").type === "password");
 $("auth-oubli").onclick = async () => {
@@ -580,8 +587,9 @@ $("p-file").addEventListener("change", async (e) => {
 function readForm() {
   const tel = $("p-tel").value.replace(/\D/g, "").replace(/^237(?=\d{9}$)/, "");
   const styles = STYLES.map((s, i) => $("st-c-" + i).checked ? { nom: s, prix: Number($("st-p-" + i).value) > 0 ? Math.round(Number($("st-p-" + i).value)) : null } : null).filter(Boolean);
-  const exp = $("p-exp").value === "" ? null : Math.max(0, Math.min(60, Math.round(Number($("p-exp").value))));
-  return { id: me.id, nom: $("p-nom").value.trim(), ville: $("p-ville").value, quartier: $("p-quartier").value.trim(), tel, experience: exp,
+  const exp = $("p-exp").value === "" ? null : Math.max(0, Math.min(50, Math.round(Number($("p-exp").value))));
+  const maj = (s) => s.trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase());  // « acacias » -> « Acacias »
+  return { id: me.id, nom: maj($("p-nom").value), ville: $("p-ville").value, quartier: maj($("p-quartier").value), tel, experience: exp,
     dispo: $("p-dispo").value.trim(), domicile: $("p-home").checked, description: $("p-desc").value.trim(), styles, photos: myPhotos, updated_at: new Date().toISOString() };
 }
 function validate(r) {
@@ -661,10 +669,9 @@ const enregistrer = async (s) => { if (!s) throw new Error("abonnement"); await 
 function ouvrirModal(iphone) {
   const m = $("notif-modal");
   $("notif-modal-texte").replaceChildren(...(iphone
-    ? [el("p", { text: t("Sur iPhone, les notifications marchent quand le site est sur l'écran d'accueil :") }),
-       el("ol", {}, el("li", { text: t("Touchez Partager (le carré avec une flèche) en bas de l'écran.") }),
-         el("li", { text: t("Choisissez « Sur l'écran d'accueil », puis « Ajouter ».") }),
-         el("li", { text: t("Ouvrez le site depuis la nouvelle icône : cette fenêtre reviendra pour activer les notifications.") }))]
+    ? [el("p", { text: t("Sur iPhone, installez d'abord l'application. C'est gratuit, sans App Store :") }),
+       el("ol", {}, ...etapesInstall().map(s => el("li", { text: s })),
+         el("li", { text: t("Ouvrez le site depuis la nouvelle icône et connectez-vous : vous pourrez activer les notifications.") }))]
     : [el("p", { text: t("Recevez une notification sur ce téléphone quand une cliente voit votre profil, touche « WhatsApp » ou vous appelle. Et chaque dimanche, votre bilan de la semaine.") }),
        el("p", { class: "hint", text: t("Touchez « Oui », puis « Autoriser » sur la fenêtre du téléphone.") })]));
   $("notif-oui").hidden = iphone;
@@ -707,8 +714,8 @@ async function renderNotif(proposer) {
   const body = $("notif-body"), hint = (txt) => el("span", { class: "hint", text: t(txt) });
   const bouton = (txt, fn, cls = "primary") => { const b = el("button", { type: "button", class: "btn " + cls, text: t(txt) }); b.onclick = () => fn(b); return b; };
   if (IPHONE && !INSTALLEE()) {
-    body.replaceChildren(el("p", { text: t("Sur iPhone, ajoutez d'abord le site à votre écran d'accueil pour recevoir les notifications.") }),
-      (() => { const b = bouton("Voir comment faire", () => ouvrirModal(true)); b.prepend(el("span", { class: "cloche", "aria-hidden": "true", text: "🔔" })); return b; })());
+    body.replaceChildren(el("p", { text: t("Sur iPhone, installez d'abord l'application (une icône sur votre écran d'accueil) pour recevoir les notifications.") }),
+      (() => { const b = bouton("Installer l'application", () => ouvrirModal(true)); b.prepend(el("span", { class: "cloche", "aria-hidden": "true", text: "🔔" })); return b; })());
     if (proposer) ouvrirModal(true);
     return;
   }
@@ -861,6 +868,8 @@ async function payPremium(rawTel, msg, btn) {
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
+  const ans = Number($("p-exp").value);
+  if (ans > 40 && !confirm(t("Vous avez indiqué {n} ans d'expérience. C'est bien ça ?", { n: Math.min(50, Math.round(ans)) }))) { $("p-exp").focus(); return; }
   $("save").disabled = true;
   try {
     const wasNew = !hasProfile;
@@ -966,13 +975,8 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
 // Bandeau « Installer » partout (sauf si déjà installée ou fermé par la personne).
 // Android / Chrome : la fenêtre d'installation du téléphone. Sinon (iPhone, navigateur
 // de WhatsApp ou Facebook…) : les instructions adaptées au téléphone.
-(() => {
-  let invite = null;
-  const box = $("install"), aide = $("install-aide");
-  const ferme = () => { try { return localStorage.getItem("install-ferme") === "1"; } catch { return false; } };
-  const deja = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  const ua = navigator.userAgent;
-  const iphone = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function etapesInstall() {
+  const ua = navigator.userAgent, iphone = SUR_IPHONE;
   const dansAppli = /GSA\/|FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|TikTok|musical_ly|BytedanceWebview|Snapchat|LinkedInApp|; wv\)/i.test(ua);
   const etapes = () => {
     if (dansAppli) return [t("Vous êtes dans une application (WhatsApp, Facebook, TikTok, Google…) : ouvrez d'abord le site dans votre navigateur."),
@@ -984,9 +988,16 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || location.
     return [t("Dans Chrome, appuyez sur ⋮ en haut à droite."),
       t("Appuyez sur « Installer l'application » ou « Ajouter à l'écran d'accueil »."), t("Confirmez : l'icône apparaît sur votre téléphone.")];
   };
+  return etapes().map(s => s.replace(/« /g, "«\u00a0").replace(/ ([»:?!])/g, "\u00a0$1"));
+}
+(() => {
+  let invite = null;
+  const box = $("install"), aide = $("install-aide");
+  const ferme = () => { try { return localStorage.getItem("install-ferme") === "1"; } catch { return false; } };
+  const deja = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   const montrerAide = () => {
     aide.replaceChildren(el("b", { text: t("Pour installer l'application :") }),
-      el("ol", {}, ...etapes().map(s => el("li", { text: s.replace(/« /g, "«\u00a0").replace(/ ([»:?!])/g, "\u00a0$1") }))));
+      el("ol", {}, ...etapesInstall().map(s => el("li", { text: s }))));
     aide.hidden = false;
   };
   if (!deja() && !ferme()) box.hidden = false;
