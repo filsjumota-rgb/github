@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Display;src:url(fonts/display.woff2)}@font-face{font-family:UI;src:url(fonts/ui.woff2)}
+body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {drawFull,POSE} from './body.js';
+await document.fonts.load('800 40px Display');await document.fonts.load('600 30px UI');
+const c=document.getElementById('c'),x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#3b1d2a');g.addColorStop(1,'#1e0d15');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+// guirlande
+x.lineWidth=4;x.strokeStyle='#111';x.beginPath();for(let X=0;X<=1080;X+=20)x.lineTo(X,700+40*Math.sin(X/170));x.stroke();
+for(let i=0;i<12;i++){const X=40+i*92,Y=714+40*Math.sin(X/170);x.beginPath();x.arc(X,Y,14,0,Math.PI*2);x.fillStyle=['#f2b230','#c0392b','#6fd08c'][i%3];x.fill();}
+for(const y of [0,1830]){x.fillStyle='#0f5a3a';x.fillRect(0,y,1080,90);x.fillStyle='#f2b230';for(let i=-1;i<14;i++){x.beginPath();x.moveTo(i*90,y);x.lineTo(i*90+45,y+45);x.lineTo(i*90,y+90);x.fill();x.beginPath();x.moveTo(i*90+45,y+45);x.lineTo(i*90+90,y);x.lineTo(i*90+90,y+90);x.fill();}}
+x.textAlign='center';
+x.font='800 62px Display';x.fillStyle='#ffffff';x.fillText('Ta tresseuse est complète',540,220);x.fillText('pour les fêtes ?',540,295);
+x.font='800 140px Display';x.fillStyle='#f2b230';x.fillText('LA COIFFURE',540,470);x.fillText('DE NOËL',540,615);
+x.save();x.translate(540,980);x.scale(0.78,0.78);drawFull(x,'brenda-noel',{...POSE.joy,hair:'knotless',mouth:'grin',happy:1,brow:1,sway:0.2});x.restore();
+x.fillStyle='#f2b230';for(const [sx,sy] of [[260,900],[820,880],[230,1250],[860,1230],[540,800]]){x.save();x.translate(sx,sy);x.beginPath();for(let j=0;j<8;j++){const r=j%2?8:26,a=j*Math.PI/4;x.lineTo(Math.cos(a)*r,Math.sin(a)*r);}x.fill();x.restore();}
+x.fillStyle='#f2b230';x.beginPath();x.roundRect(240,1730,600,80,40);x.fill();x.fillStyle='#13281d';x.font='800 50px Display';x.fillText('tresseuses237.com',540,1786);
+document.title='done';
+</script></body></html>
