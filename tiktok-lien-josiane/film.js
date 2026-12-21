@@ -1,6 +1,6 @@
 // Tresseuses du Cameroun — TikTok « Le lien de Josiane » (épisode 6 du dessin animé).
-// Avant le Nouvel An, Aïcha montre à Josiane comment partager son profil (vrais écrans du site en mode démo) ;
-// Josiane le partage dans ses groupes WhatsApp, sur son statut et sur Facebook ; les clientes écrivent ; le 31, salon plein.
+// Avant Noël, Aïcha montre à Josiane comment partager son profil (vrais écrans du site en mode démo) ;
+// Josiane le partage dans ses groupes WhatsApp, sur son statut et sur Facebook ; les clientes écrivent ; le 24, salon plein.
 // Fonction pure du temps : window.seek(t) peint l'image t. 120 bpm, 0,5 s par temps (u), 120 temps = 60 s. Plan : docs/shotlist.md.
 import * as M from './lib/motion.js';
 import { drawMireille, drawAicha } from './chars.js';
@@ -16,7 +16,7 @@ const S = FORMAT.safe;
 
 const HITS = [
   [0, 'ouverture', 'impact'],
-  [2.2, 'le 31', 'pop', { pitch: 'E6' }],
+  [2.2, 'noël', 'pop', { pitch: 'E6' }],
   [6, 'aïcha entre', 'whoosh', { len: 0.4, from: 600, to: 1800 }],
   [8.4, 'partagé ?', 'pop', { pitch: 'A5' }],
   [12.2, 'comment ?', 'pop', { pitch: 'C#7' }],
@@ -38,9 +38,9 @@ const HITS = [
   [88.2, 'se remplit', 'bell', { pitch: 'A6' }],
   [92, 'partage', 'pop', { pitch: 'C#7' }],
   [95.4, 'glisse', 'whoosh', { len: 0.4, from: 2600, to: 600 }],
-  [96, 'le 31', 'thud'],
+  [96, 'le 24', 'thud'],
   [102.5, 'pouf', 'bell', { pitch: 'E6' }], [102.8, 'pouf', 'bell', { pitch: 'A6' }],
-  [103.5, 'bonne année', 'pop', { pitch: 'C#7' }],
+  [103.5, 'joyeux noël', 'pop', { pitch: 'C#7' }],
   [109.4, 'zoom', 'whoosh', { len: 0.4, from: 600, to: 2200 }],
   [110, 'fin', 'impact'],
   [111.4, 'adresse', 'type', { len: 0.8, n: 9 }],
@@ -576,7 +576,7 @@ function postCard(ctx, x, y, w, k, u) {
   person(ctx, drawJosiane, x + 80, y + 108, 0.15, { mouth: 'grin', happy: 1 }); ctx.restore();
   text(ctx, 'Josiane Tresses', x + 150, y + 72, font(42, 800, DISPLAY), C.ink);
   text(ctx, "à l'instant · Public", x + 150, y + 114, font(28, 500, UI), C.grey);
-  text(ctx, 'Vos tresses pour le Nouvel An ?', x + 40, y + 200, font(40, 700, UI), C.ink);
+  text(ctx, 'Vos tresses pour Noël ?', x + 40, y + 200, font(40, 700, UI), C.ink);
   text(ctx, 'Voici mon profil, photos et prix :', x + 40, y + 252, font(40, 500, UI), C.ink);
   card(ctx, x + 40, y + 290, w - 80, 200, 24, '#f0f2f5');
   card(ctx, x + 40, y + 290, 200, 200, 24, C.green);
@@ -607,8 +607,8 @@ function sA(ctx, u) {
     ...(u > 8.2 ? POSE.hips : POSE.rest), mouth: at > 0 ? 'talk' : 'smile', talk: at, lookX: -0.7, blink: blinkAt(u, 19), sway: u,
     walk: u * Math.PI * 1.2, walkAmt: u < 8.2 ? 1 : 0,
   });
-  caption(ctx, ['Le *Nouvel An* approche…'], S.y + 40, u, 0.3, { bg: C.violet, hi: C.gold, size: 62 });
-  if (u > 2 && u < 6.2) say(ctx, ['Je veux plus de clientes', 'pour le *31* !'], 540, S.y + 250, springU(u, 2.2, SPRING.bouncy), 540, 760, { size: 64 });
+  caption(ctx, ['*Noël* approche…'], S.y + 40, u, 0.3, { bg: C.violet, hi: C.gold, size: 62 });
+  if (u > 2 && u < 6.2) say(ctx, ['Je veux plus de clientes', 'pour *Noël* !'], 540, S.y + 250, springU(u, 2.2, SPRING.bouncy), 540, 760, { size: 64 });
   else if (u >= 8.2 && u < 12) say(ctx, ['Ton profil est en ligne…', "mais tu l'as *partagé* ?"], 640, S.y + 250, springU(u, 8.4, SPRING.bouncy), 790, 760, { size: 62 });
   else if (u >= 12) say(ctx, ['Partager ?', '*Comment* ?'], 360, S.y + 250, springU(u, 12.2, SPRING.bouncy), 330, 760, { size: 80, hi: C.red });
   if (u > 12.2) sweat(ctx, 330, 640, u, 12.2);
@@ -693,7 +693,7 @@ function sC(ctx, u, IMG) {
   const ck = springU(u, p0 + 1, SPRING.bouncy) * (1 - E.inCubic(prog(u, p0 + 9.3, p0 + 9.9)));
   if (part === 0) {
     waChat(ctx, 50, S.y + 220, W - 100, ck, 'Tresses & beauté Yaoundé', [
-      { me: true, w: 860, lines: ['Bonjour à toutes ! Pour vos tresses du', 'Nouvel An, voici mon profil avec', 'photos et prix : tresseuses237.com'], k: springU(u, p0 + 1.6, SPRING.bouncy), size: 38 },
+      { me: true, w: 860, lines: ['Bonjour à toutes ! Pour vos tresses de', 'Noël, voici mon profil avec', 'photos et prix : tresseuses237.com'], k: springU(u, p0 + 1.6, SPRING.bouncy), size: 38 },
       { me: false, w: 640, lines: ['Super, je vous écris !'], k: springU(u, p0 + 5, SPRING.bouncy), size: 40 },
     ], 560);
   } else if (part === 1) {
@@ -736,14 +736,14 @@ function sD(ctx, u, IMG) {
     ctx.restore();
   }
   caption(ctx, ['Le soir même…'], S.y + 40, u, 80.3, { bg: C.violet, hi: C.gold, size: 62 });
-  if (u > 88 && u < 92) say(ctx, ['Mon 31 se *remplit* !'], 380, S.y + 300, springU(u, 88.2, SPRING.bouncy), 330, 760, { size: 72 });
+  if (u > 88 && u < 92) say(ctx, ['Mon Noël se *remplit* !'], 380, S.y + 300, springU(u, 88.2, SPRING.bouncy), 330, 760, { size: 72 });
   else if (u >= 92) say(ctx, ['Tu vois ? *Partage-le*', 'partout, souvent !'], 640, S.y + 300, springU(u, 92, SPRING.bouncy), 790, 760, { size: 62 });
   if (u > 88) sparkles(ctx, 330, 900, u, 88, 12, 280);
   ctx.restore();
   fadeSlide(ctx, u, 95.4, 96, '#f7e2cc');
 }
 
-// ---------------------------------------------------------------- E : le 31 décembre  (u 96..110)
+// ---------------------------------------------------------------- E : le 24 décembre  (u 96..110)
 function sE(ctx, u) {
   ctx.save(); shake(ctx, u, 96, 8);
   salonJ(ctx, u);
@@ -751,8 +751,8 @@ function sE(ctx, u) {
   invite(ctx, 130, 1250 + 6 * Math.sin(u * Math.PI), 0.62, '#6e4229', C.gold, 0.5, C.red, C.gold);
   invite(ctx, 950, 1270 + 6 * Math.sin(u * Math.PI + 1), 0.62, '#7a4a2e', null, -0.5, '#3b6fb6', C.gold);
   seance(ctx, u, 'josiane', drawMireille, 'defait', 'knotless', 102.5, W / 2, 1900, 0.82);
-  caption(ctx, ['Le *31 décembre*…'], S.y + 30, u, 96.3, { bg: C.violet, hi: C.gold, size: 64 });
-  if (u > 103.3) say(ctx, ['Bonne année', '*à toutes* !'], 540, S.y + 200, springU(u, 103.5, SPRING.bouncy), 540, 760, { size: 76 });
+  caption(ctx, ['Le *24 décembre*…'], S.y + 30, u, 96.3, { bg: C.violet, hi: C.gold, size: 64 });
+  if (u > 103.3) say(ctx, ['Joyeux Noël', '*à toutes* !'], 540, S.y + 200, springU(u, 103.5, SPRING.bouncy), 540, 760, { size: 76 });
   if (u > 102.5) sparkles(ctx, W / 2, 1000, u, 102.5, 10, 260);
   ctx.restore();
   const q = E.inCubic(prog(u, 109.4, 110));
