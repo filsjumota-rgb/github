@@ -124,7 +124,7 @@ def fourmi(phase, m, pattes=True, poils=True):
         P = cr([(s * .046, .438, Z - .015), (s * .062, .475, Z - .02), (s * .046, .515, Z - .024), (s * .008, .54, Z - .026), (-s * .012, .546, Z - .027)], 40)
         S.append(tube('mandibule', P, np.interp(np.linspace(0, 1, 40), [0, .3, .7, 1], [.017, .021, .013, .002]), m['mandibule'], 20, np.interp(np.linspace(0, 1, 40), [0, .4, 1], [.013, .011, .002])))
         for k in range(5):
-            c = P[18 + k * 4]; d = np.array([-s * .012, -.011, 0.]); S.append(tube('dent', cr([c, c + d * .6, c + d * 1.4], 6), np.linspace(.0045, .0006, 6), m['mandibule'], 8))
+            c = P[17 + k * 4] - [s * .006, .006, 0]; d = np.array([-s * .013, -.009, 0.]); S.append(tube('dent', cr([c, c + d * .6, c + d * 1.4], 6), np.linspace(.0075, .0008, 6), m['mandibule'], 8))
         # antenne : scape puis funicule de 11 articles
         w = .03 * math.sin(TAU * phase + (0 if s > 0 else 2)); a0 = np.array([s * .034, .418, Z + .034]); a1 = np.array([s * (.19 + w), .6, Z + .09])
         S.append(tube('scape', cr([a0, (a0 + a1) / 2 + [s * .008, -.01, .018], a1], 24), np.interp(np.linspace(0, 1, 24), [0, .1, 1], [.008, .0085, .0115]), m['patte'], 14))
@@ -156,8 +156,9 @@ def fourmi(phase, m, pattes=True, poils=True):
             if not k: continue
             M = o.data; P = np.zeros(len(M.vertices) * 3); M.vertices.foreach_get('co', P); P = P.reshape(-1, 3); N = np.zeros(len(M.vertices) * 3); M.vertices.foreach_get('normal', N); N = N.reshape(-1, 3)
             for i in r.integers(0, len(P), k):
-                nn = N[i]; ax = np.array([0, -1., 0]) if nm in ('gastre', 'tete', 'thorax', 'petiole') else np.array([0, 0, 0.])
-                L = (.026 if nm in ('gastre', 'thorax', 'tete') else .013) * r.uniform(.5, 1.3); w = .0011 if L > .012 else .0008
+                nn = -N[i];   # les faces des tubes regardent vers l'intérieur
+                ax = np.array([0, -1., 0]) if nm in ('gastre', 'tete', 'thorax', 'petiole') else np.array([0, 0, 0.])
+                L = (.026 if nm in ('gastre', 'thorax', 'tete') else .013) * r.uniform(.5, 1.3); w = .0006 if L > .012 else .0005
                 d = nn + ax * .9 + r.normal(0, .25, 3); d /= np.linalg.norm(d); a = np.cross(d, [.3, .5, .8]); a /= np.linalg.norm(a); b = np.cross(d, a); p = P[i]; c1 = p + d * L * .55; c2 = p + d * L + ax * L * .25; b0 = len(V)
                 for c, ww in ((p, w), (c1, w * .75)): V += [c + a * ww, c - a * ww * .5 + b * ww * .87, c - a * ww * .5 - b * ww * .87]
                 V.append(c2)
