@@ -113,7 +113,7 @@ function interieur(ctx, t, w) {
 }
 function tunnel(ctx, t, IMG) {
   const p = prog(t, T_TUN, T_TUN + 0.75); if (p <= 0) return;
-  const f = Math.floor((((t - T_TUN) * 0.8) % 1) * 30) % 30, im = IMG['u' + f]; if (!im) return;
+  const f = Math.floor((t - T_TUN) * 60 + 1e-6) % 60, im = IMG['u' + f]; if (!im) return;
   const z = lerp(0.95, 1.2, E.outCubic(p)), s = (H / im.height) * z, x = 24 * Math.sin(t * 1.1), y = 18 * Math.sin(t * 1.5);
   tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.globalCompositeOperation = 'source-over'; tctx.clearRect(0, 0, W, H); tctx.translate(W / 2 + x, H / 2 + y); tctx.rotate(0.05 * Math.sin(t * 0.8)); tctx.drawImage(im, (-im.width * s) / 2, (-im.height * s) / 2, im.width * s, im.height * s);
   if (p < 1) { tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.globalCompositeOperation = 'destination-in'; const r = 2100 * p ** 1.7 + 1, g = tctx.createRadialGradient(W / 2, H / 2, r * 0.04, W / 2, H / 2, r); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); tctx.fillStyle = g; tctx.fillRect(0, 0, W, H); }
@@ -122,7 +122,7 @@ function tunnel(ctx, t, IMG) {
 const deux = (n) => String(n).padStart(2, '0');
 const images = { t0: 'tronc0', t1: 'tronc1', t2: 'tronc2', t3: 'tronc3', t4: 'tronc4', f0: 'foret0', f1: 'foret1', f2: 'foret2', f3: 'foret3', corps: 'corps', rayon: 'rayon', gastre: 'gastre', detail: 'detail' };
 for (let i = 0; i < 16; i++) images['m' + i] = 'marche' + deux(i);
-for (let i = 0; i < 30; i++) images['u' + i] = 'tunnel' + deux(i);
+for (let i = 0; i < 60; i++) images['u' + i] = 'tunnel' + deux(i);
 M.film({
   fonts: [font(100, 800, D), font(40, 600, UI)], samples: 5,
   images: Object.fromEntries(Object.entries(images).map(([k, v]) => [k, `assets/${v}.webp`])),

@@ -303,7 +303,7 @@ def p_foret(k):
     monde((.55, .8, .5), .55); lampe('SUN', (-3, 5, -3.2), (0, 0, 0), 7, (1, .9, .6), .05); lampe('SUN', (-2, 4, 4), (0, 0, 0), 1.6, (1, .9, .7), .1); camera(0, 0, w, 1080, 1800, 5, f'foret{k}')
 
 # ------------------------------------------------------------ dans l'intestin : tube en hélice, boucle parfaite
-def p_tunnel(liste, n=30):
+def p_tunnel(liste, n=60):
     s = reset(); s.cycles.max_bounces = 3; a, om, p = 1.1, TAU / 26, 4.; ns, S0 = 220, np.arange(-3, 44, .05); th = np.arange(ns) * TAU / ns
     C = lambda z: np.stack([a * np.cos(om * z), a * np.sin(om * z), z], -1)
     V, U1, U2 = [], [], []
