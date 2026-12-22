@@ -2,7 +2,7 @@
 # requires-python = ">=3.10"
 # dependencies = ["librosa>=0.10", "numpy", "scipy", "soundfile"]
 # ///
-"""Musique africaine (afro-pop façon makossa / soukous) pour le dessin animé « Le lien de Josiane » (épisode 6).
+"""Musique africaine (afro-pop façon makossa / soukous) pour le dessin animé « La cloche de Josiane » (épisode 7).
 120 BPM, 4/4, 120 temps = 60 s, do majeur. Guitare soukous en arpèges (Karplus-Strong), guitare rythmique
 en contretemps, basse syncopée, tambour parlant (glissando), congas, shaker, clap.
 Écrit audio/music.wav et beats.json (grille mesurée sur la batterie seule)."""
@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 FILM = HERE.parent
 BPM, BEAT, DUR = 120, 0.5, 60.0
 N = int(SR * DUR)
-seed(20261221)
+seed(20261222)
 T = lambda b: b * BEAT
 
 _ks = {}
@@ -49,7 +49,7 @@ def main():
     drums, perc, bass, gtr, keysb = (Bus(DUR, BPM) for _ in range(5))
     def sec(b):
         if b < 12: return "intro"
-        if 80 <= b < 90: return "break"
+        if 16 <= b < 32: return "break"
         if b >= 112: return "outro"
         return "main"
     for bar in range(30):
@@ -110,7 +110,7 @@ def main():
     grid_src = drums.x[:, :N].mean(axis=0)
     grid = measure_beats(grid_src, SR, BPM, n_beats=121)
     grid.update({"designed_bpm": BPM, "downbeats": grid["beats"][::4],
-                 "sections": {"intro": [0, 12], "main": [12, 80], "break": [80, 90], "main2": [90, 112], "end": [112, 120]},
+                 "sections": {"intro": [0, 12], "intro2": [12, 16], "break": [16, 32], "main": [32, 112], "end": [112, 120]},
                  "source": "audio/score.py, batterie seule"})
     (FILM / "beats.json").write_text(json.dumps(grid, indent=1))
     print(f"beats: {grid['bpm']} bpm, offset {grid['offset']*1000:.1f} ms, {grid['fit_inliers']} inliers")

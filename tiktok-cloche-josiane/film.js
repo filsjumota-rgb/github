@@ -1,6 +1,6 @@
-// Tresseuses du Cameroun — TikTok « Le lien de Josiane » (épisode 6 du dessin animé).
-// Avant Noël, Aïcha montre à Josiane comment partager son profil (vrais écrans du site en mode démo) ;
-// Josiane le partage dans ses groupes WhatsApp, sur son statut et sur Facebook ; les clientes écrivent ; le 24, salon plein.
+// Tresseuses du Cameroun — TikTok « La cloche de Josiane » (épisode 7 du dessin animé).
+// Trois jours avant Noël, Josiane rate une cliente : son téléphone est au fond du sac. Brenda lui montre la cloche
+// (vrais écrans du site en mode démo) ; le lendemain, « Ding ! », elle répond tout de suite et son carnet se remplit.
 // Fonction pure du temps : window.seek(t) peint l'image t. 120 bpm, 0,5 s par temps (u), 120 temps = 60 s. Plan : docs/shotlist.md.
 import * as M from './lib/motion.js';
 import { drawMireille, drawAicha } from './chars.js';
@@ -16,35 +16,33 @@ const S = FORMAT.safe;
 
 const HITS = [
   [0, 'ouverture', 'impact'],
-  [2.2, 'noël', 'pop', { pitch: 'E6' }],
-  [6, 'aïcha entre', 'whoosh', { len: 0.4, from: 600, to: 1800 }],
-  [8.4, 'partagé ?', 'pop', { pitch: 'A5' }],
-  [12.2, 'comment ?', 'pop', { pitch: 'C#7' }],
-  [15.4, 'zoom', 'whoosh', { len: 0.4, from: 500, to: 2600 }],
-  [16, 'site', 'impact'],
-  [18.8, 'touche', 'tick'],
-  [22.8, 'glisse', 'whoosh', { len: 0.3, from: 2600, to: 700 }], [26, 'touche', 'tick'],
-  [29.8, 'glisse', 'whoosh', { len: 0.3, from: 2600, to: 700 }], [31.2, 'profil', 'tick'],
-  [35.8, 'glisse', 'whoosh', { len: 0.3, from: 2600, to: 700 }], [39.4, 'partager', 'blip', { pitch: 'A6' }],
-  [42.2, 'feuille', 'whoosh', { len: 0.3, from: 700, to: 2000 }],
-  [42.7, 'appli', 'pop', { pitch: 'C#6' }], [42.85, 'appli', 'pop', { pitch: 'E6' }], [43, 'appli', 'pop', { pitch: 'A6' }], [43.15, 'appli', 'pop', { pitch: 'C#7' }],
-  [47.4, 'glisse', 'whoosh', { len: 0.4, from: 2600, to: 600 }],
-  [48, 'groupes', 'impact'], [49.6, 'envoyé', 'blip', { pitch: 'E6' }], [53, 'réponse', 'pop', { pitch: 'A6' }], [55, 'joie', 'bell', { pitch: 'A6' }],
-  [58, 'statut', 'impact'], [59, 'statut', 'pop', { pitch: 'E6' }], [63, 'vu', 'pop', { pitch: 'A6' }], [65, 'joie', 'bell', { pitch: 'A6' }],
-  [68, 'facebook', 'impact'], [69, 'publication', 'pop', { pitch: 'E6' }], [75, 'joie', 'bell', { pitch: 'A6' }],
-  [79.3, 'glisse', 'whoosh', { len: 0.3, from: 2600, to: 700 }],
-  [80, 'le soir', 'thud'],
-  [81, 'notif 1', 'blip', { pitch: 'E6' }], [83, 'notif 2', 'blip', { pitch: 'A6' }], [85, 'notif 3', 'blip', { pitch: 'C#7' }],
-  [88.2, 'se remplit', 'bell', { pitch: 'A6' }],
-  [92, 'partage', 'pop', { pitch: 'C#7' }],
-  [95.4, 'glisse', 'whoosh', { len: 0.4, from: 2600, to: 600 }],
-  [96, 'le 24', 'thud'],
-  [102.5, 'pouf', 'bell', { pitch: 'E6' }], [102.8, 'pouf', 'bell', { pitch: 'A6' }],
-  [103.5, 'joyeux noël', 'pop', { pitch: 'C#7' }],
+  [6, 'bzz', 'blip', { pitch: 'E6' }], [8, 'bzz', 'blip', { pitch: 'E6' }], [10, 'bzz', 'blip', { pitch: 'E6' }],
+  [13.4, 'zoom', 'whoosh', { len: 0.4, from: 500, to: 2400 }],
+  [14, 'le soir', 'thud'], [16, 'chat', 'whoosh', { len: 0.3, from: 700, to: 2000 }],
+  [17.4, 'message 1', 'pop', { pitch: 'E6' }], [20.4, 'message 2', 'pop', { pitch: 'A5' }],
+  [25, 'raté', 'thud'],
+  [29.4, 'glisse', 'whoosh', { len: 0.4, from: 2600, to: 600 }],
+  [30.4, 'brenda entre', 'whoosh', { len: 0.4, from: 600, to: 1800 }],
+  [32, 'cloche ?', 'pop', { pitch: 'A5' }], [35.4, 'ma cloche ?', 'pop', { pitch: 'C#7' }],
+  [39.4, 'zoom', 'whoosh', { len: 0.4, from: 500, to: 2600 }],
+  [40, 'site', 'impact'], [42.8, 'touche', 'tick'],
+  [45.8, 'glisse', 'whoosh', { len: 0.3, from: 2600, to: 700 }], [48.8, 'touche', 'tick'],
+  [50.8, 'glisse', 'whoosh', { len: 0.3, from: 2600, to: 700 }], [54, 'touche', 'tick'],
+  [55.8, 'activées', 'whoosh', { len: 0.3, from: 2600, to: 700 }], [56.4, 'activées', 'bell', { pitch: 'A6' }],
+  [61, 'iphone', 'impact'], [61.8, 'étape', 'pop', { pitch: 'E6' }], [63.3, 'étape', 'pop', { pitch: 'A6' }], [64.8, 'étape', 'pop', { pitch: 'C#7' }],
+  [69.4, 'glisse', 'whoosh', { len: 0.4, from: 2600, to: 600 }],
+  [70, 'le lendemain', 'thud'],
+  [74, 'ding', 'bell', { pitch: 'E6' }], [74.3, 'ding', 'bell', { pitch: 'A6' }],
+  [80, 'chat', 'whoosh', { len: 0.3, from: 700, to: 2000 }],
+  [81, 'cliente', 'pop', { pitch: 'E6' }], [83.4, 'josiane', 'pop', { pitch: 'A6' }], [86, 'cliente', 'pop', { pitch: 'C#7' }],
+  [89.4, 'natte', 'whoosh', { len: 0.4, from: 2600, to: 700 }],
+  [90, 'carnet', 'impact'],
+  [92, 'réservé', 'tick'], [93, 'réservé', 'tick'], [94, 'réservé', 'tick'], [95, 'réservé', 'tick'], [96, 'réservé', 'tick'], [97, 'réservé', 'tick'],
+  [98.6, 'complet', 'impact'], [101, 'joie', 'bell', { pitch: 'A6' }],
   [109.4, 'zoom', 'whoosh', { len: 0.4, from: 600, to: 2200 }],
-  [110, 'fin', 'impact'],
+  [110, 'fin', 'impact'], [110.9, 'cloche', 'bell', { pitch: 'E6' }],
   [111.4, 'adresse', 'type', { len: 0.8, n: 9 }],
-  [113.4, 'gratuit', 'bell', { pitch: 'E6' }],
+  [113.4, 'gratuit', 'bell', { pitch: 'A6' }],
 ];
 // ---------------------------------------------------------------- outils
 function braid(ctx, y, h, col, bg, shift = 0) {
@@ -590,210 +588,263 @@ function postCard(ctx, x, y, w, k, u) {
 }
 let IMGS = {};
 
-// ---------------------------------------------------------------- A : « Tu l'as partagé ? »  (u 0..16)
-function sA(ctx, u) {
-  ctx.save(); shake(ctx, u, 0, 8); shake(ctx, u, 12.2, 8);
-  salonJ(ctx, u);
-  chair(ctx, 200, 1520, 0.55, C.violet);
-  const jt = talkAt(u, 2.2, 5.8) + talkAt(u, 12.2, 15);
-  stand(ctx, 'josiane', u < 6 ? 540 : lerp(540, 330, E.inOutCubic(prog(u, 6, 7.5))), 1900, 0.82, {
-    ...(u < 6 ? POSE.phone : u < 12 ? POSE.rest : POSE.think), holdR: u < 6 ? 'phone' : null,
-    mouth: jt > 0 ? 'talk' : u > 12 ? 'o' : 'smile', talk: jt, brow: u > 12 ? -1 : 1, lookX: u > 6 ? 0.7 : 0, lookY: u < 2 ? 0.7 : 0,
-    blink: blinkAt(u, 43), sway: u,
-  });
-  const ent = E.outCubic(prog(u, 6, 8.2));
-  const at = talkAt(u, 8.4, 11.8);
-  stand(ctx, 'aicha', lerp(W + 300, 790, ent), 1900, 0.8, {
-    ...(u > 8.2 ? POSE.hips : POSE.rest), mouth: at > 0 ? 'talk' : 'smile', talk: at, lookX: -0.7, blink: blinkAt(u, 19), sway: u,
-    walk: u * Math.PI * 1.2, walkAmt: u < 8.2 ? 1 : 0,
-  });
-  caption(ctx, ['*Noël* approche…'], S.y + 40, u, 0.3, { bg: C.violet, hi: C.gold, size: 62 });
-  if (u > 2 && u < 6.2) say(ctx, ['Je veux plus de clientes', 'pour *Noël* !'], 540, S.y + 250, springU(u, 2.2, SPRING.bouncy), 540, 760, { size: 64 });
-  else if (u >= 8.2 && u < 12) say(ctx, ['Ton profil est en ligne…', "mais tu l'as *partagé* ?"], 640, S.y + 250, springU(u, 8.4, SPRING.bouncy), 790, 760, { size: 62 });
-  else if (u >= 12) say(ctx, ['Partager ?', '*Comment* ?'], 360, S.y + 250, springU(u, 12.2, SPRING.bouncy), 330, 760, { size: 80, hi: C.red });
-  if (u > 12.2) sweat(ctx, 330, 640, u, 12.2);
+// ---------------------------------------------------------------- outils de l'épisode 7
+function cloche(ctx, x, y, s, ang = 0, k = 1) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * clamp(k, 0, 1.2), s * clamp(k, 0, 1.2)); ctx.rotate(ang);
+  ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#a06a08';
+  ctx.beginPath(); ctx.arc(18 * Math.sin(ang * 3), 98, 24, 0, M.TAU); ctx.fillStyle = '#c98a10'; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -92, 18, 0, M.TAU); ctx.fillStyle = C.gold; ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-100, 80); ctx.quadraticCurveTo(-66, 50, -66, -10); ctx.quadraticCurveTo(-66, -82, 0, -82); ctx.quadraticCurveTo(66, -82, 66, -10); ctx.quadraticCurveTo(66, 50, 100, 80); ctx.closePath();
+  ctx.fillStyle = C.gold; ctx.fill(); ctx.stroke();
+  ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(-40, 10); ctx.quadraticCurveTo(-42, -40, -14, -56); ctx.stroke();
   ctx.restore();
-  const q = E.inCubic(prog(u, 15.4, 16));
-  if (q > 0) { ctx.beginPath(); ctx.arc(790, 1250, q * 2300, 0, M.TAU); ctx.fillStyle = C.gold; ctx.fill(); }
+}
+const sonne = (u, u0, d = 4) => (u < u0 || u > u0 + d ? 0 : 0.42 * Math.sin((u - u0) * 13) * (1 - (u - u0) / d));
+function ondes(ctx, x, y, u, u0, r0, col) {
+  for (let i = 0; i < 3; i++) {
+    const p = prog(u, u0 + i * 0.35, u0 + i * 0.35 + 1.4);
+    if (p <= 0 || p >= 1) continue;
+    ctx.save(); ctx.globalAlpha = 1 - p; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.strokeStyle = col;
+    for (const sd of [0, Math.PI]) { ctx.beginPath(); ctx.arc(x, y, r0 + 110 * p, sd - 0.5, sd + 0.5); ctx.stroke(); }
+    ctx.restore();
+  }
+}
+function sac(ctx, x, y, s, vib) {
+  ctx.save(); ctx.translate(x + vib, y); ctx.rotate(vib * 0.006); ctx.scale(s, s);
+  ctx.lineWidth = 18; ctx.strokeStyle = '#8b3f1f'; ctx.beginPath(); ctx.arc(0, -110, 78, Math.PI, 0); ctx.stroke();
+  rrect(ctx, -150, -115, 300, 235, 44); ctx.fillStyle = '#b5532f'; ctx.fill();
+  rrect(ctx, -150, -115, 300, 80, [44, 44, 14, 14]); ctx.fillStyle = '#8b3f1f'; ctx.fill();
+  rrect(ctx, -24, -58, 48, 46, 10); ctx.fillStyle = C.gold; ctx.fill();
+  ctx.restore();
+}
+function table(ctx, x, y) {
+  ctx.fillStyle = C.woodD; ctx.fillRect(x - 95, y + 20, 20, 1900 - y); ctx.fillRect(x + 75, y + 20, 20, 1900 - y);
+  rrect(ctx, x - 135, y, 270, 34, 12); ctx.fillStyle = C.wood; ctx.fill();
+}
+function nuit(ctx, a) { if (a > 0) { ctx.fillStyle = `rgba(20,24,64,${a})`; ctx.fillRect(0, 0, W, H); } }
+function guirlande(ctx, u) {
+  ctx.lineWidth = 5; ctx.strokeStyle = '#2b4a3a'; ctx.beginPath();
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, 500 + 30 * Math.sin(x / 120)); ctx.stroke();
+  for (let i = 0; i < 12; i++) { const x = 40 + i * 92, y = 516 + 30 * Math.sin(x / 120); ctx.beginPath(); ctx.arc(x, y, 14, 0, M.TAU); ctx.fillStyle = [C.gold, C.red, '#3fae68'][i % 3]; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(u * 3 + i * 1.7); ctx.fill(); ctx.globalAlpha = 1; }
 }
 
-// ---------------------------------------------------------------- B : le vrai site, côté tresseuse  (u 16..48)
+// ---------------------------------------------------------------- A : le téléphone au fond du sac  (u 0..14)
+function sA(ctx, u) {
+  ctx.save(); shake(ctx, u, 0, 8);
+  salonJ(ctx, u); guirlande(ctx, u);
+  seance(ctx, u, 'josiane', drawMireille, 'defait', 'defait', 999, 400, 1880, 0.8);
+  const on = [6, 8, 10].some((b) => u >= b && u < b + 1.1);
+  // la table et le sac se rapprochent quand le téléphone vibre
+  sac(ctx, 860, 1520, lerp(0.95, 1.12, E.outCubic(prog(u, 5.4, 6.4))), on ? 9 * Math.sin(u * 55) : 0);
+  for (const b of [6, 8, 10]) if (u >= b && u < b + 1.8) {
+    const p = prog(u, b, b + 1.8);
+    ctx.save(); ctx.globalAlpha = 1 - E.inCubic(p); ctx.translate(860 + 46 * Math.sin(b), 1330 - 130 * p); ctx.rotate(-0.12);
+    text(ctx, 'bzzz', 0, 0, font(76, 800, DISPLAY), C.violet, 'center'); ctx.restore();
+  }
+  caption(ctx, ["Noël, c'est dans *3 jours*…"], S.y + 40, u, 0.3, { bg: C.red, hi: '#ffe08a', size: 62 });
+  if (u > 5.8) caption(ctx, ['Son téléphone ?', '*Au fond du sac.*'], S.y + 200, u, 6, { bg: C.violet, hi: C.gold, size: 70 });
+  ctx.restore();
+  const q = E.inCubic(prog(u, 13.4, 14));
+  if (q > 0) { ctx.beginPath(); ctx.arc(860, 1500, q * 2300, 0, M.TAU); ctx.fillStyle = '#4b3a63'; ctx.fill(); }
+}
+
+// ---------------------------------------------------------------- B : la cliente ratée  (u 14..30)
+function sB(ctx, u) {
+  ctx.save(); shake(ctx, u, 14, 6); shake(ctx, u, 25, 10);
+  salonJ(ctx, u); guirlande(ctx, u); nuit(ctx, 0.42);
+  const triste = u > 20.8, jt = talkAt(u, 25, 28.6);
+  stand(ctx, 'josiane', 540, 1960, lerp(0.66, 0.8, E.inOutCubic(prog(u, 24.2, 25))), {
+    ...(u > 24.8 ? POSE.think : POSE.phone), holdR: u > 24.8 ? null : 'phone',
+    mouth: jt > 0 ? 'talk' : triste ? 'o' : 'smile', talk: jt, brow: triste ? -1 : 0, lookY: u < 24.8 ? 0.7 : 0.3, blink: blinkAt(u, 43), sway: u,
+  });
+  caption(ctx, ['Le soir…'], S.y + 40, u, 14.3, { bg: C.violet, hi: C.gold, size: 62 });
+  const out = 1 - E.inCubic(prog(u, 24.2, 24.8));
+  waChat(ctx, 70, S.y + 190, W - 140, springU(u, 16, SPRING.snappy) * out, 'Une cliente', [
+    { me: false, w: 800, lines: ['Bonjour, je vous ai trouvée sur', 'Tresseuses du Cameroun. Vous êtes', "libre aujourd'hui ?          14 h 12"], k: springU(u, 17.4, SPRING.bouncy), size: 40 },
+    { me: false, w: 800, lines: ["Pas grave, j'ai trouvé une autre", 'tresseuse. Merci !            16 h 40'], k: springU(u, 20.4, SPRING.bouncy), size: 40 },
+  ], 580);
+  if (u > 25) { say(ctx, ["Oh non… j'ai *raté*", 'une cliente !'], 540, S.y + 250, springU(u, 25, SPRING.bouncy), 540, 820, { size: 80, hi: C.red }); sweat(ctx, 540, 960, u, 25); }
+  ctx.restore();
+  fadeSlide(ctx, u, 29.4, 30, '#f7e2cc');
+}
+
+// ---------------------------------------------------------------- C : Brenda  (u 30..40)
+function sC(ctx, u) {
+  ctx.save(); shake(ctx, u, 35.4, 8);
+  salonJ(ctx, u); guirlande(ctx, u); nuit(ctx, 0.14);
+  const jt = talkAt(u, 35.4, 37.6), bt = talkAt(u, 32, 35), ent = E.outCubic(prog(u, 30.2, 32));
+  stand(ctx, 'josiane', 310, 1900, 0.8, { ...(u > 35.2 ? POSE.think : POSE.phone), holdR: u > 35.2 ? null : 'phone', mouth: jt > 0 ? 'talk' : u > 35 ? 'o' : 'smile', talk: jt, brow: u > 35 ? 1 : -1, lookX: 0.7, blink: blinkAt(u, 43), sway: u });
+  stand(ctx, 'brenda', lerp(W + 300, 780, ent), 1900, 0.8, { ...(u > 37.6 ? POSE.phoneUp : POSE.hips), holdR: u > 37.6 ? 'phone' : null, hair: 'knotless', mouth: bt > 0 ? 'talk' : 'grin', talk: bt, happy: u > 36 ? 1 : 0, lookX: -0.7, blink: blinkAt(u, 51), sway: 0.3 * Math.sin(u * 2), walk: u * Math.PI * 1.2, walkAmt: u < 32 ? 1 : 0 });
+  caption(ctx, ['Son amie *Brenda* passe la voir'], S.y + 40, u, 30.3, { bg: C.green, hi: C.gold, size: 58 });
+  if (u >= 32 && u < 35.2) say(ctx, ['Tu as activé ta *cloche*', 'sur le site ?'], 640, S.y + 250, springU(u, 32, SPRING.bouncy), 780, 760, { size: 66 });
+  else if (u >= 35.4) { say(ctx, ['*Ma cloche* ?'], 380, S.y + 260, springU(u, 35.4, SPRING.bouncy), 310, 760, { size: 86, hi: C.red }); cloche(ctx, 840, S.y + 330, 1.05, sonne(u, 36, 4), springU(u, 36, SPRING.bouncy)); }
+  ctx.restore();
+  const q = E.inCubic(prog(u, 39.4, 40));
+  if (q > 0) { ctx.beginPath(); ctx.arc(840, S.y + 330, q * 2300, 0, M.TAU); ctx.fillStyle = C.gold; ctx.fill(); }
+}
+
+// ---------------------------------------------------------------- D : le vrai site, puis l'iPhone  (u 40..70)
 const ETAPES = [
-  ['s0', 16, ['On touche *Je suis tresseuse*'], [0.736, 0.321, 18.8]],
-  ['s1', 23, ['Puis *Voir mon profil public*'], [0.278, 0.52, 26]],
-  ['s2', 30, ['Voici *son profil*']],
-  ['s3', 36, ['Et on touche *Partager ce profil*'], [0.5, 0.713, 39.4]],
-  ['sheet', 42, ['On choisit *où* le partager']],
+  ['s0', 40, ['On touche *Je suis tresseuse*'], [0.756, 0.32, 42.8]],
+  ['s2', 46, ['*Oui, me prévenir*,', 'puis *Autoriser*'], [0.27, 0.925, 48.8]],
+  ['s1', 51, ['Pas de fenêtre ?', 'Touchez *la cloche*'], [0.5, 0.566, 54]],
+  ['s3', 56, ["C'est *activé* !"]],
 ];
-function sB(ctx, u, IMG) {
-  ctx.save(); shake(ctx, u, 16, 12);
+function sD(ctx, u, IMG) {
+  ctx.save(); shake(ctx, u, 40, 12); shake(ctx, u, 61, 8);
   fill(ctx, C.gold);
   braid(ctx, H - 90, 90, C.green, C.gold, u * 26);
-  let k = 0; for (let i = 0; i < ETAPES.length; i++) if (u >= ETAPES[i][1]) k = i;
-  const [, u0, cap] = ETAPES[k];
-  caption(ctx, cap, S.y + 10, u, u0 + (k ? 0.1 : 0.4), { bg: k === 4 ? C.red : k % 2 ? C.ink : C.green, size: 60 });
-  const pk = springU(u, 15.8, SPRING.snappy);
-  const pw = 760, ph = 1130, px = (W - pw) / 2, py = lerp(H + 100, S.y + 200, clamp(pk, 0, 1.1));
-  phoneFrame(ctx, px, py, pw, ph, (c, x, y, w, h) => {
-    if (k === 4) {
-      const img = IMG.s3, ih = w * img.height / img.width;
-      c.save(); c.translate(x + w / 2, y + 30); c.scale(1.06, 1.06); c.drawImage(img, -w / 2, 0, w, ih); c.restore();
-      shareSheet(c, x, y, w, h, u, 42.2);
-      return;
-    }
-    for (const j of [k - 1, k]) {
-      if (j < 0) continue;
-      const [key, t0, , fing] = ETAPES[j], img = IMG[key];
-      const sl = E.inOutCubic(prog(u, ETAPES[k][1] - 0.2, ETAPES[k][1] + 0.3));
-      const dx = j === k ? (k ? (1 - sl) * w : 0) : -sl * w;
-      if (j < k && sl >= 1) continue;
-      if (!img) continue;
-      const z = j === k ? lerp(1, 1.06, E.inOutCubic(prog(u, t0 + 1, t0 + 4))) : 1;
-      const ih = w * img.height / img.width;
-      c.save(); c.translate(x + dx + w / 2, y + 30); c.scale(z, z); c.drawImage(img, -w / 2, 0, w, ih); c.restore();
-      if (fing && j === k) {
-        const [fx, fy, tap] = fing;
-        const fin = E.outCubic(prog(u, tap - 1.4, tap - 0.2)), fout = E.inCubic(prog(u, tap + 0.6, tap + 1.2));
-        const tx = x + dx + w / 2 + (fx * w - w / 2) * z, ty = y + 30 + fy * ih * z;
-        const press = 1 - 0.15 * bump(u, tap, 0.25);
-        if (fin > 0 && fout < 1) finger(c, tx + lerp(260, 0, fin) + 260 * fout, ty + lerp(320, 0, fin) + 320 * fout, 0.8 * press);
+  if (u < 61) {
+    let k = 0; for (let i = 0; i < ETAPES.length; i++) if (u >= ETAPES[i][1]) k = i;
+    const [, u0, cap] = ETAPES[k];
+    caption(ctx, cap, S.y + 10, u, u0 + (k ? 0.1 : 0.4), { bg: k % 2 ? C.ink : C.green, size: 60 });
+    const pk = springU(u, 39.8, SPRING.snappy) * (1 - E.inCubic(prog(u, 60.4, 61)));
+    const pw = 760, ph = 1130, px = (W - pw) / 2, py = lerp(H + 100, S.y + 240, clamp(pk, 0, 1.1));
+    phoneFrame(ctx, px, py, pw, ph, (c, x, y, w, h) => {
+      for (const j of [k - 1, k]) {
+        if (j < 0) continue;
+        const [key, t0, , fing] = ETAPES[j], img = IMG[key];
+        const sl = E.inOutCubic(prog(u, ETAPES[k][1] - 0.2, ETAPES[k][1] + 0.3));
+        const dx = j === k ? (k ? (1 - sl) * w : 0) : -sl * w;
+        if ((j < k && sl >= 1) || !img) continue;
+        // la fenêtre « Oui, me prévenir » est en bas de l'écran : on cadre le bas de la capture
+        const ih = w * img.height / img.width, bas = key === 's2' ? h - 30 - ih : 0;
+        const z = j === k ? lerp(1, 1.05, E.inOutCubic(prog(u, t0 + 1, t0 + 4))) : 1;
+        const oy = y + 30 + bas * (key === 's2' ? z : 1);
+        c.save(); c.translate(x + dx + w / 2, oy); c.scale(z, z); c.drawImage(img, -w / 2, 0, w, ih); c.restore();
+        if (fing && j === k) {
+          const [fx, fy, tap] = fing;
+          const fin = E.outCubic(prog(u, tap - 1.4, tap - 0.2)), fout = E.inCubic(prog(u, tap + 0.6, tap + 1.2));
+          const tx = x + dx + w / 2 + (fx * w - w / 2) * z, ty = oy + fy * ih * z, press = 1 - 0.15 * bump(u, tap, 0.25);
+          if (fin > 0 && fout < 1) finger(c, tx + lerp(260, 0, fin) + 260 * fout, ty + lerp(320, 0, fin) + 320 * fout, 0.8 * press);
+        }
       }
-    }
-  });
-  const mk = springU(u, 17, SPRING.bouncy);
-  medal(ctx, drawJosiane, W - 110, S.y + 330, 95 * clamp(mk, 0, 1.1), {
-    mouth: u > 42 ? 'grin' : u > 30 ? 'smile' : 'o', brow: 1, happy: u > 42.6 ? 1 : 0, sway: u, blink: blinkAt(u, 7), lookX: -0.7,
-  }, C.violet);
+    });
+    if (u > 56.2) cloche(ctx, W / 2, py + 960, 1.25, sonne(u, 56.4, 4), springU(u, 56.3, SPRING.bouncy) * (1 - E.inCubic(prog(u, 60.4, 61))));
+    if (u > 56.4) sparkles(ctx, W / 2, py + 960, u, 56.4, 10, 160);
+  } else {
+    caption(ctx, ['*Sur iPhone*, une étape avant :'], S.y + 40, u, 61.1, { bg: C.ink, size: 58 });
+    const L = [[['Ouvrez le site', 'dans *Safari*'], 61.8], [['Touchez *Partager*'], 63.3], [["*Sur l'écran", "*d'accueil*, puis ouvrez", "la nouvelle icône"], 64.8]];
+    let y = S.y + 230;
+    L.forEach(([ls, t0], i) => {
+      const kk = springU(u, t0, SPRING.bouncy), h = 90 + ls.length * 78;
+      if (kk > 0) {
+        ctx.save(); ctx.translate(W / 2, y + h / 2); ctx.scale(clamp(kk, 0, 1.1), clamp(kk, 0, 1.1)); ctx.translate(-W / 2, -(y + h / 2));
+        card(ctx, 90, y, W - 180, h, 40, C.white);
+        ctx.beginPath(); ctx.arc(190, y + h / 2, 58, 0, M.TAU); ctx.fillStyle = C.green; ctx.fill();
+        text(ctx, String(i + 1), 190, y + h / 2 + 24, font(70, 800, DISPLAY), C.white, 'center');
+        ls.forEach((l, j) => { let xx = 290; const vert0 = l.startsWith('*') && !l.slice(1).includes('*'); l.split('*').forEach((p2, m) => { if (!p2) return; text(ctx, p2, xx, y + 100 + j * 78, font(60, 800, DISPLAY), m % 2 || vert0 ? C.green : C.ink); xx += layout(ctx, p2, font(60, 800, DISPLAY), 0).width; }); });
+        if (i === 1) { ctx.save(); ctx.translate(900, y + h / 2 + 6); ctx.strokeStyle = '#1277ff'; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-14, -14); ctx.lineTo(-32, -14); ctx.lineTo(-32, 42); ctx.lineTo(32, 42); ctx.lineTo(32, -14); ctx.lineTo(14, -14); ctx.moveTo(0, 16); ctx.lineTo(0, -48); ctx.moveTo(-18, -30); ctx.lineTo(0, -48); ctx.lineTo(18, -30); ctx.stroke(); ctx.restore(); }
+        ctx.restore();
+      }
+      y += h + 36;
+    });
+    const ck = springU(u, 66.6, SPRING.bouncy);
+    if (ck > 0) { ctx.save(); ctx.translate(W / 2, y + 80); ctx.scale(clamp(ck, 0, 1.1), clamp(ck, 0, 1.1)); text(ctx, 'Et là, activez la cloche', 60, 20, font(62, 800, DISPLAY), C.ink, 'center'); ctx.restore(); cloche(ctx, 130, y + 80, 0.6, sonne(u, 66.6, 3), ck); }
+  }
   ctx.restore();
-  const q = E.inCubic(prog(u, 47.4, 48));
+  const q = E.inCubic(prog(u, 69.4, 70));
   if (q > 0) { ctx.fillStyle = '#f7e2cc'; ctx.fillRect(0, 0, W, H * q); }
 }
 
-// ---------------------------------------------------------------- C : partout !  (u 48..80)
-function pill(ctx, n, lab, y, k, col) {
-  if (k <= 0) return;
-  const f = font(58, 800, DISPLAY), w = layout(ctx, lab, f).width + 170;
-  ctx.save(); ctx.translate(W / 2, y); ctx.scale(clamp(k, 0, 1.12), clamp(k, 0, 1.12));
-  card(ctx, -w / 2, -60, w, 120, 60, col);
-  ctx.beginPath(); ctx.arc(-w / 2 + 60, 0, 42, 0, M.TAU); ctx.fillStyle = C.gold; ctx.fill();
-  text(ctx, String(n), -w / 2 + 60, 20, font(56, 800, DISPLAY), C.ink, 'center');
-  text(ctx, lab, -w / 2 + 120, 20, f, C.white);
-  ctx.restore();
+// cliente assise : la tête de persos.js posée sur un haut bleu
+function clienteBleue(ctx, P) {
+  ctx.beginPath(); ctx.moveTo(-46, 168); ctx.quadraticCurveTo(-170, 190, -180, 300); ctx.lineTo(-170, 470); ctx.lineTo(170, 470); ctx.lineTo(180, 300); ctx.quadraticCurveTo(170, 190, 46, 168); ctx.closePath();
+  ctx.fillStyle = '#3b6fb6'; ctx.fill();
+  drawClarisse(ctx, P);
 }
-function sC(ctx, u, IMG) {
-  ctx.save(); shake(ctx, u, 48, 8); shake(ctx, u, 58, 8); shake(ctx, u, 68, 8);
-  salonJ(ctx, u);
-  const part = u < 58 ? 0 : u < 68 ? 1 : 2, p0 = [48, 58, 68][part];
-  stand(ctx, 'josiane', 820, 1960, 0.7, {
-    ...(bump(u, p0 + 7, 1.2) > 0.3 ? POSE.joy : POSE.phone), holdR: bump(u, p0 + 7, 1.2) > 0.3 ? null : 'phone',
-    mouth: 'grin', happy: u - p0 > 6 ? 1 : 0, brow: 1, lookY: 0.7, blink: blinkAt(u, 43), sway: u, jump: 0.5 * bump(u, p0 + 7, 0.5),
-  });
-  const labs = [['Ses groupes WhatsApp', '#075e54'], ['Son statut WhatsApp', C.green], ['Sa page Facebook', '#1d4fa8']];
-  pill(ctx, part + 1, labs[part][0], S.y + 80, springU(u, p0 + 0.3, SPRING.bouncy), labs[part][1]);
-  const ck = springU(u, p0 + 1, SPRING.bouncy) * (1 - E.inCubic(prog(u, p0 + 9.3, p0 + 9.9)));
-  if (part === 0) {
-    waChat(ctx, 50, S.y + 220, W - 100, ck, 'Tresses & beauté Yaoundé', [
-      { me: true, w: 860, lines: ['Bonjour à toutes ! Pour vos tresses de', 'Noël, voici mon profil avec', 'photos et prix : tresseuses237.com'], k: springU(u, p0 + 1.6, SPRING.bouncy), size: 38 },
-      { me: false, w: 640, lines: ['Super, je vous écris !'], k: springU(u, p0 + 5, SPRING.bouncy), size: 40 },
-    ], 560);
-  } else if (part === 1) {
-    ctx.save(); ctx.translate(W / 2, S.y + 420); ctx.scale(1.12, 1.12); ctx.translate(-W / 2, -(S.y + 420));
-    statusCard(ctx, ck, S.y + 270); ctx.restore();
-    if (u > p0 + 5) { const vk = springU(u, p0 + 5, SPRING.bouncy); ctx.save(); ctx.translate(W / 2, S.y + 760); ctx.scale(clamp(vk, 0, 1.1), clamp(vk, 0, 1.1)); card(ctx, -250, -50, 500, 96, 48, C.white); text(ctx, 'Vu par vos contacts', 0, 16, font(40, 700, UI), C.green, 'center'); ctx.restore(); }
+
+// ---------------------------------------------------------------- E : « Ding ! »  (u 70..90)
+function sE(ctx, u, IMG) {
+  ctx.save(); shake(ctx, u, 74, 14);
+  salonJ(ctx, u); guirlande(ctx, u);
+  const chat = u >= 79.6;
+  if (!chat) {
+    seance(ctx, u, 'josiane', clienteBleue, 'bonnet', 'bonnet', 999, 400, 1880, 0.8);
+    table(ctx, 880, 1470);
+    const v = u > 74 && u < 76.4 ? 7 * Math.sin(u * 55) : 0;
+    ctx.save(); ctx.translate(880 + v, 1380); ctx.scale(1.5, 1.5); phoneObj(ctx, 0, 0, 0.08); ctx.restore();
   } else {
-    postCard(ctx, 60, S.y + 220, W - 120, ck, u);
+    const jt = talkAt(u, 83.4, 85.4);
+    stand(ctx, 'josiane', 540, 1960, 0.62, { ...(u > 86.4 ? POSE.joy : POSE.phoneUp), holdR: u > 86.4 ? null : 'phone', mouth: jt > 0 ? 'talk' : 'grin', talk: jt, happy: u > 86 ? 1 : 0, brow: 1, lookY: u > 86.4 ? 0 : 0.7, blink: blinkAt(u, 43), sway: u, jump: 0.6 * bump(u, 86.8, 0.5) });
   }
-  if (u - p0 > 6.8 && u - p0 < 9.5) sparkles(ctx, 820, 1000, u, p0 + 6.8, 10, 240);
-  ctx.restore();
-  wipeBraid(ctx, u, 79.3, 80);
-}
-
-// ---------------------------------------------------------------- D : les clientes écrivent  (u 80..96)
-function sD(ctx, u, IMG) {
-  ctx.save(); shake(ctx, u, 80, 8); shake(ctx, u, 88, 10);
-  salonJ(ctx, u);
-  const vib = (u > 81 && u < 81.8) || (u > 83 && u < 83.8) || (u > 85 && u < 85.8) ? 6 * Math.sin(u * 60) : 0;
-  const joy = u > 88 && u < 91;
-  const jt = talkAt(u, 88.2, 91.4);
-  stand(ctx, 'josiane', 330 + vib * 0.3, 1900, 0.8, {
-    ...(joy ? POSE.joy : POSE.phone), holdR: joy ? null : 'phone', mouth: jt > 0 ? 'talk' : 'grin', talk: jt, happy: u > 87 ? 1 : 0, brow: 1,
-    lookY: u < 87.5 ? 0.7 : 0, lookX: u > 91.5 ? 0.6 : 0, blink: blinkAt(u, 43), sway: u, jump: 0.6 * bump(u, 88.4, 0.5) + 0.4 * bump(u, 89.4, 0.5),
-  });
-  const at = talkAt(u, 92, 95.2);
-  stand(ctx, 'aicha', 790, 1900, 0.78, {
-    ...(u > 91.8 ? POSE.wave(u) : POSE.hips), mouth: at > 0 ? 'talk' : 'grin', talk: at, happy: 1, lookX: -0.7, blink: blinkAt(u, 19), sway: u,
-  });
-  const nw = W - 100;
-  const NS = [81, 83, 85];
-  let n = 0; NS.forEach((u0) => { if (u >= u0) n++; });
-  const out = 1 - E.inCubic(prog(u, 87.4, 88));
-  if (n > 0 && out > 0) {
-    const u0 = NS[n - 1], kk = springU(u, u0, SPRING.bouncy), y = S.y + 240;
-    for (let j = Math.min(n - 1, 2); j >= 1; j--) { const bw = nw - 50 * j; ctx.save(); ctx.globalAlpha = 0.9 * out; ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = 20; card(ctx, (W - bw) / 2, y + 220 - 190 + 28 * j, bw, 190, 36, '#f1f1ee'); ctx.restore(); }
+  caption(ctx, [chat ? 'Elle répond *tout de suite*' : 'Le lendemain, téléphone *à côté*'], S.y + 40, u, chat ? 80 : 70.3, { bg: C.green, hi: C.gold, size: 58 });
+  if (u >= 74 && !chat) {
+    const out = 1 - E.inCubic(prog(u, 79, 79.6)), kk = springU(u, 74.2, SPRING.bouncy);
+    ondes(ctx, 880, 1380, u, 74, 110, C.red);
+    const dk = springU(u, 74, SPRING.bouncy) * (1 - E.inCubic(prog(u, 77.6, 78.2)));
+    if (dk > 0) { ctx.save(); ctx.translate(850, 1190); ctx.rotate(-0.1); ctx.scale(clamp(dk, 0, 1.2), clamp(dk, 0, 1.2)); text(ctx, 'Ding !', 0, 0, font(130, 800, DISPLAY), C.red, 'center', -2); ctx.restore(); }
     ctx.save(); ctx.globalAlpha = out;
-    notif(ctx, IMG, (W - nw) / 2, lerp(-260, y, clamp(kk, 0, 1.15)), nw, 'Une cliente veut vous écrire !', 'Elle a touché « WhatsApp » sur votre profil.');
-    if (n > 1) { ctx.save(); ctx.translate(W - 90, y + 10); ctx.scale(clamp(kk, 0, 1.2), clamp(kk, 0, 1.2)); ctx.beginPath(); ctx.arc(0, 0, 44, 0, M.TAU); ctx.fillStyle = C.red; ctx.fill(); text(ctx, String(n), 0, 16, font(48, 800, DISPLAY), C.white, 'center'); ctx.restore(); }
-    ctx.restore();
+    notif(ctx, IMG, 50, lerp(-260, S.y + 210, clamp(kk, 0, 1.12)), W - 100, 'Une cliente veut vous écrire !', 'Elle a touché « WhatsApp » sur votre profil.'); ctx.restore();
   }
-  caption(ctx, ['Le soir même…'], S.y + 40, u, 80.3, { bg: C.violet, hi: C.gold, size: 62 });
-  if (u > 88 && u < 92) say(ctx, ['Mon Noël se *remplit* !'], 380, S.y + 300, springU(u, 88.2, SPRING.bouncy), 330, 760, { size: 72 });
-  else if (u >= 92) say(ctx, ['Tu vois ? *Partage-le*', 'partout, souvent !'], 640, S.y + 300, springU(u, 92, SPRING.bouncy), 790, 760, { size: 62 });
-  if (u > 88) sparkles(ctx, 330, 900, u, 88, 12, 280);
+  if (chat) waChat(ctx, 70, S.y + 190, W - 140, springU(u, 80, SPRING.snappy), 'Une cliente', [
+    { me: false, w: 800, lines: ['Bonjour, je vous ai trouvée sur', 'Tresseuses du Cameroun. Une place', 'avant Noël ?'], k: springU(u, 81, SPRING.bouncy), size: 40 },
+    { me: true, w: 640, lines: ['Oui ! Demain à 10 h ?'], k: springU(u, 83.4, SPRING.bouncy), size: 44 },
+    { me: false, w: 480, lines: ['Parfait, merci !'], k: springU(u, 86, SPRING.bouncy), size: 44 },
+  ], 640);
+  if (u > 86.4) sparkles(ctx, 540, 1150, u, 86.4, 10, 260);
   ctx.restore();
-  fadeSlide(ctx, u, 95.4, 96, '#f7e2cc');
+  wipeBraid(ctx, u, 89.3, 90);
 }
 
-// ---------------------------------------------------------------- E : le 24 décembre  (u 96..110)
-function sE(ctx, u) {
-  ctx.save(); shake(ctx, u, 96, 8);
-  salonJ(ctx, u);
-  // clientes qui attendent leur tour
-  invite(ctx, 130, 1250 + 6 * Math.sin(u * Math.PI), 0.62, '#6e4229', C.gold, 0.5, C.red, C.gold);
-  invite(ctx, 950, 1270 + 6 * Math.sin(u * Math.PI + 1), 0.62, '#7a4a2e', null, -0.5, '#3b6fb6', C.gold);
-  seance(ctx, u, 'josiane', drawMireille, 'defait', 'knotless', 102.5, W / 2, 1900, 0.82);
-  caption(ctx, ['Le *24 décembre*…'], S.y + 30, u, 96.3, { bg: C.violet, hi: C.gold, size: 64 });
-  if (u > 103.3) say(ctx, ['Joyeux Noël', '*à toutes* !'], 540, S.y + 200, springU(u, 103.5, SPRING.bouncy), 540, 760, { size: 76 });
-  if (u > 102.5) sparkles(ctx, W / 2, 1000, u, 102.5, 10, 260);
+// ---------------------------------------------------------------- F : le carnet se remplit  (u 90..110)
+const RDV = [['23 déc.', '15 h', 'Vanilles'], ['23 déc.', '18 h', 'Nattes'], ['24 déc.', '8 h', 'Nattes enfant'], ['24 déc.', '10 h', 'Knotless'], ['24 déc.', '14 h', 'Fulani'], ['24 déc.', '17 h', 'Tresses collées']];
+function sF(ctx, u) {
+  ctx.save(); shake(ctx, u, 90, 10); shake(ctx, u, 98.6, 14);
+  salonJ(ctx, u); guirlande(ctx, u);
+  const pas = u > 99;
+  const bt = talkAt(u, 104, 107);
+  stand(ctx, 'josiane', 290, 1960, 0.62, { ...(pas ? dance(u) : POSE.welcome), mouth: 'grin', happy: pas ? 1 : 0, brow: 1, lookX: 0.4, lookY: pas ? 0 : -0.6, blink: blinkAt(u, 43), sway: u, jump: pas ? 0.25 * Math.abs(Math.sin(u * Math.PI)) : 0 });
+  stand(ctx, 'brenda', 800, 1960, 0.62, { ...(pas ? dance(u, Math.PI) : POSE.hips), hair: 'knotless', mouth: bt > 0 ? 'talk' : 'grin', talk: bt, happy: 1, lookX: -0.4, blink: blinkAt(u, 51), sway: 0.3 * Math.sin(u * 2), jump: pas ? 0.25 * Math.abs(Math.sin(u * Math.PI)) : 0 });
+  const k = springU(u, 90.2, SPRING.snappy), x = 110, y = S.y + 20, w = W - 220, h = 790;
+  if (k > 0) {
+    ctx.save(); ctx.translate(W / 2, y + h / 2); ctx.scale(clamp(k, 0, 1.1), clamp(k, 0, 1.1)); ctx.translate(-W / 2, -(y + h / 2));
+    ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16; card(ctx, x, y, w, h, 30, '#fffaf0'); ctx.shadowColor = 'transparent';
+    ctx.save(); rrect(ctx, x, y, w, h, 30); ctx.clip(); ctx.fillStyle = C.red; ctx.fillRect(x, y, w, 130); ctx.restore();
+    text(ctx, 'Mon carnet de Noël', W / 2, y + 88, font(66, 800, DISPLAY), C.white, 'center');
+    for (let i = 0; i < 9; i++) { rrect(ctx, x + 60 + i * 90, y - 22, 16, 50, 8); ctx.fillStyle = C.ink; ctx.fill(); }
+    RDV.forEach(([d, he, st], i) => {
+      const yy = y + 205 + i * 100, p = E.outQuint(prog(u, 92 + i, 92.5 + i));
+      ctx.fillStyle = '#e6d9bd'; ctx.fillRect(x + 40, yy + 30, w - 80, 3);
+      if (p <= 0) return;
+      ctx.save(); ctx.globalAlpha = p; ctx.translate(-50 * (1 - p), 0);
+      text(ctx, d, x + 50, yy, font(42, 700, UI), C.grey); text(ctx, he, x + 220, yy, font(46, 800, DISPLAY), C.violet); text(ctx, st, x + 350, yy, font(46, 800, DISPLAY), C.ink);
+      ctx.strokeStyle = C.green; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x + w - 95, yy - 16); ctx.lineTo(x + w - 75, yy + 4); ctx.lineTo(x + w - 40, yy - 38); ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+    tampon(ctx, W / 2, y + 490, springU(u, 98.6, SPRING.snappy), 'COMPLET');
+  }
+  if (pas) sparkles(ctx, W / 2, 1000, u, 101, 14, 320);
+  if (u > 103.8) say(ctx, ['Merci la *cloche* !'], 700, 925, springU(u, 104, SPRING.bouncy), 800, 1150, { size: 72 });
   ctx.restore();
   const q = E.inCubic(prog(u, 109.4, 110));
   if (q > 0) { ctx.beginPath(); ctx.arc(W / 2, H / 2, q * 1300, 0, M.TAU); ctx.fillStyle = C.green; ctx.fill(); }
 }
 
 // ---------------------------------------------------------------- fin  (u 110..120)
-function sF(ctx, u, IMG) {
+function sG(ctx, u) {
   ctx.save(); shake(ctx, u, 110, 14);
   fill(ctx, C.green);
-  braid(ctx, H - 120, 120, C.gold, C.green, u * 30);
-  braid(ctx, 0, 70, C.gold, C.green, -u * 30);
-  const t1 = 'Tresseuses :', t2 = 'partagez votre profil', t3 = 'partout !';
-  const fs = fitSize(ctx, t2, 800, DISPLAY, S.w, 84);
-  rise(ctx, t1, W / 2, S.y + 230, font(fs, 800, DISPLAY), C.white, u, 110.0, 0.6, 'center');
-  rise(ctx, t2, W / 2, S.y + 230 + fs * 1.15, font(fs, 800, DISPLAY), C.gold, u, 110.2, 0.6, 'center');
-  rise(ctx, t3, W / 2, S.y + 230 + fs * 2.3, font(fs, 800, DISPLAY), C.gold, u, 110.4, 0.6, 'center');
-  ['Groupes WhatsApp', 'Statut WhatsApp', 'Facebook'].forEach((l, i) => {
-    const k = springU(u, 110.8 + i * 0.25, SPRING.bouncy);
-    if (k <= 0) return;
-    const f = font(44, 700, UI), w = layout(ctx, l, f).width + 60, y = S.y + 560 + i * 92;
-    ctx.save(); ctx.translate(W / 2, y); ctx.scale(clamp(k, 0, 1.1), clamp(k, 0, 1.1));
-    card(ctx, -w / 2, -40, w, 76, 38, C.deep); text(ctx, l, 0, 14, f, C.white, 'center'); ctx.restore();
-  });
-  const url = 'tresseuses237.com';
-  const us = fitSize(ctx, url, 800, DISPLAY, S.w + 20, 130, -0.02);
-  const f = font(us, 800, DISPLAY), L = layout(ctx, url, f, -0.02 * us);
-  const ux = (W - L.width) / 2, uy = S.y + 1010;
+  braid(ctx, H - 120, 120, C.gold, C.green, u * 30); braid(ctx, 0, 70, C.gold, C.green, -u * 30);
+  cloche(ctx, W / 2, S.y + 150, 1.5, sonne(u, 110.9, 6), springU(u, 110, SPRING.bouncy));
+  ondes(ctx, W / 2, S.y + 150, u, 110.9, 190, C.gold);
+  const t2 = 'Activez votre cloche !', fs = fitSize(ctx, t2, 800, DISPLAY, S.w, 100);
+  rise(ctx, 'Tresseuses :', W / 2, S.y + 460, font(fs * 0.8, 800, DISPLAY), C.white, u, 110.0, 0.6, 'center');
+  rise(ctx, t2, W / 2, S.y + 460 + fs * 1.15, font(fs, 800, DISPLAY), C.gold, u, 110.2, 0.6, 'center');
+  rise(ctx, 'Ne ratez plus vos clientes', W / 2, S.y + 460 + fs * 2.2, font(fs * 0.72, 800, DISPLAY), C.white, u, 110.5, 0.6, 'center');
+  const url = 'tresseuses237.com', us = fitSize(ctx, url, 800, DISPLAY, S.w + 20, 130, -0.02);
+  const f = font(us, 800, DISPLAY), L = layout(ctx, url, f, -0.02 * us), ux = (W - L.width) / 2, uy = S.y + 890;
   card(ctx, ux - 30, uy - us * 0.9, L.width + 60, us * 1.25, 28, C.gold);
-  L.glyphs.forEach((g, j) => {
-    const p = E.outBack(prog(u, 111.4 + j * 0.09, 111.4 + j * 0.09 + 0.35), 2);
-    if (p <= 0) return;
-    glyph(ctx, g.ch, ux + g.cx, uy, f, C.ink, p, p);
-  });
+  L.glyphs.forEach((g, j) => { const p = E.outBack(prog(u, 111.4 + j * 0.09, 111.75 + j * 0.09), 2); if (p > 0) glyph(ctx, g.ch, ux + g.cx, uy, f, C.ink, p, p); });
   const ck = springU(u, 113.4, SPRING.bouncy);
-  if (ck > 0) text(ctx, 'Inscription gratuite', W / 2, uy + 150, font(56 * clamp(ck, 0, 1.1), 800, DISPLAY), C.white, 'center');
+  if (ck > 0) text(ctx, 'Inscription gratuite', W / 2, uy + 150, font(60 * clamp(ck, 0, 1.1), 800, DISPLAY), C.white, 'center');
   const pk = springU(u, 113.8, SPRING.bouncy);
   if (pk > 0) {
-    const cy = uy + 370, r = 105 * clamp(pk, 0, 1.1);
+    const cy = uy + 340, r = 115 * clamp(pk, 0, 1.1);
     medal(ctx, drawJosiane, W / 2 - 160, cy, r, { happy: 1, mouth: 'grin', blink: blinkAt(u, 31) }, C.gold, 0.5, 0.42);
-    medal(ctx, drawAicha, W / 2 + 160, cy, r, { happy: 1, mouth: 'grin', blink: blinkAt(u, 29) }, C.gold, 0.5, 0.42);
+    medal(ctx, drawMireille, W / 2 + 160, cy, r, { happy: 1, mouth: 'grin', hair: 'knotless', blink: blinkAt(u, 29) }, C.gold, 0.5, 0.42);
   }
   ctx.restore();
 }
@@ -805,11 +856,12 @@ M.film({
   hits: HITS,
   draw(ctx, u, t, IMG) {
     IMGS = IMG;
-    if (u < 16) sA(ctx, u);
-    else if (u < 48) sB(ctx, u, IMG);
-    else if (u < 80) sC(ctx, u, IMG);
-    else if (u < 96) sD(ctx, u, IMG);
-    else if (u < 110) sE(ctx, u);
-    else sF(ctx, u, IMG);
+    if (u < 14) sA(ctx, u);
+    else if (u < 30) sB(ctx, u);
+    else if (u < 40) sC(ctx, u);
+    else if (u < 70) sD(ctx, u, IMG);
+    else if (u < 90) sE(ctx, u, IMG);
+    else if (u < 110) sF(ctx, u);
+    else sG(ctx, u);
   },
 });

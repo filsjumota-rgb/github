@@ -1,5 +1,5 @@
-// Captures du vrai site (mode démo) pour l'épisode 6 « Le lien de Josiane » : la tresseuse partage son profil.
-// On crée d'abord le profil d'exemple « Josiane Tresses » à Yaoundé, puis on va sur « Voir mon profil public » et « Partager ce profil ».
+// Captures du vrai site (mode démo) pour l'épisode 7 « La cloche de Josiane » : la tresseuse active les notifications.
+// On crée d'abord le profil d'exemple « Josiane Tresses » à Yaoundé, puis on active la cloche.
 // Usage : serveur local du site sur le port 8772, puis  node assets/captures.js assets/shots
 // Le nombre de places restantes affiché en démo n'est pas le vrai : on retire cette seule phrase.
 const { chromium } = require("playwright");
@@ -16,7 +16,10 @@ const CSS = `
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 760 }, deviceScaleFactor: 1080 / 390, serviceWorkers: "block", locale: "fr-FR" });
   const p = await ctx.newPage();
-  await p.clock.install({ time: new Date("2026-12-26T10:00:00") }); // l'histoire se passe après le réveillon
+  // Le serveur local n'est pas en https : on laisse quand même le site proposer les notifications, comme en vrai.
+  await p.route("**/app.js*", async (r) => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replaceAll("api.pushCle()", "Promise.resolve(\"\")").replace('location.protocol === "https:"', "true").replace('"serviceWorker" in navigator', "true") }); });
+  await p.addInitScript(() => { Object.defineProperty(Notification, "permission", { get: () => "default" }); });
+  await p.clock.install({ time: new Date("2026-12-22T19:00:00") }); // l'histoire se passe trois jours avant Noël
   const prep = async () => { await p.addStyleTag({ content: CSS }); await p.waitForTimeout(300); };
   const sansPlaces = () => p.evaluate(() => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -47,12 +50,14 @@ const CSS = `
   }
   await p.click("#save"); await p.waitForTimeout(1500);
   await p.waitForTimeout(500); await prep();
-  // l'espace tresseuse : « Voir mon profil public »
-  await rouge([".duo-tr"]); await shot("s0");                                                   // « Je suis tresseuse »
-  await rouge(["#me-view"]); await shot("s1", "#me-view", 420);
-  await p.click("#me-view"); await p.waitForTimeout(1000); await prep();
-  await rouge([]); await shot("s2", "#view-detail .back", 20);                                   // son profil public
-  await p.evaluate(() => { [...document.querySelectorAll("#view-detail button")].forEach(b => { if (b.textContent.trim() === "Partager ce profil") b.id = "btn-partager"; }); });
-  await rouge(["#btn-partager"]); await shot("s3", "#btn-partager", 520);                         // « Partager ce profil »
+  // Le panneau « Notifications » est caché en démo : on l'affiche avec le vrai code du site.
+  await p.evaluate(async () => { document.querySelector("#notif").hidden = false; await renderNotif(false); const b = document.querySelector("#notif-body button"); if (b) b.id = "btn-cloche"; });
+  await rouge([".duo-tr"]); await shot("s0");                                   // « Je suis tresseuse »
+  await rouge(["#btn-cloche"]); await shot("s1", "#notif", 260);                 // « Activer les notifications »
+  await p.evaluate(() => { document.querySelector("#notif-modal").style.setProperty("display", "grid", "important"); ouvrirModal(false); });
+  await rouge(["#notif-oui"]); await shot("s2", "#notif", 260);                  // « Oui, me prévenir »
+  await p.evaluate(() => { document.querySelector("#notif-modal").style.setProperty("display", "none", "important"); fermerModal(false);
+    document.querySelector("#notif-body").replaceChildren(el("div", { class: "notice ok", text: t("Notifications activées sur ce téléphone ✅ Vous êtes prévenue à chaque nouvelle vue (toutes les 3 vues), à chaque clic WhatsApp ou appel, et le dimanche à 17 h pour votre bilan.") })); });
+  await rouge([]); await shot("s3", "#notif", 260);                              // activées
   await b.close(); console.log("ok");
 })();
