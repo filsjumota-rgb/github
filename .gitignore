@@ -51,3 +51,6 @@ out/tresseuse-du-jour/
 tresseuse-du-jour/audio/sfx.wav
 tresseuse-du-jour/audio/mix.wav
 tresseuse-du-jour/audio/music*.wav
+out/fourmi-voyage/
+fourmi-voyage/audio/*.wav
+__pycache__/
