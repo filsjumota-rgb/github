@@ -41,3 +41,6 @@ if D != '-':
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', V, '-filter_complex', fa, '-map', '[o]', H + '/audio/vo.wav'], check=True)
     sel = '+'.join(f"between(n,{round(s['src'] * FPS)},{round(s['src'] * FPS) + s['n'] - 1})" for s in S)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', V, '-vf', f"fps=30,select='{sel}',scale=1080:1920:flags=lanczos,unsharp=5:5:0.4,eq=contrast=1.04:saturation=1.06:brightness=0.025", '-fps_mode', 'passthrough', '-q:v', '3', D + '/%05d.jpg'], check=True); print('images', len(os.listdir(D)))
+    import shutil, glob  # la vidéo d'origine peut finir quelques images trop tôt : on tient la dernière
+    k = len(glob.glob(D + '/*.jpg'))
+    for i in range(k + 1, t + 1): shutil.copy(f'{D}/{k:05d}.jpg', f'{D}/{i:05d}.jpg')
