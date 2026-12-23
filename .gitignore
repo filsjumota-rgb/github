@@ -69,3 +69,8 @@ appel-tresseuses/audio/*.wav
 appel-tresseuses/assets/ep
 appel-tresseuses/version.json
 appel-tresseuses/livrable/*.mp4
+
+out/tresseuse-animee/
+tresseuse-animee/audio/*.wav
+tresseuse-animee/livrable/*.mp4
+tresseuse-du-jour/fiches/holybraids/
