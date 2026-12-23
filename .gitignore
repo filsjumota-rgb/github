@@ -54,3 +54,8 @@ tresseuse-du-jour/audio/music*.wav
 out/fourmi-voyage/
 fourmi-voyage/audio/*.wav
 __pycache__/
+out/affiches-ep2/
+out/aff.png
+affiches-ep2/audio/*.wav
+affiches-ep2/assets/face/
+affiches-ep2/assets/ep
