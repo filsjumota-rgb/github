@@ -38,7 +38,7 @@ function sousTitre(ctx, t) {
   const q = M.subs.findLast((s) => s.t <= t); if (!q || t > q.f + .12) return; const s = sceneA(t); let y = 1455;
   if (s) y = s[3] === 'demi' ? 962 : { chrono: 1560, mur: 1625, maquette: 1560, interdit: 1610 }[s[0]] ?? 1500;
   let ta = 86; let [o, w] = mots(ctx, q.x, ta); if (w > 960) { ta *= 960 / w; [o, w] = mots(ctx, q.x, ta); }
-  const p = reb(t - q.t + .03, 16, 11), e = .82 + .18 * p; ctx.save(); ctx.translate(W / 2, y); ctx.scale(e, e); ctx.globalAlpha = clamp((t - q.t) / .06 + .4); ctx.textBaseline = 'middle';
+  const p = reb(t - q.t + .03, 16, 11), e = .82 + .18 * p; ctx.save(); ctx.translate(W / 2, y); ctx.scale(e, e); ctx.globalAlpha = clamp((t - q.t) / .06 + .4) * (s?.[3] === 'demi' ? Math.min(sm(t, s[1] + .16, s[1] + T_), 1 - sm(t, s[2] - T_, s[2] - .14)) : 1); ctx.textBaseline = 'middle';
   if (s?.[3] === 'demi') { ctx.fillStyle = EN; rrect(ctx, -w / 2 - 34, -62, w + 68, 124, 30); ctx.fill(); }
   ctx.font = `800 ${ta}px ${D}`; ctx.lineJoin = 'round'; ctx.translate(-w / 2, 4);
   if (s?.[3] !== 'demi') { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 5; ctx.strokeStyle = 'rgba(16,8,38,.95)'; ctx.lineWidth = ta * .17; for (const m of o) ctx.strokeText(m.s, m.x, 0); ctx.restore(); }
