@@ -9,7 +9,7 @@ def reset(w, h, spp=10):
     s.cycles.use_denoising = True; s.cycles.denoising_prefilter = 'FAST'; s.cycles.denoising_quality = 'BALANCED'; s.cycles.denoiser = 'OPENIMAGEDENOISE'; s.cycles.use_adaptive_sampling = False
     s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'
     s.cycles.max_bounces = 4; s.cycles.sample_clamp_indirect = 3; s.cycles.caustics_reflective = False; s.cycles.caustics_refractive = False
-    s.render.resolution_x, s.render.resolution_y = w, h; s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 93
+    s.render.resolution_x, s.render.resolution_y = w, h; s.render.resolution_percentage = int(os.environ.get("PC", 100)); s.render.image_settings.file_format = 'JPEG'; s.render.image_settings.quality = 93
     s.world = bpy.data.worlds.new('w'); s.world.use_nodes = True
     c = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); bpy.context.collection.objects.link(c); s.camera = c; return s
 def monde(col, f): b = bpy.context.scene.world.node_tree.nodes['Background']; b.inputs[0].default_value = (*col, 1); b.inputs[1].default_value = f
@@ -152,13 +152,16 @@ def perso(P):
     bl = mat('oeil', '#F4F1EA', .18, coat=1); ir = mat('iris', '#2A140A', .15, coat=1); no = mat('noir', '#0B0807', .3, coat=.6); ch = mat('cheveux', '#120C0A', .95, grain=1, gscale=26); de = mat('dents', '#F6F2E8', .3)
     R = vide('P', g('loc', (0, 0, 0)), (0, 0, g('rotz', 0)), g('ech', 1))
     with dans(R):
-        if g('jambes', True):
+        if g('robe'):
+            tube([(0, 0, 1.12), (0, 0, .9), (0, .01, .6), (0, .02, .25), (0, .02, .06)], [.27, .39, .44, .5, .55], g('bas'), 26, 48, [.22, .3, .35, .41, .46], rond=False); tube([(.55 * math.sin(t), .02 - .46 * math.cos(t), .09) for t in np.linspace(0, TAU, 25)], .03, mat('orT', '#FFB52E', .22, .85), 60, 8, rond=False)
+        elif g('jambes', True):
             for s in (-1, 1):
                 f = g('pieds', {}).get(s, (s * .2, 0, 0)); tube([(s * .17, 0, .95), (s * .19 + (f[0] - s * .2) * .4, -.03 + f[1] * .4, .55), (f[0], f[1], f[2] + .14)], [.19, .16, .13], g('bas') or mat('jean', '#22304F', .8), 14)
                 sphere((f[0], f[1] - .1, f[2] + .07), (.13, .25, .1), mat('chaussure', '#F2F2F2', .5))
         pen, inc = g('corps', (0, 0)); B = vide('B', (0, 0, .95), (pen, inc, 0))
         with dans(B):
-            tube([(0, 0, -.1), (0, 0, .15), (0, .0, .5), (0, .0, .74), (0, 0, .86)], [.385, .385, .4, .36, .17], g('haut'), 26, 32, [.285, .29, .27, .22, .15], rond=False); tube([(0, 0, -.3), (0, 0, -.06)], [.35, .375], g('bas') or mat('jean', '#22304F', .8), 8, 32, [.26, .275])
+            if g('robe'): tube([(0, 0, .02), (0, 0, .15), (0, -.02, .5), (0, .0, .74), (0, 0, .86)], [.31, .275, .355, .33, .16], g('haut'), 26, 32, [.25, .215, .275, .21, .14], rond=False); tube([(.292 * math.sin(t), -.235 * math.cos(t), .1) for t in np.linspace(0, TAU, 21)], .035, mat('orT', '#FFB52E', .22, .85), 50, 8, rond=False)
+            else: tube([(0, 0, -.1), (0, 0, .15), (0, .0, .5), (0, .0, .74), (0, 0, .86)], [.385, .385, .4, .36, .17], g('haut'), 26, 32, [.285, .29, .27, .22, .15], rond=False); tube([(0, 0, -.3), (0, 0, -.06)], [.35, .375], g('bas') or mat('jean', '#22304F', .8), 8, 32, [.26, .275])
             tube([(0, 0, .78), (0, -.01, 1.0)], [.13, .125], pe, 8)
             if g('col'): tube([(.17 * math.sin(t), -.15 * math.cos(t) - .0, .86 + .03 * math.cos(2 * t)) for t in np.linspace(-math.pi, math.pi, 13)], .035, g('col'), 40, 10, rond=False)
             for s, k in ((-1, 'mg'), (1, 'md')):
@@ -182,24 +185,29 @@ def perso(P):
                 for s in (-1, 1): sphere((s * .4, .03, .4), (.05, .085, .11), pe, (0, s * .2, 0))
                 sphere((0, -.425, .33), (.062, .06, .055), pe); [sphere((s * .055, -.4, .315), (.042, .042, .036), pe) for s in (-1, 1)]; tube([(0, -.385, .46), (0, -.42, .37)], [.028, .045], pe, 8)
                 hc = g('cheveux', 'court'); ex, ez = g('yeux', (0, 0)); pp = g('paup', .0)
+                fb = .55 if hc == 'tresses' else 1
                 for s in (-1, 1):
                     c = np.array([s * .155, -.325, .47]); sphere(c, .1, bl)
                     a, b = ex * .5, ez * .4; dd = np.array([math.sin(a), -math.cos(a) * math.cos(b), math.sin(b)]); rt = Vector(dd).to_track_quat('Z', 'Y').to_euler()
                     sphere(c, .1035, ir, rt, vmax=.2, nv=8); sphere(c, .105, no, rt, vmax=.1, nv=6)
                     v = Vector((-.3 + a, -1, .45)).normalized(); sphere(c + dd * .1 + np.array([-.02, -.004, .024]), .012, mat('reflet', '#FFFFFF', .1, em=2), nu=10, nv=6)
                     sphere(c, .108, pe, (math.radians(-62 + 78 * pp), 0, 0), vmax=.5, nv=12); sphere(c, .107, pe, (math.radians(180 + 50 - 28 * pp - 18 * max(0, g('sourire', 0))), 0, 0), vmax=.5, nv=12)
-                    si, se = g('sourcils', (0, 0)); si, se = (si, se) if hc != 'casquette' else (min(si, .3), min(se, .1)); tube([(s * .06, -.41, .605 + .05 * si), (s * .15, -.405, .635 + .05 * (si + se) / 2 + .012), (s * .255, -.335, .605 + .05 * se)], [.02, .026, .012], ch, 14, 10)
+                    if hc == 'tresses':   # cils
+                        an = math.radians(-62 + 78 * pp); cs, sn = math.cos(an), math.sin(an); arc_ = [c + .112 * np.array([math.cos(t), math.sin(t) * cs, math.sin(t) * sn]) for t in np.linspace(math.radians(188), math.radians(352), 13)]; tube(arc_, .011, no, 24, 8)
+                        for k in (0, 1, 2): e_ = arc_[1 + k] if s < 0 else arc_[-2 - k]; tube([e_, e_ + np.array([s * (.05 - .012 * k), -.02, .03 + .008 * k])], [.009, .003], no, 5, 6)
+                    si, se = g('sourcils', (0, 0)); si, se = (si, se) if hc != 'casquette' else (min(si, .3), min(se, .1)); tube([(s * .06, -.41, .605 + .05 * si), (s * .15, -.405, .635 + .05 * (si + se) / 2 + .012), (s * .255, -.335, .605 + .05 * se)], [.02 * fb, .026 * fb, .012 * fb], ch, 14, 10)
                 so, ou = g('sourire', 0), g('ouvre', 0); larg = .13 + .035 * abs(so) - .035 * ou * (so < .2); X = np.linspace(-1, 1, 9)
                 def arc(k, dz): return [(x * larg, -.405 + .085 * x * x + (.0), .19 + dz * (1 - x * x) + so * .06 * (x * x - .4)) for x in X]
                 hh = .02 + .1 * ou
                 if ou > .05:
-                    sphere((0, -.36, .19 - so * .02), (larg * .97, .055, hh * .85), mat('bouche', '#1A0303', .7), nu=28, nv=14)
+                    sphere((0, -.36, .19 - so * .02), (larg * (.74 if hc == 'tresses' else .97), .055, hh * .85), mat('bouche', '#1A0303', .7), nu=28, nv=14)
                     if ou > .3: sphere((0, -.385, .19 + hh * .2 - so * .024), (larg * .74, .04, hh * .26), de, nu=24, nv=10)
                 tube(arc(0, hh * .62), [.006, .018, .022, .022, .02, .022, .022, .018, .006], pf, 26, 10); tube(arc(0, -hh * .8), [.006, .02, .026, .028, .028, .028, .026, .02, .006], pf, 26, 10)
                 if hc in ('court', 'afro'):
                     e = .025 if hc == 'court' else .13
                     def cal(V): V = crane(V); return V
                     sphere(ct + (0, .035, .025), (.4 + e, .41 + e, .47 + e), ch, (math.radians(-22), 0, 0), fn=cal, vmax=.47, nv=20)
+                elif hc == 'tresses': tresses(P, ch, crane, ct)
                 else:
                     cq = mat('casq', '#15161B', .8, grain=.4, gscale=60); sphere(ct + (0, .02, .06), (.43, .45, .45), cq, (math.radians(-20), 0, 0), fn=crane, vmax=.47, nv=20)
                     tube([(.43 * math.sin(t), .02 - .44 * math.cos(t), .64 - .2 * (1 - math.cos(t)) / 2) for t in np.linspace(-math.pi, math.pi, 17)], .022, cq, 48, 10, ry=.03, rond=False)
@@ -208,6 +216,37 @@ def perso(P):
                     tube([(-.075, -.355, .045), (0, -.385, .03), (.075, -.355, .045)], [.018, .036, .018], ch, 12, 10)
                     tube([(-.1, -.4, .243), (0, -.425, .256), (.1, -.4, .243)], [.006, .012, .006], ch, 12, 8)
     return R
+def tresses(P, ch, crane, ct):
+    """longues tresses plaquées puis libres, avec perles dorées ; P['vent'] = balancement (x, y), P['couronne'] = True"""
+    vx, vy = P.get('vent', (0, 0)); m_or = mat('orT', '#FFB52E', .22, .85); fil = mat('fil', '#1B110D', .7, coat=.15); acc = mat('mecheT', P.get('meche', '#7A3B1E'), .7, coat=.15)
+    sphere(ct + (0, .04, .03), (.415, .425, .485), ch, (math.radians(-30), 0, 0), fn=crane, vmax=.47, nv=20)
+    def natte(pts, r, m, bout=False, n=54):
+        K = cr(pts, n); o = tube([tuple(q) for q in K], [r * (1 + .3 * abs(math.sin(i * math.pi / 3))) * (1 - .35 * i / n) for i in range(n)], m, n * 2, 8)
+        if bout: [sphere(tuple(K[-1 - j * 4]), r * 1.35, m_or, nu=12, nv=8) for j in (0, 1)]
+    for i in range(9):   # nattes collées, du front vers l'arrière
+        x = (i - 4) / 4; w = .36 * x; pts = []
+        for a in np.linspace(math.radians(40), math.radians(-35), 7):
+            k = math.sqrt(max(.02, 1 - (w / .43) ** 2)); pts.append((w, .04 - .445 * k * math.sin(a), .455 + .505 * k * math.cos(a)))
+        natte(pts, .034, fil if i % 4 != 1 else acc, n=36)
+    rg = np.random.default_rng(3)
+    for i in range(26):   # tresses libres, d'une oreille à l'autre par l'arrière
+        u = i / 25 * 2 - 1; a = u * math.radians(112); L = 1.28 + .16 * rg.random(); c = abs(u); dev = c > .84; sx = math.sin(a); X, Y = .42 * sx, .05 + .40 * math.cos(a); z0 = .5 + .08 * rg.random()
+        av = -.34 if dev else .06 * math.cos(a); ex = (.07 if dev else .1) * sx; pts = []
+        for q in np.linspace(0, 1, 6): pts.append((X + ex * math.sin(q * 2.4) + vx * q * q, Y + av * min(1, q * 1.7) + vy * q * q + .02 * math.sin(i * 2 + q * 6), z0 - L * q * (1 - .1 * (abs(vx) + abs(vy)) * q)))
+        natte(pts, .036, acc if i % 5 == 2 else fil, True)
+    for s in (-1, 1): tube([(s * .425 + .06 * math.sin(t), .0, .25 + .075 * math.cos(t)) for t in np.linspace(0, TAU, 15)], .011, m_or, 40, 8, rond=False)
+def couronne(loc, rot=(0, 0, 0), sc=1):
+    m = mat('orC2', '#FFB42A', .2, .92); ru = mat('rubis', '#0F8A53', .1, coat=1); C = vide('Cr', loc, rot, sc)
+    with dans(C):
+        n = 80; h = lambda a: .19 + .2 * abs(math.cos(a * 4)) ** 3; V, F = [], []
+        for r0 in (.40, .372):
+            for a in np.arange(n) * TAU / n:
+                for z, k in ((0, 1), (h(a), 1.13)): V.append((r0 * k * math.sin(a), -r0 * k * math.cos(a), z))
+        for j in range(n):
+            a, b = 2 * j, 2 * ((j + 1) % n); o = 2 * n; F += [(a, b, b + 1, a + 1), (a + o + 1, b + o + 1, b + o, a + o), (a + 1, b + 1, b + o + 1, a + o + 1), (a, a + o, b + o, b)]
+        mesh('cour', V, F, m, False); [tube([(.402 * k * math.sin(t), -.402 * k * math.cos(t), z) for t in np.linspace(0, TAU, 25)], .026, m, 80, 10, rond=False) for z, k in ((.01, 1), (.12, 1.035))]
+        for i in range(8): a = i * TAU / 8; sphere((.455 * math.sin(a), -.455 * math.cos(a), .42), .045, m, nu=16, nv=10); sphere((.42 * math.sin(a + .39), -.42 * math.cos(a + .39), .065), .036, ru, nu=14, nv=8)
+    return C
 def purge(garde):
     """supprime tout ce qui a été créé depuis « garde » (objets animés d'une image à l'autre)"""
     for o in list(bpy.data.objects):

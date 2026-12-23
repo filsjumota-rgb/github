@@ -1,0 +1,78 @@
+// « La tresseuse du jour » : appel aux tresseuses, 15 s, deux versions (version.json : "3d" ou "anime"). Temps en secondes.
+import { W, H, TAU, clamp, lerp, prog, E, hash01, rrect, layout, font, text, fitSize, film } from './lib/motion.js';
+import { drawFull, POSE } from './body.js'; import { drawMireille } from './chars.js';
+const V = (await fetch('version.json').then((r) => r.json())).version;
+const C = { green: '#0f5a3a', deep: '#0a3f28', gold: '#f2b230', ink: '#13281d', white: '#fff', cream: '#fcefd0', red: '#c0392b', orange: '#e07a2b', violet: '#6b2d8f' }, D = 'Display';
+const sm = (t, a, b) => { const u = clamp((t - a) / (b - a)); return u * u * (3 - 2 * u); };
+const reb = (t, w = 11, d = 6.5) => (t <= 0 ? 0 : 1 - Math.exp(-d * t) * Math.cos(w * t)), TC = 4.35, TF = 9.6;
+const cache = new Map(), pl = (t) => `assets/ep/couronne/${String(clamp(Math.floor(t * 15), 0, 143)).padStart(4, '0')}.jpg`;
+async function charge(s) { if (cache.has(s)) return; const i = new Image(); i.src = s; try { await i.decode(); cache.set(s, i); } catch { console.error('image absente', s); } if (cache.size > 16) cache.delete(cache.keys().next().value); }
+function braid(ctx, y, h, col, bg, sh = 0) { ctx.fillStyle = bg; ctx.fillRect(0, y, W, h); ctx.fillStyle = col; const o = ((sh % h) + h) % h; for (let x = -2 * h + o; x < W + 2 * h; x += h) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + h / 2, y + h / 2); ctx.lineTo(x, y + h); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + h / 2, y + h / 2); ctx.lineTo(x + h, y); ctx.lineTo(x + h, y + h); ctx.fill(); } }
+// ligne de titre qui saute ; *mot* en doré
+function ligne(ctx, s, y, taille, k, { bg = null, col = C.white, hi = C.gold, rot = 0, max = 940 } = {}) {
+  if (k <= 0) return; const pur = s.replace(/\*/g, ''), ta = Math.min(taille, fitSize(ctx, pur, 800, D, max, taille, -.02)), f = font(ta, 800, D), w = layout(ctx, pur, f, -.02 * ta).width;
+  ctx.save(); ctx.translate(W / 2, y); ctx.rotate(rot); const e = lerp(.6, 1, k); ctx.scale(e, e); ctx.globalAlpha = clamp(k * 2.5);
+  if (bg) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 10; ctx.fillStyle = bg; rrect(ctx, -w / 2 - ta * .38, -ta * .72, w + ta * .76, ta * 1.42, ta * .3); ctx.fill(); ctx.restore(); } else { ctx.shadowColor = 'rgba(0,20,10,.75)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 5; }
+  let x = -w / 2; s.split('*').forEach((p, j) => { if (!p) return; text(ctx, p, x, ta * .35, f, j % 2 ? hi : col, 'left', -.02 * ta); x += layout(ctx, p, f, -.02 * ta).width; }); ctx.restore();
+}
+function icone(ctx, n, s) { ctx.lineWidth = s * .11; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = C.green; ctx.fillStyle = C.green; ctx.beginPath();
+  if (n === 'photo') { rrect(ctx, -s * .5, -s * .3, s, s * .7, s * .12); ctx.stroke(); ctx.beginPath(); ctx.arc(0, s * .05, s * .18, 0, TAU); ctx.stroke(); ctx.fillRect(-s * .2, -s * .42, s * .4, s * .12); }
+  if (n === 'ville') { ctx.arc(0, -s * .12, s * .32, Math.PI * .85, Math.PI * .15); ctx.lineTo(0, s * .48); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(0, -s * .12, s * .12, 0, TAU); ctx.fillStyle = C.white; ctx.fill(); }
+  if (n === 'prix') { ctx.moveTo(-s * .42, -s * .1); ctx.lineTo(-s * .1, -s * .42); ctx.lineTo(s * .42, -s * .42); ctx.lineTo(s * .42, s * .1); ctx.lineTo(s * .05, s * .46); ctx.closePath(); ctx.stroke(); ctx.beginPath(); ctx.arc(s * .2, -s * .2, s * .07, 0, TAU); ctx.fill(); }
+  if (n === 'profil') { ctx.arc(0, -s * .2, s * .21, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(0, s * .48, s * .42, Math.PI, TAU); ctx.closePath(); ctx.fill(); } }
+function puces(ctx, t) { [['photo', 'Vos photos', 178, 960], ['ville', 'Votre ville', 902, 960], ['prix', 'Vos prix', 178, 1330], ['profil', 'Votre profil', 902, 1330]].forEach(([n, s, x, y], i) => { const k = reb(t - 7.0 - i * .38, 10, 6); if (k <= 0) return; const q = 1 - sm(t, TF - .35, TF); ctx.save(); ctx.translate(x + (1 - q) * (x < 540 ? -500 : 500), y + 8 * Math.sin(t * 2 + i)); ctx.rotate((x < 540 ? -1 : 1) * .04); ctx.scale(k, k); ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12; ctx.fillStyle = C.white; rrect(ctx, -142, -140, 284, 280, 40); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.save(); ctx.translate(0, -32); ctx.fillStyle = C.gold; ctx.beginPath(); ctx.arc(0, 0, 84, 0, TAU); ctx.fill(); icone(ctx, n, 92); ctx.restore(); text(ctx, s, 0, 106, font(44, 800, D), C.ink, 'center'); ctx.restore(); }); }
+function couronne2(ctx, x, y, s, rot = 0) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.lineWidth = 7; ctx.strokeStyle = '#a96f08'; const P = [[-108, 0], [-128, -122], [-66, -62], [0, -152], [66, -62], [128, -122], [108, 0]]; ctx.beginPath(); P.forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p))); ctx.quadraticCurveTo(0, 26, -108, 0); ctx.closePath(); ctx.fillStyle = C.gold; ctx.fill(); ctx.stroke();
+  ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.38)'; ctx.beginPath(); ctx.moveTo(-90, 20); ctx.lineTo(-50, -170); ctx.lineTo(-18, -170); ctx.lineTo(-48, 20); ctx.fill(); ctx.fillStyle = '#d8901a'; ctx.beginPath(); ctx.moveTo(-130, -34); ctx.quadraticCurveTo(0, -8, 130, -34); ctx.lineTo(130, 40); ctx.lineTo(-130, 40); ctx.fill(); ctx.restore();
+  for (const [a, b] of [P[1], P[3], P[5]]) { ctx.beginPath(); ctx.arc(a, b - 6, 17, 0, TAU); ctx.fillStyle = '#ffd66b'; ctx.fill(); ctx.stroke(); } [[-62, -8, C.red], [0, -1, '#1faa53'], [62, -8, C.red]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.arc(a, b, 13, 0, TAU); ctx.fillStyle = c; ctx.fill(); }); ctx.restore(); }
+function confettis(ctx, t, t0, n = 90) { const u = t - t0; if (u < 0) return; for (let i = 0; i < n; i++) { const x = W * hash01(i, 1) + 60 * Math.sin(u * 2 + i), y = -80 - 900 * hash01(i, 2) + u * (420 + 420 * hash01(i, 3)); if (y > H + 40) continue; ctx.save(); ctx.translate(x, y); ctx.rotate(u * 3 * (hash01(i, 4) - .5) + i); ctx.scale(1, Math.cos(u * 7 + i)); ctx.fillStyle = [C.gold, C.white, '#2fae6b', C.red][i % 4]; ctx.fillRect(-13, -20, 26, 40); ctx.restore(); } }
+// ------------------------------------------------ version dessin animé
+const cli = (t, s = 0) => (((t + s) % 2.7) < .12 ? 1 : 0), stand = (ctx, who, x, Y, s, P) => { ctx.save(); ctx.translate(x, Y - 1100 * s); ctx.scale(s, s); drawFull(ctx, who, P); ctx.restore(); };
+function salon(ctx, t) {
+  ctx.fillStyle = '#f7e2cc'; ctx.fillRect(0, 0, W, H); braid(ctx, 640, 44, C.orange, C.violet); ctx.beginPath(); ctx.arc(200, 950, 170, 0, TAU); ctx.fillStyle = '#d4e6ee'; ctx.fill(); ctx.lineWidth = 20; ctx.strokeStyle = C.violet; ctx.stroke(); ctx.save(); ctx.globalAlpha = .5; ctx.strokeStyle = C.white; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(120, 930); ctx.lineTo(200, 850); ctx.stroke(); ctx.restore();
+  rrect(ctx, 800, 790, 210, 270, 14); ctx.fillStyle = C.white; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = C.orange; ctx.stroke(); text(ctx, 'TRESSES', 905, 846, font(38, 800, D), C.violet, 'center'); ctx.strokeStyle = '#1b1311'; ctx.lineWidth = 9; ctx.lineCap = 'round'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(850 + i * 20, 880); ctx.quadraticCurveTo(840 + i * 20, 950, 852 + i * 20, 1030); ctx.stroke(); }
+  ctx.fillStyle = '#d9c2a0'; ctx.fillRect(0, 1640, W, H); ctx.fillStyle = '#c4a983'; ctx.fillRect(0, 1640, W, 16);
+}
+function chaise(ctx, x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.fillStyle = '#333'; ctx.fillRect(-12, 160, 24, 200); rrect(ctx, -120, 350, 240, 26, 13); ctx.fill(); ctx.fillStyle = C.green; rrect(ctx, -170, 90, 340, 90, 40); ctx.fill(); rrect(ctx, -150, -230, 300, 340, 60); ctx.fill(); ctx.restore(); }
+function anime(ctx, t) {
+  const Y = 1800, s = .86;
+  if (t < TC) {
+    // le salon : elle tresse, puis la lumière la choisit
+    const z = 1 + .05 * sm(t, 0, 2.6) + .2 * sm(t, 2.75, 3.6), n = sm(t, 2.6, 2.95), su = sm(t, 3.0, 3.25); ctx.save(); ctx.translate(540, 1150); ctx.scale(z, z); ctx.translate(-540, -1150 + 30 * n); salon(ctx, t);
+    if (n > 0) { ctx.fillStyle = `rgba(6,22,14,${.86 * n})`; ctx.fillRect(-300, -300, W + 600, H + 600); const g = ctx.createLinearGradient(0, 0, 0, 1700); g.addColorStop(0, `rgba(255,226,150,${.75 * n})`); g.addColorStop(1, `rgba(255,226,150,${.22 * n})`); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(470, -200); ctx.lineTo(610, -200); ctx.lineTo(900, Y - 20); ctx.lineTo(180, Y - 20); ctx.fill(); ctx.fillStyle = `rgba(255,226,150,${.55 * n})`; ctx.beginPath(); ctx.ellipse(540, Y - 20, 360, 60, 0, 0, TAU); ctx.fill(); }
+    const pose = su > 0 ? { armL: [lerp(.9, .35, su), lerp(2.14, 2.45, su)], armR: [lerp(.9, .35, su), lerp(2.14, 2.45, su)] } : POSE.braid(t * 1.1);
+    stand(ctx, 'josiane', 540, Y, s, { ...pose, mouth: su > .5 ? 'o' : 'smile', brow: su, lookY: lerp(.6, -1, su), blink: cli(t), sway: t, tilt: .04 * Math.sin(t * 3) * (1 - su) });
+    if (n < 1) { const b = 700 * sm(t, 2.55, 2.95); ctx.save(); ctx.translate(0, b); chaise(ctx, 540, Y - 330 * s, s * .9); ctx.translate(540, Y - 760 * s); ctx.scale(s * .9, s * .9); drawMireille(ctx, { hair: 'knotless', mouth: 'smile', happy: 0, blink: cli(t, 1), sway: .3 * Math.sin(t * 2), tilt: .03 * Math.sin(t * 3.4) }); ctx.restore(); }
+    if (t > 3.0) couronne2(ctx, 540 + 14 * Math.sin(t * 5), lerp(-160, 470, sm(t, 3.0, 3.75)) + 75 * sm(t, 3.9, TC), 1.0, .12 * Math.sin(t * 4)); ctx.restore();
+  } else {
+    // couronnée : rayons, podium, public
+    const u = t - TC, z = 1 + .09 * Math.exp(-u * 7); ctx.save(); ctx.translate(540, 960); ctx.scale(z, z); ctx.translate(-540, -960); ctx.fillStyle = C.green; ctx.fillRect(-100, -100, W + 200, H + 200);
+    ctx.save(); ctx.translate(540, 1080); ctx.rotate(t * .16); for (let i = 0; i < 16; i++) { ctx.rotate(TAU / 16); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1900, -186); ctx.lineTo(1900, 186); ctx.fillStyle = i % 2 ? '#16734b' : '#0f5a3a'; ctx.fill(); } ctx.restore();
+    const g = ctx.createRadialGradient(540, 1050, 50, 540, 1050, 760); g.addColorStop(0, 'rgba(255,214,107,.75)'); g.addColorStop(1, 'rgba(255,214,107,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    confettis(ctx, t, TC - .25); ctx.fillStyle = '#0a3f28'; ctx.fillRect(-100, 1700, W + 200, 400); ctx.fillStyle = '#c98a12'; rrect(ctx, 210, 1650, 660, 190, 26); ctx.fill(); ctx.fillStyle = C.gold; ctx.beginPath(); ctx.ellipse(540, 1656, 330, 46, 0, 0, TAU); ctx.fill(); ctx.save(); ctx.beginPath(); ctx.rect(226, 1735, 628, 60); ctx.clip(); braid(ctx, 1735, 60, C.gold, C.green, t * 40); ctx.restore();
+    const q = sm(t, 6.3, 6.8), dan = .5 + .5 * Math.sin(u * 5.2), mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)], sa = (1 - q) * .16 * Math.abs(Math.sin(u * 5.2)); const L = mix(mix([2.6, -.3], [2.2, .2], dan), [.55, 1.15], q), Rr = mix(mix([2.6, -.3], [2.2, .2], 1 - dan), [2.2, -.45 + .3 * Math.sin(t * 9)], q);
+    if (t < 6.9) for (const [who, x, ph, h] of [['aicha', 130, 0], ['clarisse', 950, 1.4]]) { const e = reb(u - .15 - ph * .1, 9, 6), out = 460 * sm(t, 6.35, 6.85); const cl = .5 + .5 * Math.sin(u * 14 + ph); if (e > 0) stand(ctx, who, x + (x < 540 ? -1 : 1) * (460 * (1 - e) + out), 1960, .72, { armL: [.5, 2.2 + .35 * cl], armR: [.5, 2.2 + .35 * cl], hair: who === 'clarisse' ? 'chignon' : undefined, outfit: who === 'clarisse' ? 'mariage' : undefined, mouth: 'grin', happy: 1, lookX: x < 540 ? .7 : -.7, lookY: -.3, jump: .06 * cl }); }
+    const S2 = .78, Y2 = 1662, tl = .05 * Math.sin(t * 5) * (1 - q * .5); stand(ctx, 'josiane', 540, Y2, S2, { armL: L, armR: Rr, mouth: 'grin', happy: u < 1.8 || t > 8.4 ? 1 : 0, brow: .6, blink: cli(t), sway: t, jump: sa, tilt: tl });
+    ctx.save(); ctx.translate(540, Y2 - 1100 * S2 - sa * 160 * S2); ctx.scale(S2, S2); ctx.rotate(tl); couronne2(ctx, 0, -118 - 60 * Math.abs(Math.sin(u * 9)) * Math.exp(-u * 5), 1.0); ctx.restore();
+    ctx.restore(); if (u < .16) { ctx.fillStyle = `rgba(255,240,200,${.7 * (1 - u / .16)})`; ctx.fillRect(0, 0, W, H); }
+  }
+}
+function trois(ctx, t) { const im = cache.get(pl(t)); if (im) { const z = 1 + .05 * Math.exp(-Math.max(0, t - TC) * 8) * (t > TC); ctx.drawImage(im, W / 2 - W * z / 2, H / 2 - H * z / 2, W * z, H * z); } const g = ctx.createLinearGradient(0, 0, 0, 640); g.addColorStop(0, 'rgba(2,20,12,.75)'); g.addColorStop(1, 'rgba(2,20,12,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 640); }
+// ------------------------------------------------ fin commune
+function fin(ctx, t) {
+  const u = t - TF; ctx.fillStyle = C.green; ctx.fillRect(0, 0, W, H); ctx.save(); ctx.translate(540, 420); ctx.rotate(t * .12); ctx.globalAlpha = .13; ctx.fillStyle = C.gold; for (let i = 0; i < 14; i++) { ctx.rotate(TAU / 14); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1900, -170); ctx.lineTo(1900, 170); ctx.fill(); } ctx.restore(); braid(ctx, H - 110, 110, C.gold, C.green, t * 60); braid(ctx, 0, 70, C.gold, C.green, -t * 60);
+  const k = reb(u - .02, 9, 6); couronne2(ctx, 540, 372, 1.15 * k, .06 * Math.sin(t * 2.5)); ligne(ctx, 'Passez en vidéo !', 480, 118, reb(u - .1)); ligne(ctx, "C'est gratuit", 628, 92, reb(u - .4), { bg: C.gold, col: C.ink, rot: -.025 });
+  [['1', 'Créez votre profil'], ['2', 'Ajoutez vos photos'], ['3', 'Écrivez « Je participe »']].forEach(([n, s], i) => { const q = out(u - .85 - i * .5); if (q <= 0) return; const y = 830 + i * 172; ctx.save(); ctx.globalAlpha = clamp(q * 2); ctx.translate(-140 * (1 - q), 0); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 8; ctx.fillStyle = C.white; rrect(ctx, 96, y - 70, 888, 142, 34); ctx.fill(); ctx.shadowColor = 'transparent'; ctx.fillStyle = C.green; ctx.beginPath(); ctx.arc(180, y, 50, 0, TAU); ctx.fill(); text(ctx, n, 180, y + 23, font(66, 800, D), C.white, 'center'); text(ctx, s, 260, y + 21, font(fitSize(ctx, s, 800, D, 690, 62, -.02), 800, D), C.ink, 'left', -1.2); ctx.restore(); });
+  const kk = reb(u - 2.5, 10, 6); if (kk > 0) { const e = 1 + .025 * Math.max(0, Math.sin((t - 12.4) * 5.2)) * (t > 12.6); ligne(ctx, 'tresseuses237.com', 1420, 116, kk * e, { bg: C.gold, col: C.ink, max: 860 }); }
+}
+const out = (x) => (x <= 0 ? 0 : 1 - (1 - clamp(x / .4)) ** 4);
+function draw(ctx, _u, t) {
+  if (t >= TF) return fin(ctx, t); V === '3d' ? trois(ctx, t) : anime(ctx, t);
+  if (V === '3d') { if (t < TC) { const o = 1 - sm(t, 3.95, 4.2); ligne(ctx, 'Qui sera la prochaine', 330, 96, reb(t - .12) * o); ligne(ctx, 'tresseuse du jour ?', 466, 112, reb(t - .75) * o, { bg: C.gold, col: C.ink, rot: -.02 }); } }
+  else if (t < 2.65) { ligne(ctx, "Elle a de *l'or*", 280, 118, reb(t + .1), { bg: C.green }); ligne(ctx, 'dans les mains…', 452, 108, reb(t - .55), { bg: C.green, max: 840 }); }
+  else if (t < TC) { const o = 1 - sm(t, 3.95, 4.2); ligne(ctx, '…mais qui le *sait* ?', 270, 112, reb(t - 2.72) * o); }
+  if (t >= TC && t < 6.6) { const o = 1 - sm(t, 6.35, 6.6); ligne(ctx, "Et si c'était", 212, 100, reb(t - TC - .15) * o); ligne(ctx, 'VOUS ?', 386, 140, reb(t - TC - .5) * o, { bg: C.gold, col: C.ink, rot: -.03 }); }
+  if (t >= 6.6) { const o = 1 - sm(t, TF - .3, TF); ligne(ctx, 'La tresseuse du jour', 236, 96, reb(t - 6.65) * o, { bg: C.gold, col: C.ink, rot: -.02 }); ligne(ctx, 'Votre talent en vidéo', 372, 86, reb(t - 6.85) * o); puces(ctx, t); }
+  const w = sm(t, TF - .28, TF); if (w > 0) { ctx.fillStyle = C.green; const y = H * (1 - w); ctx.fillRect(0, y, W, H); braid(ctx, y - 100, 100, C.gold, C.green, t * 60); }
+}
+await film({ draw, samples: 1, fonts: [font(100, 800, D), font(40, 700, 'UI')], images: {} });
+const s0 = window.seek; window.seek = async (t) => { const q = t + 1 / 60; if (V === '3d' && q < TF) await charge(pl(q)); s0(t); };
