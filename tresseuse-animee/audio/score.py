@@ -11,7 +11,7 @@ from scipy import signal
 sys.path.insert(0, os.environ["MOTION_REEL_SKILL"] + "/scripts")
 from dsp import *  # noqa
 HERE = Path(__file__).resolve().parent
-BPM, DUR = 120, 22.0
+BPM, DUR = 120, float(os.environ.get('DUREE', 22))
 N = int(SR * DUR)
 seed(7)
 # Fa - Do/Mi - Rém - Sib : une boucle simple et chaleureuse, 4 temps par accord
@@ -35,9 +35,9 @@ def shaker():
 
 def faire(version, sortie):
     dr, bs, ac, me = (Bus(DUR, BPM) for _ in range(4))
-    for bar in range(11):
+    for bar in range(int(DUR // 2)):
         b, c = bar * 4, bar % 4
-        fin = bar == 10
+        fin = bar == int(DUR // 2) - 1
         if fin: c = 0
         for i, nt in enumerate(CH[c]):
             if version == "a":
@@ -50,7 +50,8 @@ def faire(version, sortie):
         if fin: continue
         bs.add(basse(BA[c], .4), b + 2.5, .45)
         if bar >= 1:
-            for d, nt in MEL[c]: me.add(doux(nt, 1.2, .55, .3 if version == "a" else .5), b + d, .42 if version == "a" else .5, pan=.12)
+            for d, nt in (MEL[c] if bar % 8 < 4 else [(a + .5 * (a > 0), n) for a, n in reversed([(x, y) for (x, _), (_, y) in zip(MEL[c], MEL[c][::-1])])]): me.add(doux(nt, 1.2, .55, .3 if version == "a" else .5), b + d, .42 if version == "a" else .5, pan=.12)
+        if 12 <= bar < 15 and DUR > 30: continue   # respiration au milieu
         for k in (0, 1, 2, 3): dr.add(filt(kick(True), "lowpass", 3000), b + k, .7 if k % 2 == 0 else .5)
         if bar >= 1:
             for k in (1, 3): dr.add(filt(clap(True), "lowpass", 5000), b + k, .24)
