@@ -296,8 +296,8 @@ const I18N_EN = {
   "Réalisation de {nom}": "Work by {nom}",
   "À partir de {prix}": "From {prix}",
   "Voir le profil et contacter": "View profile & contact",
-  "Bonjour {nom}, je vous ai trouvée sur Tresseuses du Cameroun. Je voudrais me faire tresser.":
-    "Hello {nom}, I found you on Braiders of Cameroon. I would like to get my hair braided.",
+  "*TRESSEUSES DU CAMEROUN* 💛\n\nBonjour {nom} 👋\nJe vous ai trouvée sur le site et je voudrais me faire tresser. Êtes-vous disponible ?\n\n👉 https://tresseuses237.com":
+    "*TRESSEUSES DU CAMEROUN* 💛\n\nHello {nom} 👋\nI found you on the website and I would like to get my hair braided. Are you available?\n\n👉 https://tresseuses237.com",
   "dès {prix}": "from {prix}",
   "Pas encore d'avis. Vous avez été coiffée par {nom} ? Laissez le premier.": "No reviews yet. Has {nom} done your hair? Leave the first one.",
   "L'avis n'a pas pu être publié ({m}).": "Your review could not be posted ({m}).",
