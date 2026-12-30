@@ -428,8 +428,15 @@ def javel():
         hero(loc=L, jambes=False, mg=mg, md=md, corps=(.03 + .18 * to - .15 * fu, .04 * math.sin(t * 9) * fu), tete=(.08 + .15 * to - .1 * fu, .03 * math.sin(t * 3), .3 * non * math.sin(t * 12) + K((108.5, 0), (109, -.15), (110, .15), (111.5, 0))), yeux=(0, -.45 * (1 - fu)), sourire=-.6, ouvre=.1 + .5 * sm(g0, g0 + .3, t) * (1 - fu), sourcils=(K((107, -.4), (111.5, .2), (111.8, 1.5)), K((111.5, .2), (111.8, .6))), paup=K((111.6, .1), (111.8, -.2), (112.4, .65)) + .7 * cligne(t, 108.2, 110.4))
         z = sm(106.95, 115.1, t); sec = .03 * gz * math.sin(t * 37); camera((-.5 + 1.0 * z + sec, K((106.95, -7.6), (111.3, -6.6), (111.8, -7.4), (115.1, -7.9)), 2.2), (0, 0, 1.78), 50, (0, -.3, 1.7), 3, .02 * math.sin(t))
     return img
+CADRE = dict(tresor=(1.5, -.1, 0), avantapres=(1.35, 0, -.22), chezclient=(1.35, 0, -.08), etiquette=(1.24, 0, -.36), machine=(1.3, 0, -.24), filme=(1.35, 0, -.2), lieux=(1.35, 0, -.22), piege=(1.35, 0, -.22), javel=(1.42, 0, -.2))  # 16:9 : (resserrement, visée verticale, décalage du sujet vers la droite)
 if __name__ == '__main__':
-    a, b, fps, w, h, spp, f = S[SC]; s = reset(w, h, spp); s.cycles.max_bounces = 3; s.cycles.transparent_max_bounces = 14; s.cycles.samples = 4; s.cycles.use_light_tree = False; s.cycles.denoising_quality = 'FAST'; s.render.use_persistent_data = True; img = f(); d = f'{OUT}/{SC}'; os.makedirs(d, exist_ok=True); n = round((b - a) * fps)
+    a, b, fps, w, h, spp, f = S[SC]; LG = os.environ.get('LARGE') and h > w  # LARGE=1 : version 16:9
+    if LG: w, h = 1536, 864
+    s = reset(w, h, spp)
+    if LG:
+        cd = s.camera.data; cd.sensor_fit = 'VERTICAL'; cd.sensor_height = 36; cd.shift_x = CADRE[SC][2]; cam0 = camera
+        def camera(loc, cible, focale=50, *r, **k): z, dz, _ = CADRE[SC]; cam0(loc, (cible[0], cible[1], cible[2] + dz), focale * z, *r, **k)
+    s.cycles.max_bounces = 3; s.cycles.transparent_max_bounces = 14; s.cycles.samples = 4; s.cycles.use_light_tree = False; s.cycles.denoising_quality = 'FAST'; s.render.use_persistent_data = True; img = f(); d = f'{OUT}/{SC}'; os.makedirs(d, exist_ok=True); n = round((b - a) * fps)
     L = [('x%02d' % i, float(x)) for i, x in enumerate(ARG.split(','))] if ARG else [('%04d' % i, a + (i + .5) / fps) for i in range(n)]
     if len(sys.argv) > 5: i, k = int(sys.argv[4]), int(sys.argv[5]); L = L[i::k]; s.render.threads_mode = 'FIXED'; s.render.threads = 2
     for nom, t in L:
