@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Display;src:url(fonts/display.woff2)}@font-face{font-family:UI;src:url(fonts/ui.woff2)}
+body{margin:0}canvas{display:block}</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import {drawFull,POSE} from './body.js';
+await document.fonts.load('800 40px Display');await document.fonts.load('600 30px UI');
+const c=document.getElementById('c'),x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#2a1140');g.addColorStop(1,'#7a2f63');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+for(let i=0;i<60;i++){x.globalAlpha=.3+.6*((i*37%10)/10);x.fillStyle='#fff6c8';x.beginPath();x.arc(i*397%1080,i*613%1300,4+i%3,0,7);x.fill();}x.globalAlpha=1;
+const feu=(a,b,R,c)=>{x.lineCap='round';for(let i=0;i<18;i++){const t=i/18*6.283,r=i%2?R:R*.68;x.strokeStyle=i%2?c:'#fff3c4';x.lineWidth=9;x.beginPath();x.moveTo(a+Math.cos(t)*r*.55,b+Math.sin(t)*r*.55);x.lineTo(a+Math.cos(t)*r,b+Math.sin(t)*r);x.stroke();}};
+feu(150,900,120,'#6fd08c');feu(940,870,130,'#ff9ad0');
+for(const y of [0,1830]){x.fillStyle='#0f5a3a';x.fillRect(0,y,1080,90);x.fillStyle='#f2b230';for(let i=-1;i<14;i++){x.beginPath();x.moveTo(i*90,y);x.lineTo(i*90+45,y+45);x.lineTo(i*90,y+90);x.fill();x.beginPath();x.moveTo(i*90+45,y+45);x.lineTo(i*90+90,y);x.lineTo(i*90+90,y+90);x.fill();}}
+x.save();x.translate(540,1230);x.scale(1.02,1.02);drawFull(x,'estelle',{outfit:'fete',...POSE.joy,hair:'defait',gonfle:.35,mouth:'talk',talk:1,brow:-1,blush:1,sway:.2});x.restore();
+x.fillStyle='#0f5a3a';x.fillRect(0,1830,1080,90);x.fillStyle='#f2b230';for(let i=-1;i<14;i++){const y=1830;x.beginPath();x.moveTo(i*90,y);x.lineTo(i*90+45,y+45);x.lineTo(i*90,y+90);x.fill();x.beginPath();x.moveTo(i*90+45,y+45);x.lineTo(i*90+90,y);x.lineTo(i*90+90,y+90);x.fill();}
+x.textAlign='center';x.lineJoin='round';const T=(s,y,z,c)=>{x.font='800 '+z+'px Display';x.lineWidth=z*.17;x.strokeStyle='#13281d';x.strokeText(s,540,y);x.fillStyle=c;x.fillText(s,540,y);};
+T('« J\'ai le temps ! »',235,84,'#ffffff');T('LE CAUCHEMAR',435,114,'#f2b230');T('DU 31',620,200,'#ff6b5e');
+x.fillStyle='#f2b230';x.beginPath();x.roundRect(210,1690,660,92,46);x.fill();x.fillStyle='#13281d';x.font='800 58px Display';x.fillText('tresseuses237.com',540,1756);
+document.title='done';
+</script></body></html>

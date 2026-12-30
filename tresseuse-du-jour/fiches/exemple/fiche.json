@@ -1,0 +1,18 @@
+{
+  "exemple": true,
+  "nom": "Aïcha Tresses",
+  "ville": "Douala",
+  "quartier": "Bonamoussadi",
+  "domicile": true,
+  "photos": [
+    { "fichier": "1.jpg", "fx": 0.4, "fy": 0.45 },
+    { "fichier": "2.jpg", "fx": 0.55, "fy": 0.1, "zoom": 1.25 },
+    { "fichier": "3.jpg", "fx": 0.45, "fy": 0.5 },
+    { "fichier": "4.jpg", "fx": 0.4, "fy": 0.3 }
+  ],
+  "styles": [
+    { "nom": "Knotless braids", "prix": 15000 },
+    { "nom": "Fulani braids", "prix": 12000 },
+    { "nom": "Tresses collées", "prix": 3000 }
+  ]
+}

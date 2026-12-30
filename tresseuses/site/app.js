@@ -354,7 +354,8 @@ async function renderDetail(id) {
   }
   document.title = p.nom + " · " + t("Tresseuses du Cameroun");
   const shareUrl = location.origin + location.pathname + "#t/" + encodeURIComponent(p.id);
-  const msg = t("Bonjour {nom}, je vous ai trouvée sur Tresseuses du Cameroun. Je voudrais me faire tresser.", { nom: p.nom.replace(/^Exemple – /, "") });
+  // Le lien en fin de message fait apparaître la carte avec le logo (og.png) dans WhatsApp
+  const msg = t("*TRESSEUSES DU CAMEROUN* 💛\n\nBonjour {nom} 👋\nJe vous ai trouvée sur le site et je voudrais me faire tresser. Êtes-vous disponible ?\n\n👉 https://tresseuses237.com", { nom: p.nom.replace(/^Exemple – /, "") });
   const num = el("span", { class: "phone", text: "+237 " + fmtTel(p.tel) });
 
   const prices = el("ul", { class: "prices" }, ...p.styles.map(s => el("li", {}, el("span", { text: tStyle(s.nom) }), el("span", { text: s.prix ? t("dès {prix}", { prix: fcfa(s.prix) }) : t("sur devis") }))));

@@ -1,0 +1,3 @@
+# essais : bash planche.sh <sortie> <dossier planche> "scene:t1,t2" ...
+O=$1; PY=$2; shift 2; D=$(dirname $0)
+printf '%s\n' "$@" | xargs -P 2 -I{} sh -c 'n=$(echo {}|cut -d: -f1); PC=${PC:-40} timeout 280 '$PY' '$D'/scenes.py '$O' $n $(echo {}|cut -d: -f2) 2>&1 | grep -E "IMG|Error|error|line [0-9]+" | tail -8'
