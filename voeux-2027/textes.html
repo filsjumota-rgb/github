@@ -17,20 +17,23 @@ const NUIT = 'rgba(0,0,0,.6)';
 window.seek = (t) => {
   x.clearRect(0, 0, 1080, 1920);
   mots('Plus qu’une minute…', 1530, taille('Plus qu’une minute…', 900, 100), '#fff', t, .35, 2.6, NUIT);
-  const L = J ? ['Merci pour 2026 !', 'Pour les idées', 'Pour le travail', 'Pour les business'] : ['Merci pour 2026 !', 'À vos mains en or', 'À vos plus belles tresses', 'À vos sourires'];
-  L.forEach((s, i) => { const a = 3.15 + i * 1.5; plaque(s, 1440, taille(s, 800, 96), i ? K.plaque : K.rouge, i && J ? K.encre : '#fff', t, a, a + 1.38, i % 2 ? .025 : -.03); });
-  mots('Bonne année !', 1010, 142, '#fff', t, 13.05, 15.95, NUIT);
+  const serie = (L, t0) => L.forEach((s, i) => { const a = t0 + .15 + i * 1.5; plaque(s, 1440, taille(s, 800, 96), i || t0 > 3 ? K.plaque : K.rouge, (i || t0 > 3) && J ? K.encre : '#fff', t, a, a + 1.38, i % 2 ? .025 : -.03); });
+  serie(J ? ['Merci pour 2026 !', 'Pour les idées', 'Pour le travail', 'Pour les business'] : ['Merci pour 2026 !', 'À vos mains en or', 'À vos plus belles tresses', 'À vos sourires'], 3);
+  serie(['Merci pour vos vues', 'Vos j’aime', 'Vos commentaires', 'Vos partages'], 9);
+  mots('Bonne année !', 1010, 142, '#fff', t, 19.05, 21.95, NUIT);
+  serie(['La santé', 'La joie', J ? 'De grands projets' : 'Des clientes fidèles', 'De l’argent', 'Le succès'], 22);
+  const v = J ? 'En 2027, je vous souhaite' : 'En 2027, on vous souhaite'; plaque(v, 340, 66, '#FFF9EC', K.encre, t, 22.05, 29.4, 0);
   // vœux
-  const nom = J ? 'Jumota Agency' : 'Tresseuses du Cameroun', a = 16.25;
-  mots(nom, 640, taille(nom, 900, 128), K.encre, t, a, 19.1); mots('vous souhaite une', 760, 68, K.encre, t, a + .3, 19.1); mots('excellente année', 930, taille('excellente année', 900, 128), K.rouge, t, a + .6, 19.1); mots('2027', 1250, 340, J ? '#5A2BE8' : '#0F7A4A', t, a + 1.0, 19.1);
+  const nom = J ? 'Jumota Agency' : 'Tresseuses du Cameroun', a = 29.8;
+  mots(nom, 640, taille(nom, 900, 128), K.encre, t, a, 34.9); mots('vous souhaite une', 760, 68, K.encre, t, a + .3, 34.9); mots('excellente année', 930, taille('excellente année', 900, 128), K.rouge, t, a + .6, 34.9); mots('2027', 1250, 340, J ? '#5A2BE8' : '#0F7A4A', t, a + 1.0, 34.9);
   // signature
-  const k = sp(t - 19.15);
+  const k = sp(t - 35);
   if (k > 0) {
     x.save(); x.translate(W / 2, 720); x.scale(k, k); x.shadowColor = 'rgba(10,5,40,.3)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
     if (J) { x.fillStyle = K.encre; x.beginPath(); x.roundRect(-170, -170, 340, 340, 84); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = K.or; x.font = F(290); x.textAlign = 'center'; x.fillText('J', 0, 102); }
     else { x.fillStyle = K.or; x.beginPath(); x.arc(0, 0, 186, 0, 7); x.fill(); x.shadowColor = 'transparent'; x.drawImage(logo, -172, -172, 344, 344); }
     x.restore();
-    mots(nom, 1050, taille(nom, 900, 118), K.encre, t, 19.3, 99); plaque(J ? 'Merci de me suivre !' : 'tresseuses237.com', 1195, J ? 68 : 76, K.or, K.encre, t, 19.6, 99, 0);
+    mots(nom, 1050, taille(nom, 900, 118), K.encre, t, 35.15, 99); plaque(J ? 'Merci de me suivre !' : 'tresseuses237.com', 1195, J ? 68 : 76, K.or, K.encre, t, 35.5, 99, 0);
   }
 };
 Promise.all([document.fonts.load(F(50)), document.fonts.load(F(50, 700, 'UI')), logo.decode()]).then(() => { window.pret = true; seek(0); });

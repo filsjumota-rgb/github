@@ -61,6 +61,66 @@ def boucle(c, rot=(0, 0, 0), sc=1):
     R = vide('bou', c, rot, sc)
     with dans(R): natte([(-.9, 0, .8), (-.2, .1, 1.05), (.6, 0, .7), (.55, -.1, 0), (-.1, 0, -.2), (-.35, .1, -.8), (.2, 0, -1.35)], 90, cheveux(), .115, .15, 13, 3)
     return R
+def tour(prof, m, n=48):
+    """solide de révolution : profil [(rayon, z)] lissé"""
+    K = cr(prof, 40); K[:, 0] = np.maximum(K[:, 0], .001); V = [(r * math.cos(i / n * TAU), r * math.sin(i / n * TAU), z) for r, z in K for i in range(n)]
+    return mesh('to', V, [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(39) for i in range(n)], m)
+def lecture(c, sc=1):
+    R = vide('lec', c, (0, 0, 0), sc)
+    with dans(R):
+        boite((0, 0, 0), (1.9, .34, 1.35), mat('lec', C['r'][0], .3, coat=.8), .15); m = mat('blanc', '#FFFFFF', .35, coat=.5); a = ((-.28, .38), (-.28, -.38), (.42, 0)); V = [(x, y, z) for y in (-.27, -.1) for x, z in a]
+        o = mesh('tri', V, [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], m, False); w = o.modifiers.new('b', 'BEVEL'); w.width = .03; w.segments = 3
+    return R
+def coeur(c, sc=1, col='#F0243C'):
+    R = vide('coe', c, (0, 0, 0), sc)
+    with dans(R):
+        def fn(V): x, y, z = V.T; a = np.abs(x); return np.c_[x * .98, y * .5 * (1 - .25 * a), .92 * z + .62 * a * np.sqrt(np.clip(1 - a, 0, 1)) + .18 * a - .12]
+        sphere((0, 0, 0), .85, mat('coe' + col, col, .22, coat=1), fn=fn, nu=72, nv=48)
+    return R
+def bulle(c, sc=1):
+    R = vide('bul', c, (0, 0, 0), sc)
+    with dans(R):
+        m = mat('bul', C['r'][1], .3, coat=.8); boite((0, 0, .1), (1.95, .42, 1.2), m, .2); tube([(-.45, 0, -.35), (-.6, 0, -.7), (-.85, 0, -.95)], [.26, .15, .02], m, 16, 16)
+        for i in range(3): sphere(((i - 1) * .5, -.2, .1), (.15, .09, .15), mat('blanc', '#FFFFFF', .35, coat=.5))
+    return R
+def pomme(c, sc=1):
+    R = vide('pom', c, (0, 0, 0), sc)
+    with dans(R):
+        tour([(.0, .52), (.1, .56), (.3, .74), (.62, .66), (.82, .25), (.74, -.3), (.48, -.7), (.2, -.72), (.0, -.62)], mat('pom', '#E3202C', .2, coat=1)); tube([(0, 0, .5), (.04, 0, .8), (.14, 0, 1.02)], [.045, .04, .055], mat('tige', '#5A3420', .6)); tube([(.1, 0, .82), (.42, 0, 1.05), (.8, 0, 1.0)], [.02, .2, .01], mat('feuille', '#38A84F', .4, coat=.4), 16, 10, [.02, .05, .01])
+    return R
+def cadeau(c, sc=1):
+    R = vide('cad', c, (0, 0, 0), sc)
+    with dans(R):
+        a, b = mat('ca1', C['r'][1], .35, coat=.6), mat('ca2', C['accent'], .3, coat=.7); boite((0, 0, -.2), (1.25, 1.25, 1.0), a, .05); boite((0, 0, .38), (1.38, 1.38, .26), a, .05); boite((0, 0, -.19), (.24, 1.29, 1.02), b, .02); boite((0, 0, -.19), (1.29, .24, 1.02), b, .02); boite((0, 0, .39), (.25, 1.42, .28), b, .02); boite((0, 0, .39), (1.42, .25, .28), b, .02)
+        for s in (-1, 1): tube([(0, 0, .52), (s * .3, 0, .95), (s * .62, 0, .9), (s * .5, 0, .62), (0, 0, .54)], .075, b, 30, 12, .13)
+        sphere((0, 0, .56), .12, b)
+    return R
+def argent(c, sc=1):
+    R = vide('arg', c, (0, 0, 0), sc)
+    with dans(R):
+        for x, n in ((-.62, 3), (0, 6), (.62, 4)):
+            for i in range(n): piece((x + .02 * math.sin(i * 2.3), .02 * math.cos(i * 3), -.75 + i * .17), .33, (math.pi / 2, 0, 0))
+        piece((0, -.1, .75), .42)
+    return R
+def fusee(c, sc=1):
+    R = vide('fus', c, (0, 0, 0), sc)
+    with dans(R):
+        b, k = mat('fub', '#F4F1FA', .3, coat=.8), mat('fur', C['r'][3], .3, coat=.8); tour([(.26, -.72), (.4, -.45), (.45, 0), (.38, .48), (.27, .72)], b); tour([(.28, .7), (.2, .88), (.1, 1.05), (.0, 1.16)], k); cyl((0, -.4, .2), .19, .12, mat('ch', '#C9CDD8', .25, .9), (math.pi / 2, 0, 0), .03); cyl((0, -.43, .2), .14, .1, mat('hub', C['r'][0], .1, coat=1), (math.pi / 2, 0, 0), .01); tour([(.2, -.72), (.24, -.8), (.3, -.92)], mat('ch', '#C9CDD8', .25, .9))
+        for i in range(3): a = i * TAU / 3 + .52; tube([(.36 * math.cos(a), .36 * math.sin(a), -.2), (.62 * math.cos(a), .62 * math.sin(a), -.6), (.68 * math.cos(a), .68 * math.sin(a), -1.0)], [.08, .13, .04], k, 14, 12)
+        tour([(.22, -.9), (.27, -1.1), (.16, -1.45), (.0, -1.8)], mat('flam', '#FF9A1A', .5, em=2))
+    return R
+def calendrier(c, sc=1):
+    R = vide('cal', c, (0, 0, 0), sc)
+    with dans(R):
+        boite((0, 0, -.1), (1.6, .22, 1.6), mat('blancm', '#FFF9EC', .5), .1); boite((0, -.01, .6), (1.62, .25, .48), mat('calr', C['r'][3], .35, coat=.6), .08); texte('JANVIER', (0, -.15, .62), .27, mat('blanc', '#FFFFFF', .35, coat=.5), ep=.01); texte('2027', (0, -.13, -.2), .62, mat('calt', C['sombre'], .5), ep=.015)
+        for x in (-.45, .45): tube([(x, -.18, .75), (x, 0, 1.0), (x, .18, .75)], .045, OR())
+    return R
+def trophee(c, sc=1):
+    R = vide('tro', c, (0, 0, 0), sc)
+    with dans(R):
+        o = OR(); tour([(.0, .05), (.3, .1), (.52, .4), (.58, .85), (.6, .95), (.55, .95), (.5, .7), (.3, .3), (.0, .22)], o); tour([(.12, .1), (.08, -.15), (.09, -.35), (.3, -.5)], o); cyl((0, 0, -.55), .36, .12, o, b=.03); boite((0, 0, -.8), (.85, .85, .38), mat('soc', C['sombre'], .35, coat=.6), .05); texte('1', (0, -.44, -.78), .3, o, ep=.012)
+        for s in (-1, 1): tube([(s * .54, 0, .8), (s * .92, 0, .78), (s * .88, 0, .42), (s * .42, 0, .3)], .06, o, 26, 12)
+    return R
 # ---------------------------------------------------------------- ballons : chiffre gonflé façon aluminium
 def ballon(ch, col, c, sc=1.5):
     from shapely.geometry import Polygon, Point; from shapely.ops import unary_union; from shapely import contains_xy
@@ -151,13 +211,16 @@ def table():
         b = 5 + 26 * sm(.45, .8, t) * (1 - .55 * sm(.8, 1.4, t)); bpy.data.materials['bar'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = b
     return img
 # ================================================================ 2. le monde des rubans (3 à 9 s)
-def ciel(FIN=False):
+def ciel(FIN=False, JEU=1):
     m = mat('fond', '#ffffff', 1); nt = m.node_tree; p = nt.nodes['Principled BSDF']; tc = nt.nodes.new('ShaderNodeTexCoord'); sx = nt.nodes.new('ShaderNodeSeparateXYZ'); r = nt.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].color = (*lin(C['bg'][0]), 1); e[1].color = (*lin(C['bg'][2]), 1); x = e.new(.55); x.color = (*lin(C['bg'][1]), 1)
     nt.links.new(tc.outputs['Generated'], sx.inputs[0]); nt.links.new(sx.outputs[2], r.inputs[0]); p.inputs['Base Color'].default_value = (0, 0, 0, 1); p.inputs['Specular IOR Level'].default_value = 0; nt.links.new(r.outputs[0], p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value = 1.6; boite((0, 14, 0), (26, .1, 19), m, 0)
     monde(lin(C['bg'][1]), .75); lampe('AREA', (-4, -6, 7), (0, 0, 0), 700, (1, .95, .88), 4); lampe('AREA', (5, -3, -3), (0, 0, 0), 180, lin(C['r'][1]), 4)
     Z = V3(0, 60, 0); H = []
     if J: H = [(3.0, lambda: telephone(Z, sc=1.7)), (4.5, lambda: ampoule(Z, sc=1.75)), (6.0, lambda: laptop(Z, sc=1.35)), (7.5, lambda: piece(Z, 1.05))]
     else: H = [(3.0, lambda: telephone(Z, sc=1.7)), (4.5, lambda: peigne(Z, sc=1.2)), (6.0, lambda: boucle(Z, sc=1.25)), (7.5, lambda: miroir(Z, sc=1.45))]
+    def grand_avion(): R = vide('ga', Z, (0, 0, 0), 1.9); a = avion(); a.parent = R; a.rotation_euler = (.75, .1, .5); return R
+    if JEU == 2: H = [(3.0, lambda: lecture(Z, 1.2)), (4.5, lambda: coeur(Z, 1.35)), (6.0, lambda: bulle(Z, 1.15)), (7.5, grand_avion)]
+    if JEU == 3: H = [(3.0, lambda: pomme(Z, 1.25)), (4.5, lambda: cadeau(Z, 1.15)), (6.0, (lambda: fusee(Z, 1.15)) if J else (lambda: calendrier(Z, 1.15))), (7.5, lambda: argent(Z, 1.2)), (9.0, lambda: trophee(Z, 1.4))]
     H = [(t, f()) for t, f in H]; P = []
     for i in range(16):
         q = piece(Z, .2 + .1 * hashf(i)) if J and i % 2 == 0 else None
@@ -166,15 +229,16 @@ def ciel(FIN=False):
             with dans(q): (cyl((0, 0, 0), .2, .09, mat('d%d' % (i % 5), C['r'][i % 5], .25, coat=1), b=.03) if i % 3 else sphere((0, 0, 0), .15, OR()))
         P.append(q)
     if FIN: H = []; P = P[:12]
-    g = guide([(16.0, -4, 1, 1.5), (16.4, -1.6, -1, 3.1), (16.9, 1.4, -1.4, 3.2), (17.4, 1.9, -1.2, .2), (17.9, .4, -1.6, -2.4), (18.4, -1.8, -1.2, -1.6), (18.9, -1.5, -1.2, 1.6), (19.5, 1.2, -1.4, 3.2), (20.1, 4.5, -1, 3.0)] if FIN else [(2.9, -2.5, 3, 5), (3.2, -1.2, 1, 3), (3.9, 1.6, -1.2, .6), (4.5, -1.5, -1.6, -1.9), (5.2, 1.7, -1.4, -1.2), (5.9, -.6, -1.5, 2.3), (6.6, -1.7, -1.6, -.6), (7.2, 1.5, -1.6, -2), (7.9, 1.5, -1.3, 1.9), (8.5, -1.2, -1.5, 1.2), (8.9, 0, -3.5, .2), (9.1, .3, -7.6, 0)], .8, .5); gar = noms()
+    DEC = (0, 0, 4.1, 8.3)[JEU]; ZF = 10.1 if JEU == 3 else 8.6; MI = -1 if JEU == 2 else 1
+    g = guide([(16.0, -4, 1, 1.5), (16.4, -1.6, -1, 3.1), (16.9, 1.4, -1.4, 3.2), (17.4, 1.9, -1.2, .2), (17.9, .4, -1.6, -2.4), (18.4, -1.8, -1.2, -1.6), (18.9, -1.5, -1.2, 1.6), (19.5, 1.2, -1.4, 3.2), (20.1, 4.5, -1, 3.0), (21.0, 4.5, -1, -3), (21.6, 1.2, -1.4, -2.9), (22.3, -1.9, -1.2, -2.2), (23.0, -1.9, -1.2, .4), (23.7, -.8, -1.4, 3.1), (24.5, 1.7, -1.2, 2.9), (25.3, 1.9, -1.2, -.8), (26.0, .3, -1.5, -2.7), (26.8, -3.5, -1.2, -2.4)] if FIN else [(a, MI * b, c, d) for a, b, c, d in [(2.9, -2.5, 3, 5), (3.2, -1.2, 1, 3), (3.9, 1.6, -1.2, .6), (4.5, -1.5, -1.6, -1.9), (5.2, 1.7, -1.4, -1.2), (5.9, -.6, -1.5, 2.3), (6.6, -1.7, -1.6, -.6), (7.2, 1.5, -1.6, -2), (7.9, 1.5, -1.3, 1.9), (8.5, -1.2, -1.5, 1.2), (8.9, 0, -3.5, .2), (9.1, .3, -7.6, 0)] if JEU < 3 or a < 8.6] + ([(9.2, .8, -1.5, 2.2), (9.8, -1.3, -1.6, 1.0), (10.3, 0, -3.5, .2), (10.6, .3, -7.6, 0)] if JEU == 3 else []), .8, .5); gar = noms()
     def img(t):
         purge(gar); g(t)
         for k in range(5):   # grands rubans qui ondulent
             dp = (3.5, 2.2, 5, 1.2, 6.5)[k]; za = ((3.75, -3.6, 4.7, -4.5, 4.3) if FIN else (2.6, -2.9, .9, -4.3, 4.6))[k]; L = np.linspace(-1, 1, 44); V, F = [], []; lar = (.75, .85, 1.1, .5, .9)[k]
             for i, s in enumerate(L):
-                x = s * 7.5; w = s * 2.3 + t * (1.15 + .15 * k) + k * 1.7; zc = za + (.55 if FIN else 1.1) * math.sin(w) + s * (1.6 if k % 2 else -1.4) * (.6 if FIN else 1); tw = .9 * math.sin(w * .8 + k)
+                x = s * 7.5; w = s * 2.3 + t * (1.15 + .15 * k) + k * 1.7 + DEC; zc = za + (.55 if FIN else 1.1) * math.sin(w) + s * (1.6 if k % 2 else -1.4) * (.6 if FIN else 1); tw = .9 * math.sin(w * .8 + k)
                 V += [(x, dp + lar * math.sin(tw) * j - .5 * math.cos(w), zc + lar * math.cos(tw) * j) for j in (-1, -.33, .33, 1)]
-            F = [(4 * i + j, 4 * i + j + 1, 4 * i + 5 + j, 4 * i + 4 + j) for i in range(43) for j in range(3)]; o = mesh('rub', V, F, mat('rb%d' % k, C['r'][(k * 2) % 5 if k else 0], .45, coat=.35)); w = o.modifiers.new('s', 'SOLIDIFY'); w.thickness = .05
+            F = [(4 * i + j, 4 * i + j + 1, 4 * i + 5 + j, 4 * i + 4 + j) for i in range(43) for j in range(3)]; o = mesh('rub', V, F, mat('rb%d' % k, C['r'][((k * 2) % 5 if k else 0) if JEU == 1 else (k * 2 + JEU) % 5], .45, coat=.35)); w = o.modifiers.new('s', 'SOLIDIFY'); w.thickness = .05
         for i, (t0, R) in enumerate(H):
             u = (t - t0) / 1.5; a, b = rebond(t - t0 + .12, 7, 6), sm(1.0, 1.28, u); d = 1 if i % 2 else -1
             if u < -.06 or u > 1.3: R.location = (0, 60, 0); continue
@@ -184,7 +248,7 @@ def ciel(FIN=False):
             v = .28 + .2 * hashf(i + 2); u = (hashf(i * 3) + t * v) % 1; q.location = (-3.6 + 7.2 * hashf(i + 11) + .5 * math.sin(t + i), -1.2 + 4 * hashf(i + 7), -6 + 12 * u); q.rotation_euler = (t * 1.6 + i, t * 1.1 + i * 2, i)
         if FIN:
             for i, q in enumerate(P): q.location.x = (1.5 + .45 * hashf(i)) * (1 if i % 2 else -1)
-        z = 0 if FIN else sm(8.6, 9, t); camera((.35 * math.sin(t * .7), -10.5 + 1.1 * sm(3, 3.6, t), .2 * math.cos(t * .6)), (0, 0, 0), 50 + 30 * z * z, (0, -.8, 0), 2.2, .1 * math.sin(t * .8))
+        z = 0 if FIN else sm(ZF, ZF + .4, t); camera((.35 * math.sin(t * .7), -10.5 + 1.1 * sm(3, 3.6, t), .2 * math.cos(t * .6)), (0, 0, 0), 50 + 30 * z * z, (0, -.8, 0), 2.2, .1 * math.sin(t * .8))
     return img
 # ================================================================ 3. la chambre à minuit (9 à 16 s)
 T0 = 11.0; POP = [11.5, 12.0, 12.5, 13.0]
@@ -227,9 +291,11 @@ def chambre():
 # ================================================================ 4. les vœux : rubans calmes, le guide dessine un arc puis se pose (16 à 21 s)
 def fin():
     img0 = ciel(FIN=True); return img0
-DUR = dict(table=(0, 3), ciel=(3, 9), chambre=(9, 16), fin=(16, 22.5))
+ciel2 = lambda: ciel(JEU=2)
+souhaits = lambda: ciel(JEU=3)
+DUR = dict(ciel2=(3, 9), souhaits=(3, 10.5), table=(0, 3), ciel=(3, 9), chambre=(9, 16), fin=(16, 26.5))
 if __name__ == '__main__':
-    A, Bn = DUR[SC]; s = reset(720, 1280, 5); s.cycles.max_bounces = 3; s.view_settings.exposure = .75 if SC in ('ciel', 'fin') else .6; s.cycles.use_light_tree = False; s.cycles.denoising_quality = 'FAST'; s.render.use_persistent_data = True; img = globals()[SC](); d = f'{OUT}/{M}-{SC}'; os.makedirs(d, exist_ok=True); n = round((Bn - A) * FPS)
+    A, Bn = DUR[SC]; s = reset(720, 1280, 5); s.cycles.max_bounces = 3; s.view_settings.exposure = .75 if SC in ('ciel', 'fin', 'ciel2', 'souhaits') else .6; s.cycles.use_light_tree = False; s.cycles.denoising_quality = 'FAST'; s.render.use_persistent_data = True; img = globals()[SC](); d = f'{OUT}/{M}-{SC}'; os.makedirs(d, exist_ok=True); n = round((Bn - A) * FPS)
     L = [('x%05.2f' % float(x), float(x)) for x in ARG.split(',')] if ARG else [('%04d' % i, A + (i + .5) / FPS) for i in range(n)]
     if len(sys.argv) > 6: i, k = int(sys.argv[5]), int(sys.argv[6]); L = L[i::k]; s.render.threads_mode = 'FIXED'; s.render.threads = 1 if k > 3 else 2
     for nom, t in L:
