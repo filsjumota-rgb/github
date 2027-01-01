@@ -1,13 +1,14 @@
-"""Vœux 2027 en 3D. Usage : python scenes.py <sortie> <jumota|tresseuses> <table|ciel|chambre> [t1,t2 | '' i n]"""
+"""Vœux 2027 en 3D. Usage : python scenes.py <sortie> <jumota|tresseuses|mariage> <table|ciel|chambre> [t1,t2 | '' i n]"""
 import sys, time; from outils import *
 from scipy.ndimage import distance_transform_edt
 from scipy.spatial import Delaunay
-OUT, M, SC = sys.argv[1:4]; ARG = sys.argv[4] if len(sys.argv) > 4 else ''; J = M == 'jumota'; FPS = 24
+OUT, M, SC = sys.argv[1:4]; ARG = sys.argv[4] if len(sys.argv) > 4 else ''; J = M == 'jumota'; MA = M == 'mariage'; FPS = 24
 V3 = lambda *a: np.array(a, float)
 sm = lambda a, b, t: (lambda u: u * u * (3 - 2 * u))(min(1, max(0, (t - a) / (b - a))))
 hashf = lambda i: (math.sin(i * 127.1) * 43758.5453) % 1
 C = dict(mur='#35246E', bureau=('#6B3F22', '#A96E3C'), cle=(1, .72, .42), r=['#2A1A9E', '#6A3CFF', '#FFC81E', '#E6261F', '#8F6BFF'], bg=('#FFE3AE', '#D9C8FF', '#8A6CFF'), ball=['#FFC01A', '#6A35FF', '#F02A20', '#FFC01A'], accent='#FFC81E', sombre='#1A1060') if J else \
     dict(mur='#1C6B4A', bureau=('#7A4526', '#B97A45'), cle=(1, .74, .45), r=['#0F5A3A', '#1FA067', '#F2B230', '#E07A2B', '#E2558F'], bg=('#FFE6A8', '#DDF2CF', '#5FC48D'), ball=['#FFB51E', '#0E8A55', '#E2457F', '#FFB51E'], accent='#F2B230', sombre='#0A3F28')
+if MA: C = dict(mur='#7A1F3D', bureau=('#7A4A30', '#BC8458'), cle=(1, .76, .52), r=['#7D1733', '#E58FA6', '#E9C46A', '#F6D9DC', '#B23A5B'], bg=('#FFE0B4', '#FFD0D6', '#E88FA8'), ball=['#F2B640', '#C2274F', '#F2B640', '#C2274F'], accent='#E9C46A', sombre='#4A0E22')
 OR = lambda: mat('or', '#FFB52E', .2, .9)
 # ---------------------------------------------------------------- petits objets (chacun rend un « vide » qu'on anime)
 def telephone(c, rot=(0, 0, 0), sc=1, ecran=None):
@@ -140,6 +141,63 @@ def ballon(ch, col, c, sc=1.5):
     R = vide('bal' + ch, c)
     with dans(R): mesh('ba', V, F, mat('alu' + col, col, .16, .92, coat=.6))
     return R
+# ---------------------------------------------------------------- objets de mariage
+def rose(c, r=.25, col='#E58FA6', rot=(0, 0, 0)):
+    R = vide('ros', c, rot); m = mat('rs' + col, col, .55, coat=.15)
+    with dans(R):
+        sphere((0, 0, .02 * r), r * .5, m, nu=14, nv=10)
+        for k, (n, h, o) in enumerate(((3, .62, .2), (4, .5, .5), (5, .34, .85), (6, .1, 1.15))):   # couronnes de pétales de plus en plus ouvertes
+            for i in range(n):
+                a = (i + .5 * (k % 2)) / n * TAU + k * .4; e = sphere((r * .42 * o * math.cos(a), r * .42 * o * math.sin(a), r * (h - .22)), (r * .2, r * (.42 + .05 * k), r * .48), m, (0, .25 + .28 * k, a), 14, 10)
+    return R
+ROS = ['#F7C9D2', '#C2274F', '#FFF4EA', '#E58FA6', '#FFF4EA', '#F7C9D2', '#C2274F']
+def alliances(c, rot=(0, 0, 0), sc=1):
+    R = vide('all', c, rot, sc)
+    with dans(R):
+        for x, y, a, d in ((-.36, 0, .35, 1), (.36, 0, -.35, 0)):
+            with dans(vide('an', (x, y, 0), (.25 if d else -.3, 0, a))):
+                P = [(.66 * math.cos(u), 0, .66 * math.sin(u)) for u in np.linspace(0, TAU * 1.02, 50)]; tube(P, .085, OR(), 99, 14, .12)
+                if d:
+                    cyl((0, 0, .77), .13, .1, OR(), b=.02, n=24); g = mat('dia', '#EAF6FF', .04, .15, em=.35, coat=1); V = [(.26 * math.cos(i * TAU / 10), .26 * math.sin(i * TAU / 10), .98) for i in range(10)] + [(.16 * math.cos(i * TAU / 10 + .3), .16 * math.sin(i * TAU / 10 + .3), 1.09) for i in range(10)] + [(0, 0, .74)]
+                    mesh('dia', V, [(i, (i + 1) % 10, 10 + i) for i in range(10)] + [((i + 1) % 10, 10 + (i + 1) % 10, 10 + i) for i in range(10)] + [tuple(range(10, 20))] + [((i + 1) % 10, i, 20) for i in range(10)], g, False)
+    return R
+def bouquet(c, rot=(0, 0, 0), sc=1):
+    R = vide('bqt', c, rot, sc)
+    with dans(R):
+        v = mat('tg', '#3E8E56', .5); L = [(0, 0, 0)] + [(.43 * math.cos(i * TAU / 6), .43 * math.sin(i * TAU / 6), -.13) for i in range(6)] + [(.74 * math.cos(i * TAU / 9 + .3), .74 * math.sin(i * TAU / 9 + .3), -.42) for i in range(9)]
+        for i, (x, y, z) in enumerate(L):
+            n = math.hypot(x, y); rose((x, y, z + .55), .31, ROS[i % 7], (0, n * 1.05, math.atan2(y, x) if n else 0)); tube([(x * .8, y * .8, z + .35), (x * .2, y * .2, -.35), (-x * .22, -y * .22, -1.1)], .028, v, 10, 6)
+        for i in range(10): a = i * TAU / 10; tube([(.5 * math.cos(a), .5 * math.sin(a), -.05), (.85 * math.cos(a), .85 * math.sin(a), .0), (1.12 * math.cos(a), 1.12 * math.sin(a), -.18)], [.03, .15, .01], mat('tf', '#4FA66B', .5), 10, 8, [.02, .03, .005])
+        cyl((0, 0, -.42), .19, .34, mat('rub', '#FFF4EA', .35, coat=.6), b=.04, n=32)
+        for s in (-1, 1): tube([(0, -.2, -.38), (s * .28, -.3, -.2), (s * .36, -.3, -.46), (0, -.2, -.42)], .05, OR(), 24, 8, .09); tube([(0, -.2, -.42), (s * .12, -.28, -.75), (s * .22, -.25, -1.05)], .045, OR(), 14, 8, .015)
+    return R
+def faire_part(c, rot=(0, 0, 0), sc=1):
+    R = vide('fp', c, rot, sc)
+    with dans(R):
+        a, b = mat('env', '#FBEBDD', .6), mat('env2', '#F1D5C6', .6); boite((0, 0, -.1), (2.0, .1, 1.35), a, .03); plan((0, .02, .52), 1.72, 1.15, mimg('cart', 'carton-mariage.jpg', .6)); boite((0, .07, .52), (1.76, .07, 1.19), mat('crt', '#FFFDF6', .6), .01)
+        for V in ([(-1, -.06, .57), (0, -.1, -.2), (-1, -.06, -.77)], [(1, -.06, .57), (1, -.06, -.77), (0, -.1, -.2)], [(-1, -.07, -.77), (0, -.13, .05), (1, -.07, -.77)]): mesh('rab', V, [(0, 1, 2)], b if V[1][1] != -.13 else a, False)
+        tube([(-1, -.075, -.77), (0, -.14, .05), (1, -.075, -.77)], .012, OR(), 3, 6, None, False); cyl((0, -.17, -.05), .23, .09, mat('cire', '#A3183C', .3, coat=.9), (math.pi / 2, 0, 0), .035, 32); coeur((0, -.215, -.05), .13, '#D8466B')
+    return R
+def gateau(c, rot=(0, 0, 0), sc=1):
+    R = vide('gat', c, rot, sc)
+    with dans(R):
+        b = mat('crm', '#FFF6EC', .45, coat=.3); cyl((0, 0, -1.02), 1.02, .07, OR())
+        for k, (z, r, h) in enumerate(((-.7, .84, .56), (-.18, .6, .48), (.28, .38, .44))):
+            cyl((0, 0, z), r, h, b if k != 1 else mat('crm2', '#F7C9D2', .45, coat=.3), b=.04); cyl((0, 0, z - h / 2 + .05), r + .015, .07, OR(), b=.02); n = (22, 16, 10)[k]
+            for i in range(n): a = i / n * TAU; sphere((r * .96 * math.cos(a), r * .96 * math.sin(a), z + h / 2), .05, b, nu=10, nv=7)
+        for a, z, r, i in ((-2.2, -.38, .74, 1), (-1.85, -.36, .78, 2), (-1.55, -.4, .76, 3), (-1.0, .1, .5, 1), (-.7, .08, .52, 0), (-2.5, .5, .34, 3), (-2.0, .52, .36, 1)): rose((r * math.cos(a), r * math.sin(a), z), .15, ROS[i], (.7, 0, a + math.pi / 2))
+        coeur((0, 0, .78), .27, '#D21F48')
+    return R
+def coupes(c, rot=(0, 0, 0), sc=1):
+    R = vide('cps', c, rot, sc)
+    with dans(R):
+        v = mat('vre', '#F3E9E4', .08, .25, coat=1); d = mat('chp', '#FFC24A', .12, em=.55, coat=1)
+        for s in (-1, 1):
+            with dans(vide('cp', (s * .5, 0, 0), (0, -s * .24 * 1, 0))):
+                tour([(.0, -1.1), (.36, -1.09), (.3, -1.05), (.05, -1.0), (.035, -.6), (.04, -.25), (.16, -.12)], v, 32); tour([(.1, -.18), (.25, 0), (.3, .3), (.29, .62)], d, 32); cyl((0, 0, .62), .285, .03, mat('mou', '#FFF3CF', .5, em=.3), b=.01, n=32); tour([(.292, .6), (.285, .76), (.27, .9), (.262, .9), (.27, .76)], v, 32)
+                for i in range(6): sphere((.12 * math.cos(i * 2.4), -.27, .0 + .1 * i), .022, mat('bll', '#FFF7DC', .2, em=1), nu=8, nv=6)
+        for i in range(7): a = (i - 3) * .36; tube([(.16 * math.sin(a), -.1, 1.12 + .16 * math.cos(a)), (.34 * math.sin(a), -.1, 1.12 + .34 * math.cos(a))], .022, mat('ecl', '#FFD25A', .3, em=2), 4, 6)
+    return R
 # ---------------------------------------------------------------- le guide lumineux
 def avion():
     R = vide('avion'); 
@@ -149,7 +207,7 @@ def avion():
     return R
 class guide:
     """trajectoire [(t, x, y, z)] ; avion + ruban de lumière (Jumota) ou tresse dorée vivante (Tresseuses)"""
-    def __init__(s, pts, ech=1., long=.55): s.T = np.array([p[0] for p in pts]); s.P = np.array([p[1:] for p in pts], float); s.e = ech; s.l = long; s.a = avion() if J else None; s.lu = lampe('POINT', (0, 0, 0), (0, 0, -1), 22 * ech, (1, .75, .3), .1); s.lu.data.shadow_soft_size = .25
+    def __init__(s, pts, ech=1., long=.55): s.T = np.array([p[0] for p in pts]); s.P = np.array([p[1:] for p in pts], float); s.e = ech; s.l = long; s.a = avion() if J else coeur((0, 0, 0), .2, '#F0315C') if MA else None; s.lu = lampe('POINT', (0, 0, 0), (0, 0, -1), 22 * ech, (1, .75, .3), .1); s.lu.data.shadow_soft_size = .25
     def pos(s, t):
         t = np.clip(t, s.T[0], s.T[-1]); i = int(np.clip(np.searchsorted(s.T, t) - 1, 0, len(s.T) - 2)); u = (t - s.T[i]) / (s.T[i + 1] - s.T[i]); P = s.P; a, b, c, d = P[max(i - 1, 0)], P[i], P[i + 1], P[min(i + 2, len(P) - 1)]
         return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
@@ -157,11 +215,12 @@ class guide:
         p = s.pos(t); v = s.pos(t + .02) - s.pos(t - .02); s.lu.location = p + V3(0, -.25, .1)
         if t <= s.T[0] or t >= s.T[-1]: s.lu.location = (0, 60, 0); 
         cache = t <= s.T[0] + .02 or t >= s.T[-1] - .02; K = [s.pos(t - s.l * k / 25) + V3(0, 0, .03 * math.sin(k * .5 + t * 9) * k / 25) for k in range(26)]
+        if MA: s.a.location = p if not cache else (0, 60, 0); s.a.scale = (.27 * s.e * (1 + .08 * math.sin(t * 12)),) * 3; s.a.rotation_euler = (0, .25 * math.sin(t * 4), .5 * math.sin(t * 3))
         if J:
             s.a.location = p if not cache else (0, 60, 0); s.a.scale = (s.e,) * 3
             if np.linalg.norm(v) > 1e-5: s.a.rotation_euler = (Vector(v).to_track_quat('Y', 'Z') @ Euler((0, .9 * math.sin(t * 3.1) , 0)).to_quaternion()).to_euler()
         if cache or np.linalg.norm(K[0] - K[-1]) < .05: return
-        if J: tube(K[2:], [.075 * s.e * (1 - k / 24) ** .8 + .002 for k in range(24)], mat('trait', '#FFB010', .4, em=1.3), 40, 8, [.012] * 24)
+        if J or MA: tube(K[2:], [.075 * s.e * (1 - k / 24) ** .8 + .002 for k in range(24)], mat('trait', '#FFB010', .4, em=1.3), 40, 8, [.012] * 24)
         else: natte(K, 60, [mat('g1', '#FFB51E', .3, .2, em=.3), mat('g2', '#FFD25A', .3, .2, em=.32), mat('g3', '#EE8A10', .3, .2, em=.25)], .06 * s.e, .085 * s.e, 9, 0, -t * 5, .25); sphere(tuple(p), .13 * s.e, mat('tete', '#FFD060', .2, .2, em=1.2), nu=18, nv=12)
 # ---------------------------------------------------------------- mobilier commun
 def lampe_bureau(c, rot=0):
@@ -201,10 +260,11 @@ def table():
     with dans(k): e = mat('hh', '#FFFFFF', .4, em=4); texte('23:59', (0, -.054, .26), .27, e, ep=.002); texte('31 décembre', (0, -.054, .47), .088, e, ep=.002); halo = plan((0, -.053, -.22), .5, .035, mat('bar', C['accent'], .4, em=5))
     O = []
     if J: piece((1.4, -.9, .05), .24, (math.pi / 2, 0, .4)); piece((1.75, -1.25, .05), .24, (math.pi / 2, 0, 1)); piece((1.62, -1.02, .13), .24, (math.pi / 2, .1, .2)); laptop((-1.9, 1.75, .06), (0, 0, .5), 1.05); ampoule((1.6, 1.5, .4), (1.35, 0, .6), .75)
+    elif MA: alliances((1.5, -1.0, .45), (-.95, .1, .35), .62); bouquet((-1.55, 1.75, .5), (-1.15, 0, .6), .78); faire_part((1.55, 1.45, .25), (-math.pi / 2, 0, -.25), .72)
     else: peigne((1.5, -1.0, .06), (math.pi / 2, .5, 0), .95); pot((-1.6, 1.35, .24), (0, 0, 0), .9); pot((-1.05, 1.9, .24), (0, 0, 0), .75, '#E07A2B'); natte([(1.2, 2.3, .1), (1.9, 1.6, .1), (1.2, 1, .1), (1.8, .3, .1)], 80, cheveux(), .1, .13, 11, 3)
     boite((-1.65, -1.2, .06), (1.35, 1.75, .1), mat('carnet', C['r'][3], .7), .03, (0, 0, .25)); boite((-1.65, -1.2, .1), (1.2, 1.62, .05), mat('page', '#FFF6E2', .9), .01, (0, 0, .25))
     with dans(vide('st', (-1.5, -1.1, .17), (0, 0, .7))): tube([(0, -.6, 0), (0, .5, 0)], .045, mat('sty', C['accent'], .35, coat=.6)); tube([(0, .5, 0), (0, .68, 0)], [.045, .006], mat('noir', '#050507', .3))
-    lampe('SPOT', (-3.2, 3.4, 5.2), (.1, 0, 0), 900, C['cle'], 1.15); lampe('AREA', (3, -3, 5), (0, 0, 0), 60, (.55, .5, 1) if J else (.5, .9, .8), 3)
+    lampe('SPOT', (-3.2, 3.4, 5.2), (.1, 0, 0), 900, C['cle'], 1.15); lampe('AREA', (3, -3, 5), (0, 0, 0), 60, (.55, .5, 1) if J else (1, .6, .62) if MA else (.5, .9, .8), 3)
     g = guide([(.75, 0, -.2, .1), (.95, .1, .35, .55), (1.25, .95, .9, .9), (1.6, 1.0, -.7, .8), (1.95, -.9, -1.0, .85), (2.3, -.95, .8, 1.), (2.6, .2, .9, 1.3), (2.85, .1, .1, .8), (3.0, 0, 0, .1)], .62, .42); gar = noms()
     def img(t):
         purge(gar); g(t); u = sm(0, 3, t); z = sm(2.45, 3.0, t); camera((.35 - .35 * u, -1.5 + 1.2 * u, 9.2 - 2.3 * u - 5.4 * z ** 2), (0, .02, 0), 50, roulis=.16 - .16 * u - .12 * z)
@@ -217,15 +277,18 @@ def ciel(FIN=False, JEU=1):
     monde(lin(C['bg'][1]), .75); lampe('AREA', (-4, -6, 7), (0, 0, 0), 700, (1, .95, .88), 4); lampe('AREA', (5, -3, -3), (0, 0, 0), 180, lin(C['r'][1]), 4)
     Z = V3(0, 60, 0); H = []
     if J: H = [(3.0, lambda: telephone(Z, sc=1.7)), (4.5, lambda: ampoule(Z, sc=1.75)), (6.0, lambda: laptop(Z, sc=1.35)), (7.5, lambda: piece(Z, 1.05))]
+    elif MA: H = [(3.0, lambda: telephone(Z, sc=1.7)), (4.5, lambda: bouquet(Z, sc=1.3)), (6.0, lambda: alliances(Z, sc=1.25)), (7.5, lambda: faire_part(Z, sc=1.3))]
     else: H = [(3.0, lambda: telephone(Z, sc=1.7)), (4.5, lambda: peigne(Z, sc=1.2)), (6.0, lambda: boucle(Z, sc=1.25)), (7.5, lambda: miroir(Z, sc=1.45))]
     def grand_avion(): R = vide('ga', Z, (0, 0, 0), 1.9); a = avion(); a.parent = R; a.rotation_euler = (.75, .1, .5); return R
     if JEU == 2: H = [(3.0, lambda: lecture(Z, 1.2)), (4.5, lambda: coeur(Z, 1.35)), (6.0, lambda: bulle(Z, 1.15)), (7.5, grand_avion)]
     if JEU == 3: H = [(3.0, lambda: pomme(Z, 1.25)), (4.5, lambda: cadeau(Z, 1.15)), (6.0, (lambda: fusee(Z, 1.15)) if J else (lambda: calendrier(Z, 1.15))), (7.5, lambda: argent(Z, 1.2)), (9.0, lambda: trophee(Z, 1.4))]
+    if JEU == 3 and MA: H = [(3.0, lambda: pomme(Z, 1.25)), (4.5, lambda: coeur(Z, 1.4, '#E0285A')), (6.0, lambda: coupes(Z, sc=1.35)), (7.5, lambda: gateau(Z, sc=1.3)), (9.0, lambda: cadeau(Z, 1.15))]
     H = [(t, f()) for t, f in H]; P = []
     for i in range(16):
         q = piece(Z, .2 + .1 * hashf(i)) if J and i % 2 == 0 else None
+        if MA and i % 2 == 0: q = rose(Z, .2 + .08 * hashf(i), ROS[i // 2 % 7])
         if q is None: q = vide('conf', Z); 
-        if not (J and i % 2 == 0):
+        if not ((J or MA) and i % 2 == 0):
             with dans(q): (cyl((0, 0, 0), .2, .09, mat('d%d' % (i % 5), C['r'][i % 5], .25, coat=1), b=.03) if i % 3 else sphere((0, 0, 0), .15, OR()))
         P.append(q)
     if FIN: H = []; P = P[:12]
@@ -255,20 +318,26 @@ T0 = 11.0; POP = [11.5, 12.0, 12.5, 13.0]
 def chambre():
     ciel_nuit(); W = 9; boite((0, 2.0, 2.5), (W, .1, 11), mat('mur', C['mur'], .85, grain=.05), 0); boite((0, -1.5, -2.25), (W, 8, .1), bois('sol', '#5A3420', '#8A5532', 1.4), 0); bureau(); boite((0, 1.93, -2.05), (W, .06, .3), mat('plinthe', '#F4E6CF', .7), .01)
     cyl((0, -.9, -2.18), 2.2, .04, wax('tap', C['r'][0], C['accent'], C['r'][3], 2.2) if not J else mat('tapj', C['r'][1], .95, grain=.4), b=0)
+    if MA: cyl((0, -.9, -2.18), 2.2, .05, mat('tapm', '#F6D9DC', .95, grain=.4), b=0)
     rv, a, b = reveil((.75, -.25, .34), (0, 0, -.18), 1); lampe_bureau((1.75, .55, 0), .15); plante((-1.85, .75, 0), .95); FL = []
     if J:
         laptop((-.55, .35, .04), (0, 0, .1), .95); FL += [pose(piece, (-1.25, -.5, .1), (.3, 0, .3), ) if 0 else (piece((-1.2, -.45, .1), .2, (math.pi / 2, 0, 0)), ((-1.2, -.45, .1), (math.pi / 2, 0, 0))), (piece((-1.5, -.2, .1), .17, (math.pi / 2, 0, 0)), ((-1.5, -.2, .1), (math.pi / 2, 0, 0))), (piece((-.2, -.6, .1), .19, (math.pi / 2, 0, 0)), ((-.2, -.6, .1), (math.pi / 2, 0, 0))), pose(telephone, (.05, -.35, .1), (-1.45, .3, 0), .5), pose(ampoule, (-1.6, .1, .3), (0, .2, 0), .5)]
         cadre((-1.75, 1.92, 1.25), 1.0, 1.25, lambda: texte('J', (0, -.06, 0), .95, mat('mj', C['r'][3], .7), ep=.01)); 
+    elif MA:
+        gateau((-1.05, .45, .78), (0, 0, .3), .72); FL += [pose(alliances, (-.35, -.8, .3), (-.2, 0, .3), .36), pose(faire_part, (-1.5, -.45, .12), (-1.4, 0, .2), .42), pose(bouquet, (.1, .35, .5), (.25, 0, 0), .42), pose(telephone, (-.55, -.5, .1), (-1.45, .3, 0), .46), pose(coupes, (-1.85, .1, .5), (0, 0, 0), .45)]
+        cadre((-1.75, 1.92, 1.25), 1.0, 1.25, lambda: coeur((0, -.06, 0), .34, '#C2274F'))
+        K = cr([(-4.2, 1.7, 4.9), (-2.9, 1.7, 5.25), (0, 1.7, 5.75), (2.9, 1.7, 5.25), (3.3, 1.7, 3.4), (3.15, 1.7, 1.2)], 46); tube(K[::5], .06, mat('tf', '#4FA66B', .5), 60, 8)
+        for i, p in enumerate(K): rose(tuple(p + V3(.1 * math.sin(i * 2.1), -.12, .1 * math.cos(i * 3.3))), .2 + .08 * hashf(i), ROS[i % 7], (1.3, 0, i))
     else:
         with dans(vide('gm', (-.45, 1.75, 1.15))): x = (math.pi / 2, 0, 0); cyl((0, 0, 0), .98, .1, OR(), x, .04); cyl((0, -.05, 0), .87, .03, mat('glace', '#CFE6E0', .06, 1), x, 0)
         FL += [pose(peigne, (-.35, -.5, .1), (1.4, .3, 0), .55), pose(pot, (-1.25, .1, .2), (0, 0, 0), .55), pose(pot, (-.75, .35, .2), (0, 0, 0), .5, '#E07A2B'), pose(telephone, (.05, -.2, .1), (-1.45, .3, 0), .5), pose(peigne, (-1.4, -.5, .1), (1.4, -.4, 0), .5, '#F2B230')]
         for i in range(5): natte([(1.35 + i * .2, 1.8, 1.55), (1.33 + i * .2, 1.75, 1.0), (1.36 + i * .2, 1.78, .55 - .1 * (i % 2))], 40, [[cheveux()[0]], [mat('m1', '#8A3B1E', .5)], [mat('m2', '#F2B230', .5)]][i % 3], .05, .065, 9, 2)
         tube([(1.2, 1.78, 1.6), (2.3, 1.78, 1.6)], .03, OR())
     with dans(vide('chaise', (.35, -1.2, -1.45), (0, 0, .3))):
-        cm = mat('cha', C['r'][3] if not J else '#E8E2F5', .6); boite((0, 0, 0), (1.05, .95, .16), cm, .07); boite((0, -.47, .72), (1.0, .12, .95), cm, .06); cyl((0, 0, -.45), .05, .8, mat('mch', '#C9CDD8', .3, .9)); cyl((0, 0, -.88), .42, .06, mat('mch', '#C9CDD8', .3, .9))
+        cm = mat('cha', '#FBEBDD' if MA else C['r'][3] if not J else '#E8E2F5', .6); boite((0, 0, 0), (1.05, .95, .16), cm, .07); boite((0, -.47, .72), (1.0, .12, .95), cm, .06); cyl((0, 0, -.45), .05, .8, mat('mch', '#C9CDD8', .3, .9)); cyl((0, 0, -.88), .42, .06, mat('mch', '#C9CDD8', .3, .9))
     X = [-1.98, -.66, .68, 1.94]; B = [ballon(c, C['ball'][i], (X[i], .55, 3.35 + .1 * (i % 2)), 2.12) for i, c in enumerate('2027')]; col = [lin(C['ball'][i]) for i in range(4)]
     with dans(vide('susp', (0, .6, 6.5))): sphere((0, 0, 0), .62, mat('susp', '#FFE9C0', .8, em=2.2)); tube([(0, 0, .6), (0, 0, 3)], .015, mat('noir', '#050507', .3))
-    L1 = lampe('AREA', (-3.2, -5.5, 6.2), (0, .5, 2.6), 0, (1, .9, .78), 3); L2 = lampe('AREA', (3.6, -4, 3), (0, .5, 2.8), 0, lin(C['r'][4]) if J else (1, .7, .55), 2.2); sp = lampe('SPOT', (1.15, .3, 1.5), (.5, -.2, 0), 260, C['cle'], 1.9); amb = lampe('AREA', (-3, -4, 4), (0, 0, 1), 170, (.6, .55, 1) if J else (.5, .95, .8), 3); L3 = lampe('POINT', (0, -.4, 5.2), (0, 0, 0), 0, (1, .85, .6)); L3.data.shadow_soft_size = .6
+    L1 = lampe('AREA', (-3.2, -5.5, 6.2), (0, .5, 2.6), 0, (1, .9, .78), 3); L2 = lampe('AREA', (3.6, -4, 3), (0, .5, 2.8), 0, lin(C['r'][4]) if J else (1, .7, .55), 2.2); sp = lampe('SPOT', (1.15, .3, 1.5), (.5, -.2, 0), 260, C['cle'], 1.9); amb = lampe('AREA', (-3, -4, 4), (0, 0, 1), 170, (.6, .55, 1) if J else (1, .66, .7) if MA else (.5, .95, .8), 3); L3 = lampe('POINT', (0, -.4, 5.2), (0, 0, 0), 0, (1, .85, .6)); L3.data.shadow_soft_size = .6
     g = guide([(9.0, -.3, -3.6, 1.2), (9.35, 0, -.9, 1.3), (9.8, 1.7, .3, 1.35), (10.25, .9, -.8, .95), (10.65, -.2, -.7, .7), (11.0, .75, -.75, .95), (11.3, -2.0, -.4, 2.0), (11.5, -1.98, -.4, 3.35), (12.0, -.66, -.5, 3.5), (12.5, .68, -.5, 3.3), (13.0, 1.94, -.5, 3.5), (13.4, 2.4, -.3, 4.9), (13.9, 0, -.6, 5.0), (14.4, -2.5, -.5, 4.2), (15.0, -1.9, -.9, 1.9), (15.6, 1.4, -1, 2.0), (16.1, 3.2, -1.4, 3.6)], .62, .5); gar = noms()
     CM = [mat('cf%d' % i, C['r'][i], .5, em=.15) for i in range(5)] + [OR()]
     def img(t):

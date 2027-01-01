@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><style>@font-face{font-family:Display;src:url(fonts/display.woff2);font-weight:100 900}@font-face{font-family:UI;src:url(fonts/ui.woff2);font-weight:100 900}body{margin:0;background:transparent}</style><canvas id="c" width="1080" height="1920"></canvas>
 <script>
 // textes animés posés sur la 3D ; seek(t) dessine l'image à t secondes (fond transparent)
-const J = location.search.includes('jumota'), c = document.getElementById('c'), x = c.getContext('2d'), W = 1080;
-const K = J ? { or: '#FFC81E', encre: '#170C52', plaque: '#FFC81E', rouge: '#E6261F' } : { or: '#FFC53A', encre: '#0A3F28', plaque: '#0F5A3A', rouge: '#C0392B' };
+const J = location.search.includes('jumota'), MA = location.search.includes('mariage'), c = document.getElementById('c'), x = c.getContext('2d'), W = 1080;
+const K = MA ? { or: '#F0CC74', encre: '#5A0F29', plaque: '#8E1B3E', rouge: '#C2274F' } : J ? { or: '#FFC81E', encre: '#170C52', plaque: '#FFC81E', rouge: '#E6261F' } : { or: '#FFC53A', encre: '#0A3F28', plaque: '#0F5A3A', rouge: '#C0392B' };
 const pr = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a))), sp = (t) => t <= 0 ? 0 : 1 - Math.exp(-7 * t) * Math.cos(11 * t), ou = (p) => 1 - (1 - p) ** 3;
 const logo = new Image(); logo.src = 'assets/logo.svg';
 const F = (s, w = 800, f = 'Display') => `${w} ${Math.round(s)}px ${f}`;
@@ -16,24 +16,26 @@ function plaque(s, y, fs, fond, col, t, a, b, rot = -.03) { const k = sp(t - a) 
 const NUIT = 'rgba(0,0,0,.6)';
 window.seek = (t) => {
   x.clearRect(0, 0, 1080, 1920);
-  mots('Plus qu’une minute…', 1530, taille('Plus qu’une minute…', 900, 100), '#fff', t, .35, 2.6, NUIT);
+  if (MA) { mots('Et si 2027 était', 1470, 116, '#fff', t, .2, 2.7, NUIT); mots('votre année ?', 1605, 128, K.or, t, .55, 2.7, NUIT); }
+  else mots('Plus qu’une minute…', 1530, taille('Plus qu’une minute…', 900, 100), '#fff', t, .35, 2.6, NUIT);
   const serie = (L, t0) => L.forEach((s, i) => { const a = t0 + .15 + i * 1.5; plaque(s, 1440, taille(s, 800, 96), i || t0 > 3 ? K.plaque : K.rouge, (i || t0 > 3) && J ? K.encre : '#fff', t, a, a + 1.38, i % 2 ? .025 : -.03); });
-  serie(J ? ['Merci pour 2026 !', 'Pour les idées', 'Pour le travail', 'Pour les business'] : ['Merci pour 2026 !', 'À vos mains en or', 'À vos plus belles tresses', 'À vos sourires'], 3);
+  serie(MA ? ['Merci pour 2026 !', 'À tous les amoureux', 'Aux futurs mariés', 'À vos belles histoires'] : J ? ['Merci pour 2026 !', 'Pour les idées', 'Pour le travail', 'Pour les business'] : ['Merci pour 2026 !', 'À vos mains en or', 'À vos plus belles tresses', 'À vos sourires'], 3);
   serie(['Merci pour vos vues', 'Vos j’aime', 'Vos commentaires', 'Vos partages'], 9);
   mots('Bonne année !', 1010, 142, '#fff', t, 19.05, 21.95, NUIT);
-  serie(['La santé', 'La joie', J ? 'De grands projets' : 'Des clientes fidèles', 'De l’argent', 'Le succès'], 22);
+  serie(MA ? ['La santé', 'L’amour', 'La joie', 'Un beau mariage', 'Le bonheur à deux'] : ['La santé', 'La joie', J ? 'De grands projets' : 'Des clientes fidèles', 'De l’argent', 'Le succès'], 22);
   const v = J ? 'En 2027, je vous souhaite' : 'En 2027, on vous souhaite'; plaque(v, 340, 66, '#FFF9EC', K.encre, t, 22.05, 29.4, 0);
   // vœux
-  const nom = J ? 'Jumota Agency' : 'Tresseuses du Cameroun', a = 29.8;
-  mots(nom, 640, taille(nom, 900, 128), K.encre, t, a, 34.9); mots('vous souhaite une', 760, 68, K.encre, t, a + .3, 34.9); mots('excellente année', 930, taille('excellente année', 900, 128), K.rouge, t, a + .6, 34.9); mots('2027', 1250, 340, J ? '#5A2BE8' : '#0F7A4A', t, a + 1.0, 34.9);
+  const nom = MA ? 'Jumota Mariage' : J ? 'Jumota Agency' : 'Tresseuses du Cameroun', a = 29.8;
+  mots(nom, 640, taille(nom, 900, 128), K.encre, t, a, 34.9); mots('vous souhaite une', 760, 68, K.encre, t, a + .3, 34.9); mots('excellente année', 930, taille('excellente année', 900, 128), K.rouge, t, a + .6, 34.9); mots('2027', 1250, 340, MA ? '#8E1B3E' : J ? '#5A2BE8' : '#0F7A4A', t, a + 1.0, 34.9);
   // signature
   const k = sp(t - 35);
   if (k > 0) {
     x.save(); x.translate(W / 2, 720); x.scale(k, k); x.shadowColor = 'rgba(10,5,40,.3)'; x.shadowBlur = 40; x.shadowOffsetY = 14;
-    if (J) { x.fillStyle = K.encre; x.beginPath(); x.roundRect(-170, -170, 340, 340, 84); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = K.or; x.font = F(290); x.textAlign = 'center'; x.fillText('J', 0, 102); }
+    if (MA) { x.fillStyle = K.encre; x.beginPath(); x.roundRect(-185, -185, 370, 370, 92); x.fill(); x.shadowColor = 'transparent'; x.lineWidth = 24; x.strokeStyle = K.or; for (const s of [-1, 1]) { x.beginPath(); x.arc(s * 48, 38, 78, 0, 7); x.stroke(); } x.beginPath(); x.arc(-48, 38, 78, -.9, .1); x.stroke(); x.fillStyle = '#F47A98'; x.beginPath(); x.moveTo(0, -62); x.bezierCurveTo(-70, -112, -42, -160, 0, -126); x.bezierCurveTo(42, -160, 70, -112, 0, -62); x.fill(); }
+    else if (J) { x.fillStyle = K.encre; x.beginPath(); x.roundRect(-170, -170, 340, 340, 84); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = K.or; x.font = F(290); x.textAlign = 'center'; x.fillText('J', 0, 102); }
     else { x.fillStyle = K.or; x.beginPath(); x.arc(0, 0, 186, 0, 7); x.fill(); x.shadowColor = 'transparent'; x.drawImage(logo, -172, -172, 344, 344); }
     x.restore();
-    mots(nom, 1050, taille(nom, 900, 118), K.encre, t, 35.15, 99); plaque(J ? 'Merci de me suivre !' : 'tresseuses237.com', 1195, J ? 68 : 76, K.or, K.encre, t, 35.5, 99, 0);
+    mots(nom, 1050, taille(nom, 900, 118), K.encre, t, 35.15, 99); if (MA) { plaque('Votre site de mariage', 1200, 76, K.or, K.encre, t, 35.5, 99, 0); plaque('avec billets QR', 1340, 64, '#FFF9EC', K.encre, t, 35.9, 99, 0); } else plaque(J ? 'Merci de me suivre !' : 'tresseuses237.com', 1195, J ? 68 : 76, K.or, K.encre, t, 35.5, 99, 0);
   }
 };
 Promise.all([document.fonts.load(F(50)), document.fonts.load(F(50, 700, 'UI')), logo.decode()]).then(() => { window.pret = true; seek(0); });
