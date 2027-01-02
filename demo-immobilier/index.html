@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Toitclair immobilier</title>
+<meta name="claude:search" content="Site immobilier de démonstration pour le Cameroun, en français. On cherche un logement ou un terrain, on teste chaque maison en 3D sous la pluie, pendant une coupure et la nuit, on calcule l'argent à préparer, on compare, on réserve une visite avec un billet QR, on suit un chantier à distance, on contrôle un terrain et on publie une annonce. Fond jaune mangue et aubergine. Aussi appelé portail immobilier, annonces de location et de vente.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@600;800&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b0b20);--ink:light-dark(#2b1230,#fbeefc);--soft:light-dark(#6a5070,#c9b0cf);--line:light-dark(#e3d8e6,#47304d);--card:light-dark(#fff,#281230);--tint:light-dark(#fff3cf,#35203a);--mango:#ffc629;--aub:#2b1230;--hib:light-dark(#d3213a,#ff6b7c);--ok:light-dark(#0c7a4d,#5fdca2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Gabarito,Figtree,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,52px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:21px;line-height:1.2}p{margin:0;max-width:66ch}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:24px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}button{cursor:pointer}
+.b{min-height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--aub);color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.b.m{background:var(--mango);color:var(--aub)}.b.l{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}.b:disabled{opacity:.5;cursor:default}
+:root[data-theme=dark] .b:not(.m,.l){background:#fbeefc;color:#2b1230}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .b:not(.m,.l){background:#fbeefc;color:#2b1230}}
+:focus-visible{outline:3px solid var(--hib);outline-offset:2px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:#d3213a;flex:none}input[type=range]{padding:0;border:0;background:none;accent-color:#d3213a}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}label.c{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;font-size:16px}
+[hidden]{display:none!important}small{font-size:14px;color:var(--soft)}
+/* barre */
+header{position:sticky;top:0;z-index:9;background:var(--aub);color:#fff;padding:0 max(5vw,16px)}
+header>div{max-width:1240px;margin:auto;display:flex;align-items:center;gap:8px 22px;min-height:62px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:9px;font:800 23px Gabarito,sans-serif;color:#fff;text-decoration:none;min-height:44px}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}nav a{flex:none;color:#fff;text-decoration:none;padding:0 12px;min-height:44px;display:flex;align-items:center;border-radius:10px;font-weight:600}nav a[aria-current]{background:var(--mango);color:var(--aub)}
+#cur{width:auto;min-height:44px;background:#47304d;border:0;color:#fff;font-weight:700}
+@media(max-width:820px){nav{order:3;flex:1 0 100%;padding-bottom:8px}#cur{margin-left:auto}}
+/* accueil */
+.hero{background:var(--sky,#ffc629);color:var(--hi,#2b1230);transition:background .8s,color .8s;padding:0 max(5vw,16px)}
+.hero>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;gap:12px 28px;min-height:560px}
+.hero .tx{display:grid;gap:18px;padding:30px 0}.hero p{font-size:18px}
+.view{position:relative;width:100%;aspect-ratio:4/3;touch-action:pan-y;cursor:grab}.view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.view .ld{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-weight:600}
+.tg{display:flex;flex-wrap:wrap;gap:8px}.tg button{min-height:48px;padding:0 16px;border-radius:12px;border:2px solid currentColor;background:transparent;font-weight:700;display:flex;align-items:center;gap:8px}.tg button[aria-pressed=true]{background:#d3213a;border-color:#d3213a;color:#fff}.tg svg{width:20px;height:20px}
+.say{min-height:3.2em;font-weight:600}.nx{display:flex;gap:10px;flex-wrap:wrap}
+.hero .nx .b:not(.l){background:var(--hi,#2b1230)!important;color:var(--sky,#ffc629)!important}.hero .b.l{color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+@media(max-width:760px){.hero>div{grid-template-columns:minmax(0,1fr);min-height:0;gap:0}.hero .tx{padding:22px 0 0;gap:10px}.hero .tx.two{padding:0 0 24px}.hero .view{order:0}}
+@media(min-width:761px){.hero .view{grid-row:1/3;grid-column:2;aspect-ratio:auto;height:560px}.hero .tx{align-self:end;padding-bottom:0}.hero .tx.two{align-self:start;padding-top:0}}
+/* recherche */
+.sr{background:var(--aub);color:#fff}.sr .in{gap:14px}.sr input,.sr select{background:#fff;color:#2b1230;border-color:#fff;color-scheme:light}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.fl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.ck{display:flex;flex-wrap:wrap;gap:0 22px}.sr small{color:#dcc8e0}
+@media(max-width:820px){.fl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}.hd label{width:220px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:22px}
+.an{display:grid;grid-template-rows:auto 1fr;border-radius:18px;overflow:hidden;background:var(--card);box-shadow:0 0 0 2px var(--line)}
+.an .im{position:relative;aspect-ratio:4/3;border:0;padding:0;width:100%;background:var(--mango);display:block}.an img{width:100%;height:100%;object-fit:cover;display:block}
+.an .tp{position:absolute;left:12px;top:12px;background:var(--aub);color:#fff;border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px}
+.an .bd{padding:16px;display:grid;gap:8px;align-content:start}.pr{font:800 25px/1.1 Gabarito,sans-serif}.pr small{font:400 15px Figtree,sans-serif}
+.tags{display:flex;flex-wrap:wrap;gap:6px}.tags span{background:var(--tint);border-radius:7px;padding:2px 9px;font-size:14px;font-weight:600}.tags .no{background:transparent;box-shadow:inset 0 0 0 1.5px var(--hib);color:var(--hib)}
+.ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.ac .b{padding:0 14px;min-height:44px}.ac [aria-pressed=true]{background:var(--mango);color:#2b1230;box-shadow:none}
+/* fiche */
+dialog{width:min(1120px,100vw);max-width:100vw;max-height:100dvh;height:100dvh;margin:auto;border:0;padding:0;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#2b1230cc}
+dialog .top{background:var(--sky,#ffc629);color:var(--hi,#2b1230);transition:background .8s,color .8s;padding:14px max(3vw,16px) 20px;display:grid;gap:10px}dialog .view{height:min(46vh,420px);aspect-ratio:auto}
+.x{position:sticky;top:10px;z-index:3;justify-self:end;width:46px;height:46px;border-radius:50%;border:0;background:#2b1230;color:#fff;font-size:20px;margin-bottom:-56px}
+.ds{padding:26px max(3vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px}.ds section{display:grid;gap:14px;align-content:start}.ds .w{grid-column:1/-1}
+@media(max-width:760px){.ds{grid-template-columns:minmax(0,1fr)}}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:10px 0;border-top:2px solid var(--line)}.ln small{grid-column:1/-1}.ln b{text-align:right}.st{font-weight:700}.st.a{color:var(--ok)}.st.n{color:var(--hib)}
+.tot{background:var(--mango);color:#2b1230;border-radius:16px;padding:18px;display:grid;gap:4px}.tot .big{font-size:36px}
+.two2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.sl button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;line-height:1.2}.sl [aria-pressed=true]{background:#d3213a;border-color:#d3213a;color:#fff}
+/* billet */
+.bil{background:var(--aub);color:#fff;border-radius:18px;display:grid;grid-template-columns:minmax(0,1fr) 168px;overflow:hidden}.bil>div{padding:20px;display:grid;gap:6px;align-content:center}.bil .qr{background:#fff;color:#2b1230;border-left:3px dashed #2b1230;text-align:center;justify-items:center;padding:12px}.bil svg,.bil img{width:136px;height:136px}.bil small{color:#dcc8e0}.bil .qr small{color:#5a4460}.bil .b.l{color:#fff;box-shadow:inset 0 0 0 2px #7b5d83}
+@media(max-width:480px){.bil{grid-template-columns:minmax(0,1fr)}.bil .qr{border-left:0;border-top:3px dashed #2b1230}}
+.cmp{overflow-x:auto}.cmp table{border-collapse:collapse;width:100%}.cmp th,.cmp td{text-align:left;padding:10px 12px;border-top:2px solid var(--line);vertical-align:top}.cmp td.best{background:var(--tint);font-weight:700}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:400}.stack th{border:0;padding:14px 0 0;font-size:17px}}
+.sp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}@media(max-width:760px){.sp{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;margin:0;padding:0;display:grid}.steps li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;padding:13px 0;border-top:2px solid var(--line);align-items:start}.steps i{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 3px var(--line);display:grid;place-items:center;font-style:normal;font-weight:800}.steps .ok i{background:var(--mango);color:#2b1230;box-shadow:none}.steps .now i{background:#d3213a;color:#fff;box-shadow:none}.steps small{display:block}
+.bar{height:22px;border-radius:11px;background:var(--line);overflow:hidden}.bar div{height:100%;background:var(--mango);transition:width .5s}
+.bar.r div{background:#d3213a}.bar.g div{background:#0c9a60}
+.tint{background:var(--tint)}.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;background:#d3213a;color:#fff;font-weight:700;border-radius:12px;padding:12px 18px;width:max-content;max-width:calc(100vw - 32px)}
+footer{background:var(--aub);color:#fff}footer a{color:var(--mango)}footer small{color:#dcc8e0}
+.emp{border-radius:18px;background:var(--tint);padding:26px;display:grid;gap:12px;justify-items:start}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header><div><a class="logo" href="#accueil"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16 16 4l14 12-3 3L16 10 5 19z" fill="#ffc629"/><path d="M8 19l8-7 8 7v9H8z" fill="#fff"/><circle cx="16" cy="21" r="3.4" fill="#d3213a"/></svg>Toitclair</a>
+<nav aria-label="Rubriques"><a href="#accueil">Chercher</a><a href="#chantier">Suivre un chantier</a><a href="#terrain">Vérifier un terrain</a><a href="#publier">Publier</a><a href="#espace">Mon espace</a></nav>
+<select id="cur" aria-label="Monnaie"><option value="F">FCFA</option><option value="E">Euro</option></select></div></header>
+
+<main>
+<div id="v-accueil">
+<section class="hero" id="hero"><div>
+ <div class="tx"><h1>Testez la maison avant d'aller la visiter</h1><p>Faites tomber la pluie, coupez le courant, attendez la nuit. Vous voyez ce que l'agent oublie souvent de dire.</p></div>
+ <div class="view" id="h-view"><div class="ld">Construction de la maison en 3D…</div></div>
+ <div class="tx two"><div class="tg" id="h-tg"></div><div class="say" id="h-say" role="status"></div><div class="nx"><button class="b" id="h-open">Voir cette annonce</button><button class="b l" id="h-next">Maison suivante</button></div></div>
+</div></section>
+<section class="band sr" aria-label="Recherche"><div class="in">
+ <form class="q" id="qf"><input id="q" aria-label="Décrivez votre logement" placeholder="Ex. : 2 chambres à Douala, moins de 200 000, avec forage" autocomplete="off"><button class="b m">Chercher</button></form>
+ <div class="fl"><label>Je veux<select id="f-k"><option value="">Tout voir</option><option value="louer">Louer</option><option value="acheter">Acheter</option><option value="terrain">Un terrain</option><option value="sejour">Un court séjour</option></select></label><label>Ville<select id="f-v"></select></label><label>Budget maximum (FCFA)<input id="f-b" inputmode="numeric" placeholder="Sans limite"></label><label>Chambres<select id="f-c"><option value="0">Peu importe</option><option value="1">1 ou plus</option><option value="2">2 ou plus</option><option value="3">3 ou plus</option><option value="4">4 ou plus</option></select></label><label>Trier par<select id="f-s"><option value="">Mieux vérifiées</option><option value="p">Prix croissant</option><option value="e">Entrée la moins chère</option><option value="m">Plus grande surface</option></select></label></div>
+ <div class="ck"><label class="c"><input type="checkbox" id="c-sec">Cour sèche après la pluie</label><label class="c"><input type="checkbox" id="c-eau">Forage</label><label class="c"><input type="checkbox" id="c-cou">Lumière pendant les coupures</label><label class="c"><input type="checkbox" id="c-gou">Route goudronnée</label><label class="c"><input type="checkbox" id="c-tit">Titre foncier montré</label></div>
+</div></section>
+<section class="band"><div class="in"><div class="hd"><div><h2 id="n-res"></h2><small>Annonces d'exemple, prix compris. Aucun de ces biens n'existe.</small></div><div class="ac"><button class="b l" id="f-x">Effacer les filtres</button><button class="b l" id="f-al">Créer une alerte</button></div></div><div class="gr" id="res"></div></div></section>
+<section class="band tint" id="sec-cmp" hidden><div class="in"><div class="hd"><h2>Comparer côte à côte</h2><button class="b l" id="cmp-x">Vider</button></div><div class="cmp" id="cmp"></div></div></section>
+</div>
+
+<div id="v-chantier" hidden><section class="hero" id="c-hero"><div>
+ <div class="tx"><h1>Construisez au pays, même depuis l'étranger</h1><p>L'argent part étape par étape. Rien n'est débloqué tant que vous n'avez pas vu les preuves et donné votre accord.</p></div>
+ <div class="view" id="c-view"><div class="ld">Préparation du chantier en 3D…</div></div>
+ <div class="tx two"><div><small style="color:inherit">Argent débloqué</small><div class="big" style="font-size:40px" id="c-paid"></div><span id="c-rest"></span></div><div class="bar"><div id="c-bar" style="background:#d3213a"></div></div></div>
+</div></section>
+<section class="band"><div class="in sp"><div style="display:grid;gap:18px"><h2>Le chantier d'exemple à Odza</h2><label>Budget total du chantier : <output id="c-bo"></output><input type="range" id="c-b" min="8000000" max="80000000" step="1000000" value="24000000"></label><div id="c-proof" class="emp"></div><small>La répartition entre les étapes est un exemple. Dans le vrai site, elle suit le contrat signé avec l'entreprise.</small></div><ol class="steps" id="c-steps"></ol></div></section></div>
+
+<div id="v-terrain" hidden><section class="band" style="background:var(--mango);color:#2b1230"><div class="in sp"><div style="display:grid;gap:16px"><h1>Ce terrain peut-il être acheté sans danger ?</h1><p style="font-size:18px">Cochez ce que vous avez vraiment obtenu. Tant qu'une ligne essentielle manque, ne versez rien.</p></div><div style="display:grid;gap:10px"><div class="big" style="font-size:44px" id="t-v"></div><div class="bar" id="t-barw" style="background:#fff"><div id="t-bar"></div></div><p id="t-m" role="status"></p></div></div></section>
+<section class="band"><div class="in sp"><div style="display:grid;gap:8px"><h2>Le contrôle avant achat</h2><div id="t-l"></div></div><div style="display:grid;gap:16px"><h2>Estimer la parcelle</h2><div class="two2"><label>Surface (m²)<input id="t-s" inputmode="numeric" value="500"></label><label>Prix du m² (FCFA)<input id="t-p" inputmode="numeric" value="12000"></label></div><label>Frais à prévoir, en % du prix<input id="t-f" inputmode="numeric" value="15"></label><div class="tot"><span>Budget total à prévoir</span><span class="big" id="t-t"></span><span id="t-d"></span></div><small>Le pourcentage de frais est à remplacer par le devis de votre notaire. Cette liste aide à se préparer et ne remplace pas son conseil.</small><button class="b l" id="t-x" style="justify-self:start">Tout décocher</button></div></div></section></div>
+
+<div id="v-publier" hidden><section class="band"><div class="in"><h1>Publiez votre bien</h1><p>La maison en 3D et l'annonce se construisent pendant que vous répondez.</p>
+<div class="sp"><form id="pf" style="display:grid;gap:14px"><div class="two2"><label>Je propose<select id="p-k"><option value="louer">Une location</option><option value="acheter">Une vente</option><option value="sejour">Un court séjour</option></select></label><label>Ville<select id="p-v"></select></label></div><label>Titre de l'annonce<input id="p-t" maxlength="60" required placeholder="Ex. : Appartement calme avec balcon"></label><div class="two2"><label>Quartier<input id="p-q" maxlength="30" required></label><label>Prix (FCFA)<input id="p-p" inputmode="numeric" required></label><label>Chambres<input id="p-c" type="number" min="0" max="12" value="2"></label><label>Surface (m²)<input id="p-m" type="number" min="8" max="2000" value="80"></label><label>Niveaux<select id="p-n"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><label>Toiture<select id="p-r"><option value="pente">En pente</option><option value="dalle">Toit-terrasse</option></select></label></div><label>Eau dans la cour après une grosse pluie<input type="range" id="p-f" min="0" max="10" value="1"></label><div class="ck"><label class="c"><input type="checkbox" id="p-fo">Forage</label><label class="c"><input type="checkbox" id="p-ge">Groupe électrogène</label><label class="c"><input type="checkbox" id="p-so">Panneaux solaires</label><label class="c"><input type="checkbox" id="p-go" checked>Route goudronnée</label></div><div class="ac"><button class="b" id="p-ok">Publier l'annonce d'essai</button><button class="b l" type="button" id="p-x" hidden>Annuler la modification</button></div><small>L'annonce reste sur cet appareil. Personne d'autre ne la voit dans cette démonstration.</small></form>
+<div style="display:grid;gap:18px"><div class="hero" id="p-hero" style="padding:0;border-radius:18px;overflow:hidden"><div class="view" id="p-view" style="height:380px;aspect-ratio:auto"><div class="ld">Construction…</div></div></div><div id="p-mine"></div></div></div></div></section></div>
+
+<div id="v-espace" hidden><section class="band"><div class="in"><h1>Mon espace</h1><div id="e-vis" style="display:grid;gap:16px"></div></div></section><section class="band tint"><div class="in"><h2>Mes favoris</h2><div class="gr" id="e-fav"></div></div></section><section class="band"><div class="in"><h2>Mes alertes</h2><div id="e-al"></div></div></section></div>
+</main>
+<footer class="band"><div class="in sp"><div style="display:grid;gap:10px"><div class="big" style="font-size:30px">Toitclair</div><p>Un site immobilier de démonstration pour le Cameroun, créé par Jumota Agency.</p></div><div style="display:grid;gap:8px"><p>Les annonces, les contrôles et les prix sont inventés. Aucun paiement, aucun message et aucun rendez-vous réel ne part d'ici.</p><small>1 euro = 655,957 FCFA, taux fixe.</small></div></div></footer>
+<dialog id="dl" aria-label="Détail de l'annonce"><div id="dc"></div></dialog><div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="maison.js"></script>
+<script src="site.js"></script>
+</body></html>
